@@ -1,0 +1,278 @@
+{
+  "status": "green",
+  "action": "none",
+  "actionDetail": null,
+  "vercelCoverage": {
+    "state": "COMPLETE",
+    "rows": 40,
+    "pages": 2,
+    "oldestMs": 1795146537450,
+    "windowStartMs": 1795496400000,
+    "exhausted": false,
+    "stoppedBy": null,
+    "line": "vercel coverage: COMPLETE (40 rows over 2 pages, oldest 2026-11-20T03:48Z ≤ window start 2026-11-24T05:00Z)",
+    "inWindow": "yes"
+  },
+  "rollbackBound": {
+    "inWindowCount": 12,
+    "rollbackTargetMs": 1795394460665,
+    "windowStartMs": 1795496400000,
+    "maxInWindowDeploys": 24,
+    "maxTargetAgeHours": 48,
+    "line": "rollback bound: in-window production deploys 12 (≤24 to auto-rollback) · target 28.3 h before window start (≤48 h) → eligible",
+    "split": {
+      "build": 7,
+      "paper": 5,
+      "unclassified": 0,
+      "buildRelevant": 7,
+      "total": 12
+    },
+    "splitLine": "rollback bound split (E427, informational — the bound reads all 12): build-relevant 7 ≤ 24 · paper-only 5"
+  },
+  "day": "2026-11-27",
+  "expectedDay": {
+    "date": "expected",
+    "revenue": 244.16000000000003,
+    "sessions": 11986,
+    "rpm": 20.2775
+  },
+  "actualDay": {
+    "date": "2026-11-27",
+    "revenue": 413.68,
+    "sessions": 13740,
+    "rpm": 30.1
+  },
+  "window3": {
+    "actualRevenue": 978.3800000000001,
+    "expectedRevenue": 663.775,
+    "actualSessions": 39724,
+    "expectedSessions": 34896.5,
+    "actualRpm": 24.629443157788746,
+    "expectedRpm": 18.999176386557657
+  },
+  "rollbackTo": null,
+  "rollbackCandidate": "https://mhm-finds-dw5l-2bfp2r79t-ericputnams-projects.vercel.app",
+  "changes": [
+    {
+      "kind": "vercel",
+      "at": "2026-11-29T12:11:10.360Z",
+      "ref": "97a9c50",
+      "text": "BUILDING funnel(ledger): check: morning-check [after judged day — judged tomorrow]",
+      "url": "https://mhm-finds-dw5l-7p5zbmcz9-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-28T12:37:16.847Z",
+      "ref": "0db7d51",
+      "text": "READY funnel(ledger): check: morning-check [after judged day — judged tomorrow]",
+      "url": "https://mhm-finds-dw5l-pyksj5eo5-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-27T13:24:30.101Z",
+      "ref": "07e283d",
+      "text": "READY funnel(ledger): degraded digest 2026-11-27 landed by runner (Quinn did not run — MISSED re",
+      "url": "https://mhm-finds-dw5l-pus4uic9o-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-27T13:24:26.438Z",
+      "ref": "39a217a",
+      "text": "READY funnel(ledger): MISSED 2026-11-27 preflight=AUTH",
+      "url": "https://mhm-finds-dw5l-hyqkx9dp4-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-27T13:15:23.894Z",
+      "ref": "1d11ac8",
+      "text": "READY funnel(ledger): check: morning-check",
+      "url": "https://mhm-finds-dw5l-qw9e8fnlq-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-26T16:34:27.139Z",
+      "ref": "3856eec",
+      "text": "READY fix(seo): the careers guide's crosslink box points at the Career Mods hub (#585)",
+      "url": "https://mhm-finds-dw5l-6e3hrakjx-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-26T16:28:52.072Z",
+      "ref": "fca4e27",
+      "text": "READY test(funnel): direct-bot-read mirror test follows the Direct selector to scoreboard-channe",
+      "url": "https://mhm-finds-dw5l-o2qehux37-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-26T16:24:40.952Z",
+      "ref": "26ccc70",
+      "text": "READY fix(seo): E433 crosslink map catches up with the career-mods hub (#583)",
+      "url": "https://mhm-finds-dw5l-apn67fcz0-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-26T16:20:30.523Z",
+      "ref": "4acd956",
+      "text": "READY test(submissions): approval fixtures carry an image, as #579 now requires (#582)",
+      "url": "https://mhm-finds-dw5l-cy4qocydz-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-26T16:06:06.741Z",
+      "ref": "c291b99",
+      "text": "READY funnel(ledger): after-merge: operator session / PR #581",
+      "url": "https://mhm-finds-dw5l-h0br3ghul-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-26T16:02:17.058Z",
+      "ref": "f10a8d6",
+      "text": "READY feat(submissions): require a preview image on /submit-mod (#581)",
+      "url": "https://mhm-finds-dw5l-fh92ks077-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-26T15:57:14.971Z",
+      "ref": "e861ca8",
+      "text": "READY fix(vercel): mod-upload-cleanup cron path gets its trailing slash; guard every cron path (",
+      "url": "https://mhm-finds-dw5l-qkvgim9wv-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-26T15:52:51.643Z",
+      "ref": "e44cb10",
+      "text": "READY funnel(ledger): after-merge: operator session / PR #579",
+      "url": "https://mhm-finds-dw5l-ix3cbt392-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-26T15:49:09.606Z",
+      "ref": "d8ab9ed",
+      "text": "READY feat(submissions): require a thumbnail to approve; show the whole hero image (#579)",
+      "url": "https://mhm-finds-dw5l-fya8fl9fx-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-28T07:37:12-05:00",
+      "ref": "0db7d519",
+      "text": "funnel(ledger): check: morning-check"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-27T08:24:26-05:00",
+      "ref": "07e283d4",
+      "text": "funnel(ledger): degraded digest 2026-11-27 landed by runner (Quinn did not run — MISSED re"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-27T08:24:22-05:00",
+      "ref": "39a217a6",
+      "text": "funnel(ledger): MISSED 2026-11-27 preflight=AUTH"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-27T08:15:19-05:00",
+      "ref": "1d11ac8a",
+      "text": "funnel(ledger): check: morning-check"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-26T11:34:23-05:00",
+      "ref": "3856eec8",
+      "text": "fix(seo): the careers guide's crosslink box points at the Career Mods hub (#585)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-26T11:28:48-05:00",
+      "ref": "fca4e27f",
+      "text": "test(funnel): direct-bot-read mirror test follows the Direct selector to scoreboard-channe"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-26T11:24:37-05:00",
+      "ref": "26ccc704",
+      "text": "fix(seo): E433 crosslink map catches up with the career-mods hub (#583)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-26T11:20:26-05:00",
+      "ref": "4acd9562",
+      "text": "test(submissions): approval fixtures carry an image, as #579 now requires (#582)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-26T11:06:02-05:00",
+      "ref": "c291b990",
+      "text": "funnel(ledger): after-merge: operator session / PR #581"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-26T11:02:13-05:00",
+      "ref": "f10a8d6d",
+      "text": "feat(submissions): require a preview image on /submit-mod (#581)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-26T10:57:11-05:00",
+      "ref": "e861ca81",
+      "text": "fix(vercel): mod-upload-cleanup cron path gets its trailing slash; guard every cron path ("
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-26T10:52:48-05:00",
+      "ref": "e44cb101",
+      "text": "funnel(ledger): after-merge: operator session / PR #579"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-26T10:49:05-05:00",
+      "ref": "d8ab9ede",
+      "text": "feat(submissions): require a thumbnail to approve; show the whole hero image (#579)"
+    }
+  ],
+  "health": {
+    "date": "2026/11/29",
+    "ads_txt": "ok",
+    "privacy_policy": "ok"
+  },
+  "reasons": [
+    "Revenue $413.68 (69.4%), RPM 30.10 (48.4%), sessions 14.6% vs same weekday, prior 4 weeks · 3-day revenue 47.4%"
+  ],
+  "sessionsExSegment": {
+    "rule": {
+      "experiment": "E216",
+      "country": "Singapore",
+      "source": "(direct)"
+    },
+    "day": "2026-11-27",
+    "priorDays": [
+      "2026-11-20",
+      "2026-11-13",
+      "2026-11-06",
+      "2026-10-30"
+    ],
+    "raw": {
+      "actual": 13738,
+      "expected": 11969.75
+    },
+    "segment": {
+      "actual": 486,
+      "expected": 465.25,
+      "shareActual": 0.035376328432086185,
+      "shareExpected": 0.03886881513816078
+    },
+    "exSegment": {
+      "actual": 13252,
+      "expected": 11504.5
+    }
+  },
+  "sessionsExSegmentLine": "sessions ex Singapore (direct) (E216, GA4): raw 13,738 vs 11,970 (+14.8%) → ex-segment 13,252 vs 11,505 (+15.2%) · segment 486 = 3.54% of the day (controls 3.89%, 4 same weekdays)",
+  "sessionsExSegmentRpm": {
+    "actual": 31.216420162994265,
+    "expected": 21.22299969577122,
+    "mixPredictedRpmDelta": 0.0036337253031453187,
+    "exSegmentRpmDelta": 0.47087690762273704,
+    "read": "rate"
+  },
+  "sessionsExSegmentRpmLine": "ex-segment RPM (E216; Mediavine revenue ÷ GA4 sessions ex Singapore (direct)): $31.22 vs $21.22 (+47.1%) · mix alone predicts raw RPM +0.4% → rate (mix band ±1%)"
+}
