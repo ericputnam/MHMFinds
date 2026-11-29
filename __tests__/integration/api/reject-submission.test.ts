@@ -76,23 +76,74 @@ describe('API /api/admin/submissions/[id]/reject', () => {
     );
   });
 
-  it('returns 400 when rejection reason is too short', async () => {
+  function asAdmin() {
     vi.mocked(requireAdmin).mockResolvedValue({
       authorized: true,
       user: mockAdminUser,
     } as any);
+  }
 
-    const request = new NextRequest(
-      'http://localhost:3000/api/admin/submissions/submission-1/reject',
-      {
+  function pending() {
+    mockPrismaClient.modSubmission.findUnique.mockResolvedValue({
+      id: 'submission-1',
+      modName: 'Test Mod',
+      submitterEmail: 'creator@example.com',
+      status: 'pending',
+    } as any);
+    mockPrismaClient.modSubmission.update.mockResolvedValue({ id: 'submission-1' } as any);
+  }
+
+  function post(body?: unknown) {
+    return POST(
+      new NextRequest('http://localhost:3000/api/admin/submissions/submission-1/reject', {
         method: 'POST',
-        body: JSON.stringify({
-          reason: 'too short',
-        }),
-      }
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      }),
+      { params: { id: 'submission-1' } }
     );
+  }
 
-    const response = await POST(request, { params: { id: 'submission-1' } });
+  // The admin page prompts "Rejection reason (optional)". Until 2026-11-29 a
+  // blank or short reason got a 400 the page never showed, so the submission
+  // silently stayed pending.
+  it.each([
+    ['blank', { reason: '' }],
+    ['whitespace', { reason: '   ' }],
+    ['null', { reason: null }],
+    ['missing field', {}],
+    ['no body', undefined],
+  ])('rejects with no reason (%s) and omits the Reason line', async (_label, body) => {
+    asAdmin();
+    pending();
+
+    const response = await post(body);
+
+    expect(response.status).toBe(200);
+    expect(mockPrismaClient.modSubmission.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ status: 'rejected', reviewNotes: null }),
+      })
+    );
+    const html = vi.mocked(emailNotifier.send).mock.calls[0][2] as string;
+    expect(html).not.toContain('Reason:');
+  });
+
+  it('accepts a short reason', async () => {
+    asAdmin();
+    pending();
+
+    const response = await post({ reason: 'dupe' });
+
+    expect(response.status).toBe(200);
+    expect(mockPrismaClient.modSubmission.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ reviewNotes: 'dupe' }) })
+    );
+  });
+
+  it('returns 400 when the reason is over 1000 characters', async () => {
+    asAdmin();
+
+    const response = await post({ reason: 'x'.repeat(1001) });
     const json = await response.json();
 
     expect(response.status).toBe(400);

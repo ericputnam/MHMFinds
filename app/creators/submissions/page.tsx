@@ -91,11 +91,16 @@ export default function SubmissionsPage() {
 
     try {
       setProcessing(id);
-      await fetch(`/api/admin/submissions/${id}/reject/`, {
+      const response = await fetch(`/api/admin/submissions/${id}/reject/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reason }),
       });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        alert(`Failed to reject: ${data.error || `HTTP ${response.status}`}`);
+        return;
+      }
       fetchSubmissions();
     } catch (error) {
       console.error('Rejection failed:', error);

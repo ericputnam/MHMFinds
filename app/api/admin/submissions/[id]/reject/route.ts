@@ -25,9 +25,9 @@ export async function POST(
   }
 
   try {
-    let reason: string;
+    let reason: string | null;
     try {
-      const body = await request.json();
+      const body = await request.json().catch(() => ({}));
       const parsed = SubmissionRejectSchema.parse(body);
       reason = parsed.reason;
     } catch (error) {
@@ -80,7 +80,7 @@ export async function POST(
         <p>Your mod submission was reviewed and rejected.</p>
         <ul>
           <li><strong>Mod:</strong> ${escapeHtml(submission.modName)}</li>
-          <li><strong>Reason:</strong> ${escapeHtml(reason)}</li>
+          ${reason ? `<li><strong>Reason:</strong> ${escapeHtml(reason)}</li>` : ''}
         </ul>
       `;
 

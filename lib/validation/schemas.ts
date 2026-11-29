@@ -39,8 +39,16 @@ export const ModSubmissionSchema = z.object({
  * Submission Reject Schema
  * Used for POST /api/admin/submissions/[id]/reject
  */
+// The admin page prompts "Rejection reason (optional)". Until 2026-11-29 this
+// required 10+ characters, so a blank or short reason got a 400 the page never
+// showed and the submission silently stayed pending.
 export const SubmissionRejectSchema = z.object({
-  reason: z.string().min(10, 'Rejection reason must be at least 10 characters').max(1000, 'Reason too long'),
+  reason: z
+    .string()
+    .trim()
+    .max(1000, 'Reason too long')
+    .nullish()
+    .transform((v) => (v ? v : null)),
 });
 
 /**
