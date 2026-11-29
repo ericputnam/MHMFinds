@@ -588,11 +588,25 @@ export async function GET(request: NextRequest) {
   }
 }
 
+/**
+ * Direct catalog write: admin only (2026-11-26).
+ *
+ * This used to accept any account with User.isCreator, and that flag is
+ * self-declared at sign-up (the "I'm a creator" box). So anyone could put a
+ * mod row, with any download URL, at /mods/<id> without review. Creators
+ * publish through the reviewed queue (POST /api/creator/submissions).
+ */
 export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    if (!session.user.isAdmin) {
+      return NextResponse.json(
+        { error: 'Mods are published through review. Submit yours from the creator dashboard.' },
+        { status: 403 },
+      );
     }
 
     const body = await request.json();
@@ -624,18 +638,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check if user is a creator
     const user = await prisma.user.findUnique({
       where: { id: session.user.id },
       include: { creatorProfile: true },
     });
-
-    if (!user?.isCreator) {
-      return NextResponse.json(
-        { error: 'User must be a creator to upload mods' },
-        { status: 403 }
-      );
-    }
 
     // Create the mod
     const mod = await prisma.mod.create({
@@ -658,7 +664,7 @@ export async function POST(request: NextRequest) {
         price: price ? parseFloat(price) : null,
         isNSFW: isNSFW || false,
         isVerified: false, // New mods need verification
-        creatorId: user.creatorProfile?.id,
+        creatorId: user?.creatorProfile?.id,
       },
       include: {
         creator: {

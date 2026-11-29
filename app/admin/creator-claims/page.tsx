@@ -10,7 +10,8 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { BadgeCheck, ExternalLink, Loader2, UserCheck, XCircle } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, ExternalLink, Loader2, UserCheck, XCircle } from 'lucide-react';
+import type { ProofTarget, ProofView } from '@/lib/creatorProof';
 
 interface ClaimSubmission {
   id: string;
@@ -30,6 +31,37 @@ interface Claim {
   account: { username: string; displayName: string | null; isCreator: boolean };
   linkedMods: number;
   submissions: ClaimSubmission[];
+  /** null = the lookup could not run (e.g. migration not applied yet). */
+  proofs: ProofView[] | null;
+  proofTargets: ProofTarget[] | null;
+  hasCatalogPage: boolean | null;
+  lookalikes: string[] | null;
+}
+
+/** One line of identity evidence for a claim; the tone drives the colour. */
+function identityEvidence(claim: Claim): { tone: 'good' | 'warn' | 'neutral'; text: string } {
+  if (claim.proofs === null || claim.proofTargets === null) {
+    return { tone: 'neutral', text: 'Identity check could not be loaded — treat as not checked.' };
+  }
+  const matched = claim.proofs.filter((p) => p.status === 'matched');
+  if (matched.length > 0) {
+    return { tone: 'good', text: `Identity proven: controls ${matched.map((p) => p.target).join(', ')}` };
+  }
+  if (claim.proofTargets.length > 0) {
+    const tried = claim.proofs.filter((p) => p.status === 'not-matched').length;
+    return {
+      tone: 'warn',
+      text: `No identity proof. This page links to ${claim.proofTargets.length} official account(s) the claimant could have proven${
+        tried > 0 ? ` and ${tried} attempt(s) did not match` : ''
+      }. Check the claim by hand before promoting.`,
+    };
+  }
+  return {
+    tone: 'neutral',
+    text: claim.hasCatalogPage
+      ? 'This page has no official link to prove against — review by hand.'
+      : 'New creator: no existing page, so there is nothing to impersonate.',
+  };
 }
 
 export default function CreatorClaimsPage() {
@@ -39,6 +71,8 @@ export default function CreatorClaimsPage() {
   const [error, setError] = useState<string | null>(null);
   const [processing, setProcessing] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // Claim ids whose promotion should also grant the Verified creator badge by hand.
+  const [grantBadge, setGrantBadge] = useState<Record<string, boolean>>({});
 
   const load = useCallback(async () => {
     try {
@@ -61,9 +95,10 @@ export default function CreatorClaimsPage() {
   }, [load]);
 
   const review = async (claim: Claim, action: 'promote' | 'reject') => {
-    let payload: Record<string, string> = { action };
+    let payload: Record<string, string | boolean> = { action };
     if (action === 'promote') {
       if (!confirm(`Make this account the public profile for /creator/${claim.claimedSlug}/ ?`)) return;
+      if (grantBadge[claim.id]) payload = { action, grantBadge: true };
     } else {
       const reason = prompt('Reason for rejecting this claim (kept in the audit log):');
       if (reason === null) return;
@@ -97,7 +132,8 @@ export default function CreatorClaimsPage() {
         <h1 className="text-3xl font-bold text-white mb-2">Creator Claims</h1>
         <p className="text-slate-400">
           Accounts that used &ldquo;Claim this page&rdquo; on a creator page. Promote to make the
-          profile public on that page; the claimant&apos;s mod submissions stay in{' '}
+          profile public on that page. The Verified creator badge only appears when the claimant proved
+          an official account, or when you tick the box; the claimant&apos;s mod submissions stay in{' '}
           <Link href="/admin/submissions/" className="text-sims-pink hover:underline">
             Submissions
           </Link>
@@ -151,6 +187,37 @@ export default function CreatorClaimsPage() {
                       Another profile already holds this handle — promotion will be refused.
                     </p>
                   )}
+                  {(() => {
+                    const evidence = identityEvidence(claim);
+                    const tone =
+                      evidence.tone === 'good'
+                        ? 'text-green-400'
+                        : evidence.tone === 'warn'
+                          ? 'text-amber-400'
+                          : 'text-slate-400';
+                    return (
+                      <p className={`text-sm break-all ${tone}`} data-testid="claim-identity-evidence">
+                        {evidence.text}
+                      </p>
+                    );
+                  })()}
+                  {claim.lookalikes && claim.lookalikes.length > 0 && (
+                    <p className="text-sm text-amber-400 flex items-start gap-2" data-testid="claim-lookalikes">
+                      <AlertTriangle className="h-4 w-4 flex-shrink-0 mt-0.5" />
+                      <span>
+                        Name is close to existing creator page(s):{' '}
+                        {claim.lookalikes.map((l, i) => (
+                          <React.Fragment key={l}>
+                            {i > 0 && ', '}
+                            <a href={`/creator/${l}/`} target="_blank" rel="noopener noreferrer" className="underline">
+                              {l}
+                            </a>
+                          </React.Fragment>
+                        ))}
+                        . Check this is not an impersonation.
+                      </span>
+                    </p>
+                  )}
                   {claim.submissions.length > 0 && (
                     <ul className="text-sm text-slate-300 list-disc pl-5">
                       {claim.submissions.map((s) => (
@@ -181,6 +248,17 @@ export default function CreatorClaimsPage() {
                   >
                     <XCircle className="h-4 w-4" /> Reject
                   </button>
+                  {!(claim.proofs ?? []).some((p) => p.status === 'matched') && (
+                    <label className="flex items-start gap-2 text-xs text-slate-400">
+                      <input
+                        type="checkbox"
+                        className="mt-0.5"
+                        checked={Boolean(grantBadge[claim.id])}
+                        onChange={(e) => setGrantBadge((prev) => ({ ...prev, [claim.id]: e.target.checked }))}
+                      />
+                      <span>Also show the Verified creator badge (I confirmed who this is)</span>
+                    </label>
+                  )}
                 </div>
               </div>
             </div>

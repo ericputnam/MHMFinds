@@ -184,6 +184,14 @@ export interface CreatorPageData {
   /** False for a claimed creator below MIN_MODS_FOR_PAGE: the page renders with noindex. */
   indexable: boolean;
   /**
+   * The "Verified creator" badge (2026-11-22). `profile.isVerified` means
+   * "a real account owns this page"; this means "and that account proved it
+   * controls one of the creator's official accounts, or an admin vouched".
+   * Read from creator_proofs. If that read cannot run, it falls back to
+   * ownership, so a missing table never strips existing badges.
+   */
+  identityVerified: boolean;
+  /**
    * E293: the canonical slug when this URL is a non-canonical spelling of a
    * folded creator ("sixamcc" → "sixam-cc"); the page 308s there. Null = serve.
    */
@@ -229,6 +237,7 @@ export async function getCreatorPageData(slug: string): Promise<CreatorPageData 
       // profile from a claimed one; pageProfileFrom() drops it (E158).
       select: {
         id: true,
+        userId: true,
         website: true,
         isVerified: true,
         bio: true,
@@ -255,7 +264,7 @@ export async function getCreatorPageData(slug: string): Promise<CreatorPageData 
   const gate = creatorPageGate(totalMods, claimed);
   if (!gate.render) return null;
 
-  const [rawMods, downloadAgg] = await Promise.all([
+  const [rawMods, downloadAgg, identityVerified] = await Promise.all([
     prisma.mod.findMany({
       where,
       orderBy: [{ downloadCount: 'desc' }, { createdAt: 'desc' }],
@@ -266,6 +275,7 @@ export async function getCreatorPageData(slug: string): Promise<CreatorPageData 
       },
     }),
     prisma.mod.aggregate({ where, _sum: { downloadCount: true }, _max: { createdAt: true } }),
+    claimed ? hasMatchedProof(profile!.userId, slug) : Promise.resolve(false),
   ]);
 
   const displayName = (variants[0]?.author ?? slug).trim();
@@ -278,9 +288,30 @@ export async function getCreatorPageData(slug: string): Promise<CreatorPageData 
     mods: rawMods.map(serializeMod),
     profile: pageProfileFrom(profile),
     indexable: gate.indexable,
+    identityVerified,
     redirectTo,
     latestModCreatedAt: toIsoOrNull(downloadAgg._max?.createdAt),
   };
+}
+
+/**
+ * Does the page's owner hold a matched identity proof for this slug?
+ * Three-state underneath: a read that cannot run (the creator_proofs table
+ * not migrated yet, a DB blip) answers `true` — the pre-2026-11-22 behaviour,
+ * where owning the page showed the badge — rather than removing a badge on
+ * a could-not-run. Only called for a claimed page.
+ */
+async function hasMatchedProof(userId: string, slug: string): Promise<boolean> {
+  try {
+    const row = await prisma.creatorProof.findFirst({
+      where: { userId, slug, status: 'matched' },
+      select: { id: true },
+    });
+    return row !== null;
+  } catch (error) {
+    console.error('creator proof lookup failed; falling back to ownership:', error);
+    return true;
+  }
 }
 
 function toIsoOrNull(d: Date | string | null | undefined): string | null {

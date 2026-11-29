@@ -15,6 +15,7 @@ import {
   claimedPageHref,
   parseClaimSlug,
 } from '../../lib/creatorClaim';
+import { CreatorProofPanel } from '../../components/creator/CreatorProofPanel';
 
 interface FormData {
   modUrl: string;
@@ -262,7 +263,7 @@ export default function SubmitModPage() {
               >
                 <div className="flex items-start gap-4">
                   <BadgeCheck className="h-5 w-5 text-sims-pink flex-shrink-0 mt-0.5" />
-                  <div className="text-sm text-slate-300 leading-relaxed">
+                  <div className="text-sm text-slate-300 leading-relaxed flex-1 min-w-0">
                     <p className="mb-2">
                       You are claiming{' '}
                       <a href={claimedPageHref(claimedSlug)} className="text-sims-pink hover:underline">
@@ -284,6 +285,7 @@ export default function SubmitModPage() {
                         so the claim is tied to you — you will come straight back here.
                       </p>
                     ) : null}
+                    {sessionStatus === 'authenticated' && <CreatorProofPanel slug={claimedSlug} />}
                   </div>
                 </div>
               </div>

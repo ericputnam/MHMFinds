@@ -169,6 +169,8 @@ describe('creator page hero — badge link + visible verified label [pre-fix red
 
   it('the validated marker is fed by the existing isVerified field and has a visible label', () => {
     expect(hero).toContain('data.profile?.isVerified');
+    // 2026-11-22: owning the page is not enough — the mark also needs a proof.
+    expect(hero).toContain('data.profile?.isVerified && data.identityVerified && (');
     expect(hero).toContain('data-testid="creator-verified-mark"');
     expect(hero).toContain('Verified creator');
     // Guard: no new field invented for "validated" — isVerified is the only flag read.
