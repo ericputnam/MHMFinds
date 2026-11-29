@@ -59,6 +59,17 @@ describe('slugFromPendingHandle', () => {
 });
 
 describe('parseReviewAction', () => {
+  it('carries grantBadge only when it is exactly true', () => {
+    expect(parseReviewAction({ action: 'promote', grantBadge: true })).toEqual({
+      action: 'promote',
+      slug: null,
+      grantBadge: true,
+    });
+    for (const v of ['true', 1, 'yes', false, null, {}]) {
+      expect(parseReviewAction({ action: 'promote', grantBadge: v })).toEqual({ action: 'promote', slug: null });
+    }
+  });
+
   it('accepts promote with and without an explicit slug, and reject with a bounded reason', () => {
     expect(parseReviewAction({ action: 'promote' })).toEqual({ action: 'promote', slug: null });
     expect(parseReviewAction({ action: 'promote', slug: 'brandysims' })).toEqual({

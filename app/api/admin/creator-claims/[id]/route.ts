@@ -14,13 +14,14 @@ import {
   seedHandleFor,
   seedHolderWhere,
 } from '@/lib/creatorClaimReview';
+import { adminProofUpsert } from '@/lib/creatorProofStore';
 
 export const dynamic = 'force-dynamic';
 
 /**
  * POST /api/admin/creator-claims/[id]/ (Nova, E129)
  *
- * body { action: 'promote', slug?: string }  → the pending profile's handle
+ * body { action: 'promote', slug?: string, grantBadge?: true }  → the pending profile's handle
  *   becomes the public creator slug, so /creator/<slug>/ (which joins
  *   CreatorProfile on handle === slug) now shows the claimant's profile,
  *   and the row is set isVerified (E151) — the page gates the verified
@@ -30,6 +31,10 @@ export const dynamic = 'force-dynamic';
  *   (409). A handle held by a seed profile (placeholder account, never
  *   signed in) is freed instead: the seed row is renamed to seed-<handle>
  *   in the same transaction and keeps its mods (E166).
+ *   `grantBadge: true` also records an admin identity proof, which is what
+ *   the public "Verified creator" badge is gated on (lib/creatorProof.ts).
+ *   Without it the badge appears only if the claimant proved an official
+ *   link themselves.
  * body { action: 'reject', reason?: string } → the pending profile is
  *   deleted, unless mods already link to it (409).
  *
@@ -57,7 +62,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
 
     const profile = await prisma.creatorProfile.findUnique({
       where: { id: params.id },
-      select: { id: true, handle: true, _count: { select: { mods: true } } },
+      select: { id: true, handle: true, userId: true, _count: { select: { mods: true } } },
     });
     if (!profile) {
       return NextResponse.json({ error: 'Claim not found' }, { status: 404 });
@@ -118,6 +123,12 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
           data: promotionData(decision.handle),
         })
       );
+      // The "Verified creator" badge is separate from owning the page: it needs
+      // a matched identity proof. An admin who knows the claimant some other
+      // way can grant it here; it lands or rolls back with the promotion.
+      if (action.grantBadge) {
+        writes.push(adminProofUpsert(profile.userId, decision.handle, session.user.id));
+      }
 
       try {
         await prisma.$transaction(writes);
@@ -135,6 +146,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
         fromHandle: profile.handle,
         toHandle: decision.handle,
         isVerified: 'true',
+        badgeGrantedByAdmin: action.grantBadge ? 'true' : 'false',
         displacedSeedProfileId: decision.displaceSeed?.profileId ?? null,
         displacedSeedHandle: decision.displaceSeed?.toHandle ?? null,
       });

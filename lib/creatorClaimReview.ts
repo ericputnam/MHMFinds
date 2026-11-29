@@ -47,7 +47,7 @@ export function slugFromPendingHandle(handle: string): string | null {
 }
 
 export type ReviewAction =
-  | { action: 'promote'; slug: string | null }
+  | { action: 'promote'; slug: string | null; grantBadge?: true }
   | { action: 'reject'; reason: string };
 
 /**
@@ -58,13 +58,15 @@ export function parseReviewAction(body: unknown): ReviewAction | null {
   if (!body || typeof body !== 'object') return null;
   const b = body as Record<string, unknown>;
   if (b.action === 'promote') {
+    // Only the literal `true` grants the badge by hand; the key is omitted otherwise.
+    const grant = b.grantBadge === true ? { grantBadge: true as const } : {};
     if (b.slug === undefined || b.slug === null || b.slug === '') {
-      return { action: 'promote', slug: null };
+      return { action: 'promote', slug: null, ...grant };
     }
     const slug = parseClaimSlug(b.slug);
     // An explicit but invalid slug is an error, not "use the default".
     if (!slug) return null;
-    return { action: 'promote', slug };
+    return { action: 'promote', slug, ...grant };
   }
   if (b.action === 'reject') {
     const reason = typeof b.reason === 'string' ? b.reason.trim().slice(0, MAX_REJECT_REASON) : '';

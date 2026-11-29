@@ -78,7 +78,12 @@ export async function POST(request: NextRequest) {
           displayName: username,
           isAdmin: false,
           isPremium: false,
-          isCreator: isCreator || false,
+          // Self-declared (the "I'm a creator" box): it opens the creator
+          // dashboard and the REVIEWED submission queue, nothing else. It
+          // never owns a creator page (lib/creatorClaimReview.ts) and cannot
+          // write the catalog (POST /api/mods is admin-only). Strictly a
+          // boolean: a truthy string or object is not consent.
+          isCreator: isCreator === true,
           // NOT verified: nobody has proven they own this address yet. It is stamped
           // when ownership is proven — a password-reset link (reset-password route) or
           // a Patreon sign-in with the same email (authOptions signIn callback). The

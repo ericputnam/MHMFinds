@@ -56,6 +56,7 @@ model User {
   downloadClicks DownloadClick[]
   submissions    ModSubmission[]
   modUploads     ModUpload[]
+  creatorProofs  CreatorProof[]
   notificationPreferences NotificationPreferences?
   notificationLogs NotificationLog[]
 
@@ -81,6 +82,30 @@ model CreatorProfile {
   mods Mod[]
 
   @@map("creator_profiles")
+}
+
+// Evidence that an account controls a creator's off-site identity (2026-11-22).
+// One row per (account, creator slug, proven account). `target` is the page's
+// normalized official-link href (lib/creatorOfficialLinks.ts), or "admin" for a
+// badge an admin granted by hand. Never holds a token, a code or an email.
+// See lib/creatorProof.ts for the rules.
+model CreatorProof {
+  id        String   @id @default(cuid())
+  userId    String
+  slug      String // creator page slug the proof is for
+  method    String // "patreon-oauth" | "profile-code" | "admin"
+  platform  String // "patreon" | "tumblr" | "tsr" | "site" | "admin"
+  target    String
+  status    String // "matched" | "not-matched" | "unknown"
+  detail    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, slug, target])
+  @@index([slug])
+  @@map("creator_proofs")
 }
 
 model Category {

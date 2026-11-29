@@ -117,10 +117,12 @@ export default function CreatorPageClient({
             </p>
             <h1 className="text-4xl md:text-5xl font-bold text-white mb-3 tracking-tight flex items-center gap-3 flex-wrap">
               {data.displayName}
-              {/* Validated-creator marker (E269): fed by CreatorProfile.isVerified
-                  through pageProfileFrom() — an existing field, no schema change.
+              {/* Validated-creator marker (E269). Since 2026-11-22 it needs both:
+                  the page is owned (CreatorProfile.isVerified through
+                  pageProfileFrom()) AND the owner proved an official account
+                  or an admin vouched (identityVerified, from creator_proofs).
                   Icon + visible label so the mark reads without a tooltip. */}
-              {data.profile?.isVerified && (
+              {data.profile?.isVerified && data.identityVerified && (
                 <span
                   className="inline-flex items-center gap-1 text-sims-blue text-sm font-semibold tracking-wide"
                   data-testid="creator-verified-mark"
