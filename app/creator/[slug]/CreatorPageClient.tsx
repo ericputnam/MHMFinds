@@ -24,6 +24,7 @@ import type { CreatorOfficialLink } from '../../../lib/creatorOfficialLinks';
 import { trackCreatorLinkClick } from '../../../lib/analytics/gtag';
 import { creatorHref } from '../../../lib/creatorSlug';
 import { badgeHref } from '../../../lib/creatorBadge';
+import { reportHref } from '../../../lib/creatorPageReport';
 import { CreatorClaimCard } from '../../../components/creator/CreatorClaimCard';
 import { GRID_FAVORITE_SOURCES } from '../../../lib/capture/gridFavorite';
 import { useGridFavoriteCapture } from '../../../lib/capture/useGridFavoriteCapture';
@@ -207,6 +208,20 @@ export default function CreatorPageClient({
                 data-testid="creator-badge-link"
               >
                 Get your &ldquo;Featured on MustHaveMods&rdquo; badge →
+              </a>
+            </p>
+            {/* Report this page (2026-11-29): the way to say a page is wrong or
+                was claimed by someone else. On every creator page, claimed or
+                not. A child of the hero <header>, never inside the ad anchor. */}
+            <p className="mt-2 text-xs text-slate-500">
+              Something wrong here?{' '}
+              <a
+                href={reportHref(data.slug)}
+                className="underline hover:text-sims-pink"
+                rel="nofollow"
+                data-testid="creator-report-link"
+              >
+                Report this page
               </a>
             </p>
           </div>

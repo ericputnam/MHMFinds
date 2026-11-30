@@ -108,6 +108,30 @@ model CreatorProof {
   @@map("creator_proofs")
 }
 
+// A visitor's report that a creator page is wrong or was claimed by someone
+// else (2026-11-29). Written only by POST /api/creator/report/; read and
+// resolved only by admins. `contactEmail` is the one personal field: it is
+// how an admin answers the real creator, and it is never sent to a non-admin.
+// No IP address is stored. See lib/creatorPageReport.ts for the rules.
+model CreatorPageReport {
+  id             String    @id @default(cuid())
+  slug           String // creator page the report is about
+  reason         String // "not-me" | "impersonation" | "wrong-info" | "other"
+  details        String    @db.Text
+  contactEmail   String
+  evidenceUrl    String?
+  reporterUserId String? // signed-in reporter, if any (no relation: a report outlives the account)
+  status         String    @default("open") // "open" | "resolved" | "dismissed"
+  resolution     String?
+  resolvedBy     String?
+  resolvedAt     DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([slug])
+  @@map("creator_page_reports")
+}
+
 model Category {
   id          String   @id @default(cuid())
   name        String // "Lamp", "House", "Build/Buy"

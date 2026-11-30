@@ -10,8 +10,20 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, BadgeCheck, ExternalLink, Loader2, UserCheck, XCircle } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, ExternalLink, Flag, Loader2, ShieldOff, UserCheck, XCircle } from 'lucide-react';
 import type { ProofTarget, ProofView } from '@/lib/creatorProof';
+import { isIdentityReason, isReportReason, REPORT_REASONS } from '@/lib/creatorPageReport';
+import type { ReportView } from '@/lib/creatorPageReportStore';
+
+/** A claimed page: a verified profile on a live creator slug. Revoke applies to these. */
+interface LiveClaim {
+  id: string;
+  slug: string;
+  updatedAt: string;
+  account: { username: string; displayName: string | null };
+  linkedMods: number;
+  proofs: ProofView[] | null;
+}
 
 interface ClaimSubmission {
   id: string;
@@ -67,6 +79,9 @@ function identityEvidence(claim: Claim): { tone: 'good' | 'warn' | 'neutral'; te
 export default function CreatorClaimsPage() {
   const [claims, setClaims] = useState<Claim[]>([]);
   const [anonymous, setAnonymous] = useState<ClaimSubmission[]>([]);
+  // null = the read could not run (e.g. the reports migration is not applied yet).
+  const [reports, setReports] = useState<ReportView[] | null>(null);
+  const [live, setLive] = useState<LiveClaim[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [processing, setProcessing] = useState<string | null>(null);
@@ -83,6 +98,8 @@ export default function CreatorClaimsPage() {
       if (!res.ok) throw new Error(data.error || 'Failed to load claims');
       setClaims(data.claims || []);
       setAnonymous(data.anonymous || []);
+      setReports(Array.isArray(data.reports) ? data.reports : null);
+      setLive(Array.isArray(data.live) ? data.live : null);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load claims');
     } finally {
@@ -121,6 +138,63 @@ export default function CreatorClaimsPage() {
       await load();
     } catch (e) {
       setNotice(e instanceof Error ? e.message : 'Review failed');
+    } finally {
+      setProcessing(null);
+    }
+  };
+
+  const revoke = async (claim: LiveClaim) => {
+    const reason = prompt(
+      `Revoke the claim on /creator/${claim.slug}/ ?\n\nThe page goes back to unclaimed, the Verified badge and identity proofs are removed, and open reports about it are closed. ${claim.linkedMods} linked mod(s) stay on the revoked profile.\n\nReason (required, kept in the audit log):`
+    );
+    if (reason === null) return;
+    if (!reason.trim()) {
+      setNotice('Revoke needs a reason; nothing was changed.');
+      return;
+    }
+    try {
+      setProcessing(claim.id);
+      setNotice(null);
+      const res = await fetch(`/api/admin/creator-claims/${claim.id}/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'revoke', reason }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Revoke failed');
+      setNotice(
+        `Revoked the claim on ${data.page}. ${data.proofsRemoved} proof(s) removed, ` +
+          (data.reportsClosed === null ? 'reports could not be closed' : `${data.reportsClosed} report(s) closed`) +
+          (data.seedRestored ? ', original profile restored' : '') +
+          (data.linkedMods > 0 ? `. ${data.linkedMods} mod(s) are still linked to the revoked profile.` : '.')
+      );
+      setLive((prev) => (prev ? prev.filter((c) => c.id !== claim.id) : prev));
+      await load();
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : 'Revoke failed');
+    } finally {
+      setProcessing(null);
+    }
+  };
+
+  const dismiss = async (report: ReportView) => {
+    const note = prompt('Dismiss this report without changing the page. Note (optional, kept in the audit log):');
+    if (note === null) return;
+    try {
+      setProcessing(report.id);
+      setNotice(null);
+      const res = await fetch(`/api/admin/creator-reports/${report.id}/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'dismiss', note }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Dismiss failed');
+      setNotice('Report dismissed');
+      setReports((prev) => (prev ? prev.filter((r) => r.id !== report.id) : prev));
+      await load();
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : 'Dismiss failed');
     } finally {
       setProcessing(null);
     }
@@ -263,6 +337,150 @@ export default function CreatorClaimsPage() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {!loading && !error && (
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6" data-testid="admin-creator-reports">
+          <h2 className="text-lg font-semibold text-white mb-2 flex items-center gap-2">
+            <Flag className="h-4 w-4 text-amber-400" /> Page reports{reports ? ` (${reports.length})` : ''}
+          </h2>
+          <p className="text-sm text-slate-400 mb-4">
+            Sent from &ldquo;Report this page&rdquo; on a creator page. A report changes nothing by itself. If
+            the claim is wrong, revoke it under Claimed pages; that closes the page&apos;s reports too.
+          </p>
+          {reports === null ? (
+            <p className="text-sm text-amber-400">
+              Reports could not be loaded — treat as not checked. (Has the creator_page_reports migration been
+              applied?)
+            </p>
+          ) : reports.length === 0 ? (
+            <p className="text-sm text-slate-500">No open reports</p>
+          ) : (
+            <ul className="space-y-4">
+              {reports.map((r) => {
+                const claim = live?.find((c) => c.slug === r.slug) ?? null;
+                return (
+                  <li key={r.id} className="border border-slate-800 rounded-lg p-4">
+                    <div className="flex flex-col lg:flex-row gap-4">
+                      <div className="flex-1 space-y-1 min-w-0">
+                        <p className="text-white font-medium">
+                          <a
+                            href={`/creator/${r.slug}/`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:text-sims-pink"
+                          >
+                            /creator/{r.slug}/
+                          </a>{' '}
+                          <span className={`text-sm ${isIdentityReason(r.reason) ? 'text-amber-400' : 'text-slate-400'}`}>
+                            — {isReportReason(r.reason) ? REPORT_REASONS[r.reason] : r.reason}
+                          </span>
+                        </p>
+                        <p className="text-sm text-slate-300 whitespace-pre-wrap break-words">{r.details}</p>
+                        <p className="text-xs text-slate-500 break-all">
+                          {new Date(r.createdAt).toLocaleString()} · reply to {r.contactEmail} ·{' '}
+                          {r.signedIn ? 'signed in' : 'not signed in'}
+                          {r.evidenceUrl && (
+                            <>
+                              {' · '}
+                              <a href={r.evidenceUrl} target="_blank" rel="noopener noreferrer nofollow" className="underline">
+                                {r.evidenceUrl}
+                              </a>
+                            </>
+                          )}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          {live === null
+                            ? 'Claim state could not be loaded.'
+                            : claim
+                              ? `Claimed by @${claim.account.username}.`
+                              : 'This page is not claimed, so there is no claim to revoke.'}
+                        </p>
+                      </div>
+                      <div className="flex lg:flex-col gap-2 lg:w-44">
+                        {claim && (
+                          <button
+                            type="button"
+                            disabled={processing !== null}
+                            onClick={() => revoke(claim)}
+                            className="flex-1 px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 disabled:opacity-40 text-white font-medium inline-flex items-center justify-center gap-2"
+                          >
+                            <ShieldOff className="h-4 w-4" /> Revoke claim
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          disabled={processing !== null}
+                          onClick={() => dismiss(r)}
+                          className="flex-1 px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-white font-medium inline-flex items-center justify-center gap-2"
+                        >
+                          <XCircle className="h-4 w-4" /> Dismiss
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {!loading && !error && (
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6" data-testid="admin-claimed-pages">
+          <h2 className="text-lg font-semibold text-white mb-2">Claimed pages{live ? ` (${live.length})` : ''}</h2>
+          <p className="text-sm text-slate-400 mb-4">
+            Creator pages an account owns. Revoke takes the page away from that account: it goes back to
+            unclaimed and the Verified badge and proofs are removed. The account keeps its login.
+          </p>
+          {live === null ? (
+            <p className="text-sm text-amber-400">Claimed pages could not be loaded — treat as not checked.</p>
+          ) : live.length === 0 ? (
+            <p className="text-sm text-slate-500">No claimed pages</p>
+          ) : (
+            <ul className="divide-y divide-slate-800">
+              {live.map((c) => {
+                const matched = (c.proofs ?? []).filter((p) => p.status === 'matched');
+                const openReports = reports ? reports.filter((r) => r.slug === c.slug).length : 0;
+                return (
+                  <li key={c.id} className="py-3 flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-white">
+                        <a
+                          href={`/creator/${c.slug}/`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:text-sims-pink"
+                        >
+                          /creator/{c.slug}/
+                        </a>
+                        {openReports > 0 && (
+                          <span className="ml-2 text-xs text-amber-400">{openReports} open report(s)</span>
+                        )}
+                      </p>
+                      <p className="text-xs text-slate-500 break-all">
+                        @{c.account.username} · {c.linkedMods} linked mod(s) ·{' '}
+                        {c.proofs === null
+                          ? 'identity check could not be loaded'
+                          : matched.length > 0
+                            ? `identity proven: ${matched.map((p) => p.target).join(', ')}`
+                            : 'no identity proof'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={processing !== null}
+                      onClick={() => revoke(c)}
+                      className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 disabled:opacity-40 text-white text-sm font-medium inline-flex items-center justify-center gap-2"
+                    >
+                      <ShieldOff className="h-4 w-4" /> Revoke
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
       )}
 
