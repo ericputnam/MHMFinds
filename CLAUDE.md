@@ -926,43 +926,41 @@ run died with `Prompt is too long`.
   IMAP commands it can send and fails if a reader opens the mailbox without it. The next mailbox
   consumer must use the wrapper. Do not copy the two lines again.
 
-### 2026-10-15 → 11-18 — rotated to the archive
+### 2026-10-15 → 11-19 — rotated to the archive
 
 Rotated verbatim to [`docs/COMPOUND_LEARNINGS.md`](docs/COMPOUND_LEARNINGS.md): 10-15/16 on 2026-10-17
-(E229, CLAUDE.md was 60,372 B), 10-17 on 2026-10-19, 10-18 on 2026-10-20, 10-19 on 2026-10-21, 10-20 and 10-21 on 2026-10-25, 10-25 on 2026-10-26, 10-26 on 2026-10-29, 10-29 on 2026-10-30, 10-30 on 2026-10-31, 10-31 on 2026-11-01, 11-01 on 2026-11-02, 11-02 on 2026-11-03, 11-03 on 2026-11-06, 11-06 on 2026-11-07, 11-07 on 2026-11-08, 11-08 on 2026-11-09, 11-09 on 2026-11-10, 11-10 on 2026-11-11, 11-11 on 2026-11-12, 11-12 on 2026-11-13, 11-13 on 2026-11-14, 11-14 on 2026-11-15, 11-15 on 2026-11-17, 11-17 on 2026-11-18, 11-18 on 2026-11-19.
+(E229, CLAUDE.md was 60,372 B), 10-17 on 2026-10-19, 10-18 on 2026-10-20, 10-19 on 2026-10-21, 10-20 and 10-21 on 2026-10-25, 10-25 on 2026-10-26, 10-26 on 2026-10-29, 10-29 on 2026-10-30, 10-30 on 2026-10-31, 10-31 on 2026-11-01, 11-01 on 2026-11-02, 11-02 on 2026-11-03, 11-03 on 2026-11-06, 11-06 on 2026-11-07, 11-07 on 2026-11-08, 11-08 on 2026-11-09, 11-09 on 2026-11-10, 11-10 on 2026-11-11, 11-11 on 2026-11-12, 11-12 on 2026-11-13, 11-13 on 2026-11-14, 11-14 on 2026-11-15, 11-15 on 2026-11-17, 11-17 on 2026-11-18, 11-18 on 2026-11-19, 11-19 on 2026-11-29.
 
-### 2026-11-19 (8 merges #567–#575, 3 production DB applies, 0 rollbacks)
+### 2026-11-29 (5 merges #588–#592, 2 production DB applies, 0 rollbacks)
 
-- **Prisma Accelerate caps one response at 5 MB (P6009), and a prerendered route hits it at
-  build time.** `/sitemap-mods.xml` grew a six-column select over the catalog (5.61 MB) and the
-  first `next build` failed. `lib/seo/sitemapMods.ts` now pages at 2,000 rows (#573). Page any
-  full-catalog read; never assume one `findMany` fits.
-- **Filter after a wide fetch, not after a narrow one.** The newsletter took the top 30 rows,
-  then dropped rows without an allowed-host image, so 7 survived and 5 of 6 picks came from one
-  post. 226 eligible rows sat in the window. It now fetches 200 and keeps one pick per source
-  post. It also lacked a `gameVersion` filter (Minecraft rows got in, #567).
-- **Give every await in a probe a wall-clock budget, and keep the run budget under its parent's
-  cap.** Playwright puts no timeout on `newPage`, `evaluate` or `close`. One spinning page held
-  smoke-render past deploy-verify's 600 s kill, so no JSON landed and 3 good pages were thrown
-  away. Now: 90 s per page, 420 s per run, ad pages first, unreached pages INCONCLUSIVE. Count
-  **awake** seconds: the 11-17 "killed at 600 s" merges spanned host sleep. Every `vercel` CLI
-  call reads `</dev/null` (#572).
-- **When one feature lives in two places, a test must parse both.** E433 adds the hub crosslink
-  box to 95 WordPress guides through `middleware.ts`, because the `functions.php` route is Tier 2.
-  Its test parses `mhm_collection_crosslink_map()` from `functions.php` and fails on any overlap,
-  so no guide gets two boxes (#574).
-- **`career` is now title-only** (`lib/careerContentTypeRules.ts`, 45 rows retagged, #571). It
-  was the same description-contamination class as the room themes: "Bakery Career" was `decor`.
-  The rule runs before the keyword rules, because `gameplay-mod` was winning. Registry order
-  decides breadcrumbs: a narrower hub goes first.
-- **Still open:** the off-day path still has no `# >>> off-day` block, so off days land nothing
-  on `main` (#575 backfilled history.json by hand). `direct-bot-read.test.ts` is red on `main`
-  (#573). Also open: Q43 (`.claude/agents/` edits stay in `quinn-pending-*.md` files), the
-  `vercel.json` slash-twin guard test, the `monetization-agent` cron slash (Tier 2), the missing
-  #498 ledger row, and Q50 (Tier 2). #569 merged, so #557 and #566 are superseded.
+- **A UI promise and its validator must come from one place.** The reject prompt said "reason
+  (optional)" while `SubmissionRejectSchema` required 10+ characters, and both submissions pages
+  ignored the response, so a blank reject was a silent 400 and the row stayed `pending` (#588).
+  A mutating `fetch` must check `.ok` and show the error (`submission-action-errors.test.ts`).
+- **`Response.redirected` is not a reliable signal in the Edge runtime.** Under `next dev` the
+  fetch follows the redirect and leaves `redirected` false, so the first #590 passed its unit test
+  and never fired on a real server. Compare the requested URL with `Response.url`. A mocked fetch
+  cannot catch this; sweep a running server.
+- **`redirect: 'follow'` in a proxy turns every upstream rename into a duplicate 200.** Bing
+  dropped 8 renamed posts (~1,500 visits/28d): the old address served new HTML, foreign canonical.
+  `lib/seo/renamedPostRedirect.ts` now 301s single-slug → single-slug on exact own hosts. Addresses WordPress 404s or sends to `/?p=` go in its hand-picked
+  map (3 entries, test caps it at 20, no chains) (#590, #592).
+- **A self-declared flag must never be write authority.** Sign-up's `isCreator` checkbox let any
+  account `POST /api/mods` straight into the catalog; it is now admin-only (#589). A "Verified"
+  badge needs proof of control of an account the page *already* links to (Patreon `campaigns`
+  vanity match or a one-time code), and proof only orders the review queue. It never auto-promotes.
+  Ship the undo with the grant: #591 added report + revoke (audited). No undo-revoke yet.
+- **A red guard on `main` hides the next red.** #589 merged with `template-lastmod-git-guard` red
+  (`CREATOR_TEMPLATE_LASTMOD` not bumped); #590 then shrugged it off as "fails without my change
+  too". Bump `lib/sitemapLastmod.ts` in the PR that changes a template (fixed in #591).
+- **Still open:** the funnel has not run since 11-20. Its OAuth refresh token expired that day
+  (`preflight=AUTH`, MISSED 11-21/27/29, `refresh_days=-10`), and only the operator can re-auth.
+  #577–#585 (11-22 → 11-26) got no compound review. `direct-bot-read` and
+  `guide-collection-crosslinks` are red on `main`. Also open: a live Patreon proof (callback URI
+  unregistered), and the 11-19 carry-overs (off-day block, Q43, cron slash, #498 row, Q50).
 ---
 
-*Last compound review: 2026-11-19 (8 merges, 0 rollbacks)*
+*Last compound review: 2026-11-29 (5 merges, 0 rollbacks)*
 
 ---
 

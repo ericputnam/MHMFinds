@@ -3532,6 +3532,39 @@ pushes), 0 rollbacks, 5xx = 0 on every verify.
   #557 and #566, the `vercel.json` slash-twin guard test, the `monetization-agent` cron slash
   (Tier 2), the missing #498 ledger row, and the Q50 rollback-bound arming change (Tier 2).
 
+### 2026-11-19 — rotated from CLAUDE.md
+
+(8 merges #567–#575, 3 production DB applies, 0 rollbacks)
+
+
+- **Prisma Accelerate caps one response at 5 MB (P6009), and a prerendered route hits it at
+  build time.** `/sitemap-mods.xml` grew a six-column select over the catalog (5.61 MB) and the
+  first `next build` failed. `lib/seo/sitemapMods.ts` now pages at 2,000 rows (#573). Page any
+  full-catalog read; never assume one `findMany` fits.
+- **Filter after a wide fetch, not after a narrow one.** The newsletter took the top 30 rows,
+  then dropped rows without an allowed-host image, so 7 survived and 5 of 6 picks came from one
+  post. 226 eligible rows sat in the window. It now fetches 200 and keeps one pick per source
+  post. It also lacked a `gameVersion` filter (Minecraft rows got in, #567).
+- **Give every await in a probe a wall-clock budget, and keep the run budget under its parent's
+  cap.** Playwright puts no timeout on `newPage`, `evaluate` or `close`. One spinning page held
+  smoke-render past deploy-verify's 600 s kill, so no JSON landed and 3 good pages were thrown
+  away. Now: 90 s per page, 420 s per run, ad pages first, unreached pages INCONCLUSIVE. Count
+  **awake** seconds: the 11-17 "killed at 600 s" merges spanned host sleep. Every `vercel` CLI
+  call reads `</dev/null` (#572).
+- **When one feature lives in two places, a test must parse both.** E433 adds the hub crosslink
+  box to 95 WordPress guides through `middleware.ts`, because the `functions.php` route is Tier 2.
+  Its test parses `mhm_collection_crosslink_map()` from `functions.php` and fails on any overlap,
+  so no guide gets two boxes (#574).
+- **`career` is now title-only** (`lib/careerContentTypeRules.ts`, 45 rows retagged, #571). It
+  was the same description-contamination class as the room themes: "Bakery Career" was `decor`.
+  The rule runs before the keyword rules, because `gameplay-mod` was winning. Registry order
+  decides breadcrumbs: a narrower hub goes first.
+- **Still open:** the off-day path still has no `# >>> off-day` block, so off days land nothing
+  on `main` (#575 backfilled history.json by hand). `direct-bot-read.test.ts` is red on `main`
+  (#573). Also open: Q43 (`.claude/agents/` edits stay in `quinn-pending-*.md` files), the
+  `vercel.json` slash-twin guard test, the `monetization-agent` cron slash (Tier 2), the missing
+  #498 ledger row, and Q50 (Tier 2). #569 merged, so #557 and #566 are superseded.
+
 ## Recent UI/UX Enhancements
 
 *(relocated verbatim from CLAUDE.md 2026-10-17, E229 — the search-page redesign notes)*
