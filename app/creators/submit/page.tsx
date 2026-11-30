@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { ArrowLeft, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Info } from 'lucide-react';
 import Link from 'next/link';
 import { ModSubmissionForm, ModFormData } from '@/components/admin/ModSubmissionForm';
 import { useCreatorPortalView } from '../creatorView';
@@ -15,8 +15,9 @@ export default function CreatorSubmitPage() {
   // Check authentication status
   if (status === 'loading') {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-white">Loading...</div>
+      <div className="cp-loading" aria-busy="true">
+        <span className="cp-loading-label">Loading...</span>
+        <div className="cp-skel" style={{ height: 220 }} />
       </div>
     );
   }
@@ -61,48 +62,32 @@ export default function CreatorSubmitPage() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Link
-            href="/creators/"
-            className="p-2 hover:bg-slate-800 rounded-lg transition-colors"
-          >
-            <ArrowLeft className="h-6 w-6 text-slate-400" />
+    <div>
+      <div className="cp-head">
+        <div>
+          <Link href="/creators/" className="cp-crumb">
+            <ArrowLeft aria-hidden="true" />
+            Dashboard
           </Link>
-          <div>
-            <h1 className="text-3xl font-bold text-white mb-2">
-              {isAdmin ? 'Add New Mod' : 'Submit a Mod'}
-            </h1>
-            <p className="text-slate-400">
-              {isAdmin
-                ? 'Create a new mod entry in the database'
-                : 'Submit your mod for admin review and approval'}
-            </p>
-          </div>
+          <h1 className="cp-h1">{isAdmin ? 'Add New Mod' : 'Submit a Mod'}</h1>
+          <p className="cp-sub">
+            {isAdmin
+              ? 'Create a new mod entry in the database'
+              : 'Submit your mod for admin review and approval'}
+          </p>
         </div>
       </div>
 
-      {/* Creator Info Banner */}
       {!isAdmin && (
-        <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4">
-          <div className="flex items-start gap-3">
-            <AlertCircle className="h-5 w-5 text-blue-400 flex-shrink-0 mt-0.5" />
-            <div>
-              <h3 className="text-blue-400 font-semibold mb-1">
-                Review Process
-              </h3>
-              <p className="text-blue-400/80 text-sm">
-                Your submission will be reviewed by an administrator before going live on the site.
-                You can track the approval status in your submissions list.
-              </p>
-            </div>
-          </div>
-        </div>
+        <p className="cp-note">
+          <Info aria-hidden="true" />
+          <span>
+            <b>Every submission is reviewed before it goes live.</b> You can follow its status
+            on your <Link href="/creators/submissions/">submissions page</Link>.
+          </span>
+        </p>
       )}
 
-      {/* Reusable Form Component */}
       <ModSubmissionForm
         onSubmit={handleSubmit}
         submitLabel={isAdmin ? 'Create Mod' : 'Submit for Review'}

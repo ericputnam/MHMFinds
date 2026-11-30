@@ -5,23 +5,36 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
 import { useCreatorPortalView } from './creatorView';
+import { BrandMark } from '../../components/launcher/BrandMark';
+import { lxFontVars } from '../../components/launcher/fonts';
 import {
   LayoutDashboard,
   Package,
   Upload,
-  UserCircle,
+  FileText,
+  ExternalLink,
   LogOut,
-  Sparkles,
-  FileText
 } from 'lucide-react';
+import './portal.css';
 
 // Creator navigation - access to creator features only
 const creatorNavItems = [
-  { href: '/creators', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/creators/submit', label: 'Submit Mod', icon: Upload },
-  { href: '/creators/submissions', label: 'My Submissions', icon: FileText },
-  { href: '/creators/mods', label: 'My Mods', icon: Package },
+  { href: '/creators/', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/creators/submit/', label: 'Submit Mod', icon: Upload },
+  { href: '/creators/submissions/', label: 'My Submissions', icon: FileText },
+  { href: '/creators/mods/', label: 'My Mods', icon: Package },
 ];
+
+/** `trailingSlash: true` means the pathname may or may not end in "/". */
+const strip = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p);
+
+function isNavActive(pathname: string | null, href: string): boolean {
+  if (!pathname) return false;
+  const path = strip(pathname);
+  const target = strip(href);
+  if (target === '/creators') return path === target;
+  return path === target || path.startsWith(`${target}/`);
+}
 
 export default function CreatorsLayout({
   children,
@@ -36,94 +49,104 @@ export default function CreatorsLayout({
     await signOut({ callbackUrl: '/' });
   };
 
+  const name = session?.user?.username || session?.user?.email || '';
+  const role = isAdmin ? (view === 'creator' ? 'Admin · creator view' : 'Admin') : 'Creator';
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 font-sans">
-      {/* Top Bar */}
-      <div className="sticky top-0 z-50 bg-slate-900 border-b border-slate-800">
-        <div className="flex items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="bg-gradient-to-br from-sims-pink to-purple-600 p-2 rounded-lg">
-              <Sparkles className="h-5 w-5 text-white" />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold text-white">Creator Portal</h1>
-              <p className="text-xs text-slate-400">Manage Your Mods</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-4">
+    <div className={`cp ${lxFontVars}`}>
+      <header className="cp-hdr">
+        <div className="cp-hdr-in">
+          <Link href="/" className="brand" aria-label="MustHaveMods home">
+            <BrandMark />
+          </Link>
+          <span className="cp-hdr-div" aria-hidden="true" />
+          <span className="cp-hdr-label">Creator Portal</span>
+
+          <div className="cp-hdr-right">
+            <Link href="/" target="_blank" className="cp-hdr-link">
+              <span className="cp-hide-sm">View site</span>
+              <ExternalLink size={14} aria-hidden="true" />
+            </Link>
             {session?.user && (
-              <div className="flex items-center gap-3 px-4 py-2 bg-slate-800/50 rounded-lg">
-                <UserCircle className="h-5 w-5 text-slate-400" />
-                <div className="text-sm">
-                  <p className="font-semibold text-white">{session.user.username || session.user.email}</p>
-                  <p className="text-xs text-purple-400">{isAdmin ? (view === 'creator' ? 'Admin · creator view' : 'Admin') : 'Creator'}</p>
-                </div>
+              <div className="cp-user">
+                <span className="cp-avatar" aria-hidden="true">
+                  {name.charAt(0) || '?'}
+                </span>
+                <span className="cp-user-meta">
+                  <span className="cp-user-name">{name}</span>
+                  <span className="cp-user-role">{role}</span>
+                </span>
               </div>
             )}
-            <Link
-              href="/"
-              target="_blank"
-              className="text-sm text-slate-400 hover:text-white transition-colors"
-            >
-              View Site →
-            </Link>
             <button
+              type="button"
               onClick={handleLogout}
-              className="flex items-center gap-2 px-4 py-2 bg-red-900/20 hover:bg-red-900/30 border border-red-800/30 hover:border-red-700/50 rounded-lg transition-all text-sm text-red-400 hover:text-red-300"
+              className="cp-btn cp-btn-ghost cp-btn-sm cp-hdr-signout"
+              aria-label="Sign out"
             >
-              <LogOut className="h-4 w-4" />
-              Logout
+              <LogOut aria-hidden="true" />
             </button>
           </div>
         </div>
-      </div>
+      </header>
 
       {isAdmin && (
-        <div className="bg-amber-950/60 border-b border-amber-800/50 px-6 py-2 text-sm text-amber-200 flex flex-wrap items-center gap-3">
-          {view === 'creator'
-            ? 'Admin preview: you are seeing the creator experience. Submissions go to the review queue under your account.'
-            : 'Admin mode: Submit creates mods directly and Submissions shows every creator’s queue.'}
-          <button
-            type="button"
-            onClick={() => setView(view === 'creator' ? 'admin' : 'creator')}
-            className="px-3 py-1 rounded-md bg-amber-800/60 hover:bg-amber-700/60 text-white font-medium"
-          >
-            {view === 'creator' ? 'Switch to admin mode' : 'Preview as creator'}
-          </button>
+        <div className="cp-admin">
+          <div className="cp-admin-in">
+            <span className="cp-admin-tag">Admin</span>
+            <span className="cp-admin-note">
+              {view === 'creator'
+                ? 'Admin preview: you are seeing the creator experience. Submissions go to the review queue under your account.'
+                : 'Admin mode: Submit creates mods directly and Submissions shows every creator’s queue.'}
+            </span>
+            <div className="cp-seg cp-seg-sm" role="group" aria-label="Portal view">
+              <button
+                type="button"
+                aria-pressed={view === 'creator'}
+                onClick={() => setView('creator')}
+              >
+                Creator view
+              </button>
+              <button
+                type="button"
+                aria-pressed={view === 'admin'}
+                onClick={() => setView('admin')}
+              >
+                Admin mode
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
-      <div className="flex">
-        {/* Sidebar */}
-        <aside className="w-64 bg-slate-900 border-r border-slate-800 min-h-[calc(100vh-73px)] sticky top-[73px]">
-          <nav className="p-4 space-y-2">
+      <div className="cp-shell">
+        <aside className="cp-side">
+          <div className="cp-side-h">Your studio</div>
+          <nav className="cp-nav" aria-label="Creator portal">
             {creatorNavItems.map((item) => {
               const Icon = item.icon;
-              const isActive = pathname === item.href ||
-                (item.href !== '/creators' && pathname?.startsWith(item.href));
-
+              const active = isNavActive(pathname, item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-                    isActive
-                      ? 'bg-gradient-to-r from-sims-pink to-purple-600 text-white shadow-lg'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-800'
-                  }`}
+                  aria-current={active ? 'page' : undefined}
                 >
-                  <Icon className="h-5 w-5" />
-                  <span className="font-medium">{item.label}</span>
+                  <Icon aria-hidden="true" />
+                  <span>{item.label}</span>
                 </Link>
               );
             })}
           </nav>
+          <div className="cp-side-foot">
+            <button type="button" onClick={handleLogout}>
+              <LogOut aria-hidden="true" />
+              Sign out
+            </button>
+          </div>
         </aside>
 
-        {/* Main Content */}
-        <main className="flex-1 p-8">
-          {children}
-        </main>
+        <main className="cp-main">{children}</main>
       </div>
     </div>
   );

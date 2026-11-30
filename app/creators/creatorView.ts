@@ -33,9 +33,17 @@ export function resolvePortalView(
   return isCreator ? 'admin' : 'creator';
 }
 
-function readStored(): string | null {
+/**
+ * The `?view=` link param is honoured on mount only. Re-reading it on every
+ * change event made the switch snap back: with `?view=creator` in the URL,
+ * clicking "Admin mode" stored `admin`, fired the event, and the URL put
+ * `creator` straight back.
+ */
+function readStored(honourUrl: boolean): string | null {
   try {
-    const fromUrl = new URLSearchParams(window.location.search).get('view');
+    const fromUrl = honourUrl
+      ? new URLSearchParams(window.location.search).get('view')
+      : null;
     if (fromUrl === 'creator' || fromUrl === 'admin') {
       window.sessionStorage.setItem(CREATOR_VIEW_KEY, fromUrl);
       return fromUrl;
@@ -57,8 +65,8 @@ export function useCreatorPortalView() {
   const [stored, setStored] = useState<string | null>(null);
 
   useEffect(() => {
-    setStored(readStored());
-    const onChange = () => setStored(readStored());
+    setStored(readStored(true));
+    const onChange = () => setStored(readStored(false));
     window.addEventListener(CHANGE_EVENT, onChange);
     return () => window.removeEventListener(CHANGE_EVENT, onChange);
   }, []);
