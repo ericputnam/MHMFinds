@@ -59,6 +59,12 @@ export const RENAMED_POST_REDIRECTS: Readonly<Record<string, string>> = {
   // address (a soft 404). The body-presets collection is the replacement, as
   // it already is for /sims-4-body-presets-2 in vercel.json.
   '/24-best-sims-4-body-presets-for-2024/': '/games/sims-4/body-presets/',
+  // A link somewhere dropped the "4" from the slug; WordPress 404s it
+  // (1,239 visits since July 2025).
+  '/sims--custom-aspirations/': '/sims-4-custom-aspirations/',
+  // The 2024 post was replaced by an undated one and WordPress kept no
+  // redirect, so the old address 404s (281 visits since July 2025).
+  '/best-sims-4-expansion-packs-2024/': '/best-sims-4-expansion-packs/',
 };
 
 /** Hand-picked target for a request path, or null. Checked before the proxy. */
