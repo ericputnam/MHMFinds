@@ -3,6 +3,10 @@ import type { NextRequest } from 'next/server';
 import { getToken } from 'next-auth/jwt';
 import { applyGuideTitleOverride } from '@/lib/seo/guideTitleOverrides';
 import { applyGuideCollectionCrosslink } from '@/lib/seo/guideCollectionCrosslinks';
+import {
+  renamedPostRedirectTarget,
+  staticRenamedPostTarget,
+} from '@/lib/seo/renamedPostRedirect';
 
 // Known Next.js app route prefixes — these are NOT WordPress routes.
 // Any request whose first path segment matches one of these goes to Next.js.
@@ -221,6 +225,24 @@ async function proxyAndRewriteWordPress(
   }
 
   const wpResponse = await fetch(url.toString(), fetchOptions);
+
+  // A renamed post: WordPress 301'd the old slug to the new one and the fetch
+  // followed it. Pass that on as a real 301 instead of serving the new post's
+  // HTML at the old address (a duplicate search engines drop without passing
+  // ranking on). See lib/seo/renamedPostRedirect.ts for what does not qualify.
+  if (request.method === 'GET' || request.method === 'HEAD') {
+    const renamedTo = renamedPostRedirectTarget(
+      request.nextUrl.pathname,
+      url.toString(),
+      wpResponse.url,
+    );
+    if (renamedTo) {
+      const target = new URL(renamedTo, request.url);
+      target.search = request.nextUrl.search;
+      return NextResponse.redirect(target, 301);
+    }
+  }
+
   const contentType = wpResponse.headers.get('content-type') || '';
 
   // Category/tag/author archives keep their intentional noindex signals;
@@ -325,6 +347,16 @@ export async function middleware(request: NextRequest) {
   // there would force a CREATOR_TEMPLATE_LASTMOD bump for every creator page.
   if (pathname === '/creator/gorillax3/') {
     return NextResponse.redirect(new URL('/creator/gorilla-gorilla-gorilla/', request.url), 308);
+  }
+  // Old post addresses whose WordPress redirect lands on the homepage: send
+  // them to the page that replaced them (lib/seo/renamedPostRedirect.ts).
+  if (request.method === 'GET' || request.method === 'HEAD') {
+    const staticTarget = staticRenamedPostTarget(pathname);
+    if (staticTarget) {
+      const target = new URL(staticTarget, request.url);
+      target.search = request.nextUrl.search;
+      return NextResponse.redirect(target, 301);
+    }
   }
 
   // ── Auth: protect /api/admin/* API routes (CRITICAL SECURITY) ──
