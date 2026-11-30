@@ -61,7 +61,9 @@ export const COLLECTION_TEMPLATE_LASTMOD = '2026-11-17';
 // Bumped 2026-11-15 for the E413 suffix-split fold of the creator sources
 // (#549, 7fd0a815 — merged with this guard red; bumped by E430, Sage,
 // 2026-11-17, with a one-off IndexNow push of every /creator/ page).
-export const CREATOR_TEMPLATE_LASTMOD = '2026-11-15';
+// Bumped 2026-11-29 for identity proof on claims (#589, 7b6af4dc — merged
+// with this guard red) and the "Report this page" link in the hero.
+export const CREATOR_TEMPLATE_LASTMOD = '2026-11-29';
 
 /**
  * Which source files each template constant stands for (E303, Sage,

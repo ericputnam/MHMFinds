@@ -48,7 +48,8 @@ export function slugFromPendingHandle(handle: string): string | null {
 
 export type ReviewAction =
   | { action: 'promote'; slug: string | null; grantBadge?: true }
-  | { action: 'reject'; reason: string };
+  | { action: 'reject'; reason: string }
+  | { action: 'revoke'; reason: string };
 
 /**
  * Parse the admin's POST body. Unknown shapes are null (→ 400), never
@@ -71,6 +72,13 @@ export function parseReviewAction(body: unknown): ReviewAction | null {
   if (b.action === 'reject') {
     const reason = typeof b.reason === 'string' ? b.reason.trim().slice(0, MAX_REJECT_REASON) : '';
     return { action: 'reject', reason };
+  }
+  if (b.action === 'revoke') {
+    // Taking a live page away from an account always says why: the reason is
+    // the only record of the decision, so a blank one is a malformed request.
+    const reason = typeof b.reason === 'string' ? b.reason.trim().slice(0, MAX_REJECT_REASON) : '';
+    if (!reason) return null;
+    return { action: 'revoke', reason };
   }
   return null;
 }
@@ -223,4 +231,98 @@ export function planRejection(input: {
     };
   }
   return { ok: true };
+}
+
+/**
+ * Revoking a claim (2026-11-29).
+ *
+ * Promotion is how an account comes to own /creator/<slug>/. Until now
+ * nothing undid it: if a promoted claimant turned out not to be the
+ * creator, the only fix was a hand-written SQL update. Revocation is the
+ * inverse of promotion, in one transaction:
+ *
+ *   - the profile's handle moves to `revoked-<slug>-<id8>` and isVerified
+ *     is cleared, so the page stops joining it (no badge, no bio, no
+ *     website, and the claim card is back);
+ *   - every identity proof the account holds for the slug is deleted, so a
+ *     later re-promotion cannot inherit a badge from the revoked claim;
+ *   - a seed profile that promotion moved aside (seed-<slug>, E166) gets
+ *     its handle back.
+ *
+ * CreatorProfile.userId is required and unique, so the row is renamed, not
+ * detached. It keeps its id and every Mod.creatorId pointing at it — those
+ * mods drop off the page (the page only adds creatorId mods for a claimed
+ * profile) and a human decides what to do with them. User.isCreator is not
+ * touched (its own admin screen). The account cannot file a new claim
+ * while the revoked row exists: the claim form creates a pending profile
+ * only for an account with no profile at all.
+ */
+export const REVOKED_HANDLE_PREFIX = 'revoked-';
+
+export function isRevokedHandle(handle: string): boolean {
+  return handle.startsWith(REVOKED_HANDLE_PREFIX);
+}
+
+/** Where a revoked profile's handle goes. Unique per profile, so it cannot collide. */
+export function revokedHandleFor(slug: string, profileId: string): string {
+  return `${REVOKED_HANDLE_PREFIX}${slug}-${profileId.slice(-8).toLowerCase()}`;
+}
+
+/** True when a handle is a live public creator slug (the only kind that can be revoked). */
+export function isLiveHandle(handle: string): boolean {
+  if (typeof handle !== 'string') return false;
+  if (isPendingHandle(handle) || isRevokedHandle(handle) || handle.startsWith(SEED_HANDLE_PREFIX)) return false;
+  return parseClaimSlug(handle) === handle;
+}
+
+export type RevocationDecision =
+  | {
+      ok: true;
+      slug: string;
+      toHandle: string;
+      /** Non-null when a displaced seed profile takes the slug back in the same transaction. */
+      restoreSeed: { profileId: string; fromHandle: string } | null;
+    }
+  | { ok: false; status: 409; error: string };
+
+/**
+ * Decide a revocation. Only a live handle held by a real account can be
+ * revoked: a pending claim is rejected instead, and a seed profile was
+ * never a claim (it owns nothing — pageProfileFrom already ignores it).
+ * `displacedSeed` is the profile holding seed-<slug>, already checked with
+ * isSeedHolder() by the caller; anything else there is left alone.
+ */
+export function planRevocation(input: {
+  profileId: string;
+  currentHandle: string;
+  holder: HandleHolder;
+  displacedSeed: HandleHolder | null;
+}): RevocationDecision {
+  if (isPendingHandle(input.currentHandle)) {
+    return { ok: false, status: 409, error: 'This claim is still pending; reject it instead' };
+  }
+  if (isRevokedHandle(input.currentHandle)) {
+    return { ok: false, status: 409, error: 'This claim is already revoked' };
+  }
+  if (!isLiveHandle(input.currentHandle)) {
+    return { ok: false, status: 409, error: 'Profile does not hold a creator page' };
+  }
+  if (input.holder.placeholderAccount) {
+    return { ok: false, status: 409, error: 'This is a seed profile, not a claim; there is nothing to revoke' };
+  }
+  const slug = input.currentHandle;
+  const seed = input.displacedSeed && input.displacedSeed.id !== input.profileId && isSeedHolder(input.displacedSeed)
+    ? input.displacedSeed
+    : null;
+  return {
+    ok: true,
+    slug,
+    toHandle: revokedHandleFor(slug, input.profileId),
+    restoreSeed: seed ? { profileId: seed.id, fromHandle: seedHandleFor(slug) } : null,
+  };
+}
+
+/** The write a revocation performs on the profile. */
+export function revocationData(toHandle: string): { handle: string; isVerified: false } {
+  return { handle: toHandle, isVerified: false };
 }
