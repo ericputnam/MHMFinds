@@ -27,6 +27,7 @@ import { VICTORIAN_THEME, isVictorianTitle } from '../victorianThemeRules';
 import { NURSERY_THEME, isNurseryTitle } from '../nurseryThemeRules';
 import { LIVING_ROOM_THEME, isLivingRoomTitle } from '../livingRoomThemeRules';
 import { CHRISTMAS_THEME, isChristmasTitle } from '../christmasThemeRules';
+import { WINTER_THEME, isWinterTitle } from '../winterThemeRules';
 import { PIERCING_THEME, isPiercingTitle } from '../piercingThemeRules';
 import { HOLIDAYS_CONTENT_TYPE, isHolidaysTitle } from '../holidaysContentTypeRules';
 import { LOT_CONTENT_TYPE, LOT_TITLE_KEYWORDS } from '../lotContentTypeRules';
@@ -1234,6 +1235,13 @@ export function detectRoomThemesWithConfidence(
   if (isChristmasTitle(title) && !detectedThemes.includes(CHRISTMAS_THEME)) {
     detectedThemes.push(CHRISTMAS_THEME);
     allMatchedKeywords.push(CHRISTMAS_THEME);
+    hasHighConfidenceMatch = true;
+  }
+
+  // Winter theme — title only, whole words (E448; see lib/winterThemeRules.ts).
+  if (isWinterTitle(title) && !detectedThemes.includes(WINTER_THEME)) {
+    detectedThemes.push(WINTER_THEME);
+    allMatchedKeywords.push(WINTER_THEME);
     hasHighConfidenceMatch = true;
   }
 

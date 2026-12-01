@@ -80,6 +80,8 @@ export const CROSSLINK_PINS: Readonly<Record<string, { topic: string; why: strin
   '/sims-4-drama-mods/': { topic: 'gameplay-mods', why: 'registry lists it only under pregnancy-mods; a drama-mods reader expects gameplay' },
   '/sims-4-health-mods/': { topic: 'gameplay-mods', why: 'registry lists it only under pregnancy-mods; health mods are gameplay' },
   '/sims-4-romance-mods/': { topic: 'gameplay-mods', why: 'registry lists it only under pregnancy-mods; romance mods are gameplay' },
+  '/sims-4-winter-clothes-cc/': { topic: 'winter-cc', why: 'listed under clothes-cc and winter-cc; it is the Winter CC hub\'s own blogUrl companion (E448), the narrowest hub. Pointed at clothes-cc until 2026-12-01; the box stays a /games/* link, so the E433 treatment holds' },
+  '/sims-4-winter-loading-screens/': { topic: 'winter-cc', why: 'listed under loading-screens and winter-cc; a winter-screens reader in December wants the season, and the hub carries 16 winter loading screens. Pointed at loading-screens until 2026-12-01' },
   '/sims-4-school-mods/': { topic: 'kids-cc', why: 'listed under kids-cc and, since the career-mods hub (#571), career-mods; kept on kids-cc so the E433 treatment it has had since 11-19 does not change mid-read' },
 };
 
@@ -178,8 +180,8 @@ export const GUIDE_COLLECTION_CROSSLINKS: Readonly<Record<string, GuideCollectio
   '/sims-4-victorian-cc/': { topic: 'victorian-cc', title: 'Victorian CC' },
   '/sims-4-wedding-cc/': { topic: 'wedding-cc', title: 'Wedding CC' },
   '/sims-4-wedding-dress/': { topic: 'dresses-cc', title: 'Dress CC' },
-  '/sims-4-winter-clothes-cc/': { topic: 'clothes-cc', title: 'Clothes CC' },
-  '/sims-4-winter-loading-screens/': { topic: 'loading-screens', title: 'Loading Screens & CAS Backgrounds' },
+  '/sims-4-winter-clothes-cc/': { topic: 'winter-cc', title: 'Winter CC' },
+  '/sims-4-winter-loading-screens/': { topic: 'winter-cc', title: 'Winter CC' },
   '/sims-4-witch-cc/': { topic: 'witch-cc', title: 'Witch CC' },
 };
 

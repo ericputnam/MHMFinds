@@ -2,6 +2,7 @@ import OpenAI from 'openai';
 import { AGE_TITLE_PATTERNS, AGE_NEGATIVE_TITLE_CONTEXTS } from '../ageGroupRules';
 import { HALLOWEEN_THEME, isHalloweenTitle } from '../halloweenThemeRules';
 import { CHRISTMAS_THEME, isChristmasTitle } from '../christmasThemeRules';
+import { WINTER_THEME, isWinterTitle } from '../winterThemeRules';
 
 // ============================================
 // FACET VALUE DEFINITIONS
@@ -245,7 +246,10 @@ const THEME_KEYWORDS: Record<string, Theme> = {
   'easter': 'easter', 'bunny': 'easter', 'pastel': 'easter',
   'summer': 'summer', 'beach': 'beach', 'tropical': 'tropical',
   'fall': 'fall', 'autumn': 'fall', 'pumpkin spice': 'fall',
-  'winter': 'winter', 'snow': 'winter', 'cold': 'winter', 'cozy': 'cozy',
+  // `winter` likewise (Rowan, 2026-12-01, E448; `lib/winterThemeRules.ts`):
+  // the old entries ('winter', 'snow', 'cold' over title + description) left
+  // it 20.9% title-supported (58 of 278 rows), "Bed Cuddle" at card #4.
+  'cozy': 'cozy',
   'spring': 'spring', 'floral': 'spring', 'bloom': 'spring',
 
   // Aesthetics
@@ -426,6 +430,12 @@ export class AIFacetExtractor {
       result.themes.push(CHRISTMAS_THEME);
     }
 
+    // Winter theme — title only, whole words, shared rules (E448).
+    if (isWinterTitle(title) && !seenThemes.has(WINTER_THEME)) {
+      seenThemes.add(WINTER_THEME);
+      result.themes.push(WINTER_THEME);
+    }
+
     // Extract age groups — title only, whole words, shared rules.
     // (`text` above deliberately is not used here; see the AGE note above.)
     if (!AGE_NEGATIVE_TITLE_CONTEXTS.test(title)) {
@@ -570,14 +580,15 @@ Respond with ONLY valid JSON:
       visualStyle: keywordFacets.visualStyle || aiFacets.visualStyle,
 
       // Themes: union of both
-      // `halloween` and `christmas` are title-authoritative: keep them only if
-      // the keyword pass (which applies `isHalloweenTitle` / `isChristmasTitle`)
+      // `halloween`, `christmas` and `winter` are title-authoritative: keep them only if
+      // the keyword pass (which applies `isHalloweenTitle` / `isChristmasTitle` / `isWinterTitle`)
       // found them; never from the AI alone.
       themes: Array.from(new Set([
         ...keywordFacets.themes,
         ...aiFacets.themes
           .filter((t) => t !== HALLOWEEN_THEME || keywordFacets.themes.includes(HALLOWEEN_THEME))
-          .filter((t) => t !== CHRISTMAS_THEME || keywordFacets.themes.includes(CHRISTMAS_THEME)),
+          .filter((t) => t !== CHRISTMAS_THEME || keywordFacets.themes.includes(CHRISTMAS_THEME))
+          .filter((t) => t !== WINTER_THEME || keywordFacets.themes.includes(WINTER_THEME)),
       ])),
 
       // Age groups: union of both

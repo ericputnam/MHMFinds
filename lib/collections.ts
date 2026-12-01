@@ -732,7 +732,10 @@ export const SIMS4_COLLECTIONS: CollectionDefinition[] = [
     expectedCount: 3452, // prod count 2026-11-13, after the E399 pins (was 3,594)
     // 2026-10-11 (E182): 'shoes-cc' → 'cc', the second anchored inbound
     // source for the CC hub (shoes-cc keeps 2: male-clothes, female-clothes).
-    related: ['female-clothes', 'male-clothes', 'cc'],
+    // 2026-12-01 (E448): 'female-clothes' → 'winter-cc' (female-clothes keeps
+    // 3 inbound). The seasonal child page: 98 of winter-cc's 168 rows are
+    // clothing, and this page already lists /sims-4-winter-clothes-cc/.
+    related: ['winter-cc', 'male-clothes', 'cc'],
     // Differentiated pair: the legacy editorial post keeps the "best CC
     // clothes" picks intent, this page owns browse/filter intent.
     // /sims-4-cc-clothes/ is live (200) and not redirected (verified
@@ -1878,7 +1881,9 @@ export const SIMS4_COLLECTIONS: CollectionDefinition[] = [
       themesAny: ['christmas'],
     },
     expectedCount: 262,
-    related: ['holidays-cc', 'halloween-cc', 'decor-cc'],
+    // 2026-12-01 (E448): 'decor-cc' → 'winter-cc' (decor-cc keeps 3 inbound).
+    // The December sibling: Christmas readers browsing coats and snowy lots.
+    related: ['holidays-cc', 'halloween-cc', 'winter-cc'],
     // Differentiated pair: the legacy listicle keeps the editorial "best
     // christmas cc" intent (130 organic-search landing sessions in Oct 2026,
     // GSC 38 impressions at position 28.3 over 10-03→10-30), this page owns
@@ -1894,6 +1899,47 @@ export const SIMS4_COLLECTIONS: CollectionDefinition[] = [
       { href: '/sims-4-christmas-poses/', label: 'Sims 4 Christmas poses' },
       { href: '/sims-4-santa-cc/', label: 'Sims 4 Santa CC and outfits' },
     ],
+  },
+  {
+    // Rowan, 2026-12-01 (E448, Tier 0 — registry entry in the existing
+    // pattern). December demand with no browse page: GA4 landing sessions on
+    // the legacy guide /sims-4-winter-clothes-cc/ were 1,649 in Dec 2025 and
+    // 1,076 over 11-03→11-30 2026 (Pinterest 892, Bing 89, Google 7);
+    // /sims-4-winter-loading-screens/ 160 / 196 (Bing 45). The nearest hub,
+    // christmas-cc, drew ≈146 organic+AI landings in its first 28 days
+    // (11-03→11-30: Bing 101, Google 15, Yahoo 18, ChatGPT 12). Before this
+    // page the `winter` theme was description-inferred — 278 rows, 20.9%
+    // title-supported, "Teen Lifestyle Gamepack Mod" and "Bed Cuddle" in the
+    // top 4. It is TITLE-ONLY now (lib/winterThemeRules.ts, keyword counts
+    // and rejections in its comment); 104 added / 213 stripped on 2026-12-01,
+    // every ADD row read, top 30 by downloads hand-read 30/30.
+    // Inbound: christmas-cc and clothes-cc, repointed from decor-cc and
+    // female-clothes, which keep 3 each.
+    slug: 'winter-cc',
+    game: 'Sims 4',
+    gameSlug: 'sims-4',
+    title: 'Winter CC',
+    heading: 'Sims 4 Winter CC',
+    metaTitle: 'Sims 4 Winter CC Finder — Browse 160+ Winter Clothes, Puffers & Snow Boots | MustHaveMods',
+    metaDescription:
+      'Browse 160+ Sims 4 winter CC finds in one grid: winter clothes and coats, puffer jackets, snow boots, earmuffs and ski suits, plus snowy loading screens, CAS backgrounds and winter lots, sorted by downloads.',
+    tagline: 'Winter clothes, puffers, snow boots and snowy loading screens in one grid',
+    intro:
+      "Seasons gave The Sims 4 snow, and with it a problem: the base-game winter wardrobe is a handful of parkas and one pair of boots, so every Sim in a snowstorm ends up in the same coat. Winter CC fixes the wardrobe first — and then the rest of the season, from the loading screen you stare at while the save opens to the lodge your household spends the cold months in.\n\nThis collection is every winter find in our catalog in one grid: 160-odd mods, sorted by downloads, and every one of them says so in its own title — winter, snow, ski, puffer, parka, down jacket, earmuffs or ushanka. That rule is deliberate. Seasonal tags are the easiest facet to get wrong: a bed set or a gameplay mod that happened to appear in a winter roundup is not winter CC, and a plain sweater or trench coat is worn three seasons of the year. If the creator did not call it winter, it is not in this grid.\n\nThe shelf is mostly clothes. Coats and jackets lead — puffers (including The North Face, Nike and Moncler-inspired ones), down jackets, winter trench coats and parkas — followed by winter boots and snow boots, scarves, earmuffs, knitted gloves, ski suits and full winter outfit sets for adults, kids, toddlers and infants. Then the screens: animated falling-snow loading screens, winter main-menu overrides and CAS backgrounds. And the builds: a winter log mansion, a lodge, ski cabins and a cosy winter house, plus a handful of snowy decor sets.\n\nTwo practical notes. Christmas and Winterfest pieces live on the Christmas page, not here — a few sets that say both (\"Winter SZN Christmas Set\") appear on both. And the clothes are made for the Seasons weather system: assign them to your Sims' cold-weather outfit category in Create a Sim and they will change into them automatically when the temperature drops.\n\nEverything in this grid is Sims 4 only, filtered to SFW, and checked for a working download link. Sort by downloads for the coats everyone already runs, or scroll for the single-item finds the big roundups never reach.",
+    filter: {
+      // 168 SFW Sims 4 mods on the `winter` theme, verified against
+      // production 2026-12-01 *after* the same-PR title-only repair.
+      themesAny: ['winter'],
+    },
+    expectedCount: 168,
+    related: ['christmas-cc', 'holidays-cc', 'shoes-cc'],
+    // Differentiated pair: the legacy listicle keeps the editorial "best
+    // winter clothes" intent (1,076 landing sessions 11-03→11-30, mostly
+    // Pinterest), this page owns browse/filter intent.
+    // /sims-4-winter-clothes-cc/ is live (HTTP 200, verified 2026-12-01) and
+    // is not in vercel.json.
+    blogUrl: '/sims-4-winter-clothes-cc/',
+    guides: [{ href: '/sims-4-winter-loading-screens/', label: 'Sims 4 winter loading screens' }],
   },
   {
     // Rowan, 2026-11-01 (E316, Tier 0 — registry entry in the existing
