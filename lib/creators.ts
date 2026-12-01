@@ -39,6 +39,57 @@ export { authorSlug, creatorHref, creatorKey, isJunkAuthorSlug, isNonCreatorSlug
 /** An unclaimed creator page needs at least this many SFW mods, else 404 (see creatorPageGate). */
 export const MIN_MODS_FOR_PAGE = 5;
 
+/**
+ * E445 (Nova, 2026-12-01): the demand-gated exception to MIN_MODS_FOR_PAGE.
+ * A creator with MIN_MODS_WITH_DEMAND..MIN_MODS_FOR_PAGE-1 SFW mods gets an
+ * indexable page when visitors have favorited those mods at least
+ * MIN_FAVORITES_FOR_DEMAND times (favorites on the creator's SFW mods, every
+ * spelling folded by creator key).
+ *
+ * Why, and why this is not the blanket 5 → 3 the 10-30 kill log rejected:
+ * that rejection read Google name-query demand only (GSC). By 11-30 Bing +
+ * ChatGPT were ~2/3 of organic+AI /creator/* landings (GA4 11-03→11-30:
+ * chatgpt 887, bing 534 + cn.bing 137, google 427), and the 185 pages the
+ * November author backfills created earned 861 sessions inside 28 days.
+ * Favorites predict a page's landings: 5–6-mod pages with >=5 favorites drew
+ * 3.66 sessions/page/28d (56 pages, 205), those without 1.76 (147, 258).
+ * Of the 390 creators at 3–4 mods, 60 clear >=5 favorites; all 60 were
+ * spot-read as real creators. Rejected cut: >=1 favorite (232 pages) — four
+ * times the thin pages for the weaker half of the predictor.
+ */
+export const MIN_MODS_WITH_DEMAND = 3;
+export const MIN_FAVORITES_FOR_DEMAND = 5;
+
+/**
+ * Does an unclaimed creator get an indexable page? The one rule shared by
+ * listCreators() (sitemap, hub, IndexNow), creatorPageGate() (the page) and
+ * lib/creatorMods.ts creatorHrefFor() (the mod-page link), so no surface can
+ * link a URL another surface 404s.
+ */
+export function clearsCreatorPageBar(totalMods: number, favorites: number = 0, slug?: string): boolean {
+  if (totalMods >= MIN_MODS_FOR_PAGE) return true;
+  // A file host or aggregator "author" (mediafire: 3 mods, 5+ favorites on
+  // 12-01) is not a creator; the favorites exception never opens a page for it.
+  if (slug !== undefined && isNonCreatorSlug(slug)) return false;
+  return totalMods >= MIN_MODS_WITH_DEMAND && favorites >= MIN_FAVORITES_FOR_DEMAND;
+}
+
+/**
+ * Favorites on the SFW mods carrying any of these author strings. Only
+ * needed below MIN_MODS_FOR_PAGE (callers skip it otherwise).
+ */
+export async function creatorFavoriteCount(authors: ReadonlyArray<string>): Promise<number> {
+  if (authors.length === 0) return 0;
+  return prisma.favorite.count({
+    where: { mod: { author: { in: [...authors] }, isNSFW: false } },
+  });
+}
+
+/** True when the favorites read can change the page decision. */
+export function needsFavoriteCount(totalMods: number): boolean {
+  return totalMods >= MIN_MODS_WITH_DEMAND && totalMods < MIN_MODS_FOR_PAGE;
+}
+
 /** First page of mods rendered server-side (same size as collection pages). */
 export const CREATOR_PAGE_SIZE = 48;
 
@@ -77,7 +128,7 @@ export interface CreatorListRow {
  */
 export async function listCreators(): Promise<CreatorListRow[]> {
   const rows = await prisma.$queryRaw<
-    Array<{ slug: string; author: string; mods: number; downloads: number; latest: Date | null }>
+    Array<{ slug: string; author: string; mods: number; favs: number; downloads: number; latest: Date | null }>
   >`
     WITH per_author AS (
       -- E293: grouped by the separator-free creator key (lib/creatorSlug.ts
@@ -91,11 +142,19 @@ export async function listCreators(): Promise<CreatorListRow[]> {
       WHERE author IS NOT NULL AND "isNSFW" = false
       GROUP BY 1, 2
     ),
+    fav AS (
+      -- E445: favorites per creator key, same SFW rows as per_author.
+      SELECT regexp_replace(lower(m.author), '[^a-z0-9]+', '', 'g') AS ckey, COUNT(*)::int AS favs
+      FROM favorites f
+      JOIN mods m ON m.id = f."modId"
+      WHERE m.author IS NOT NULL AND m."isNSFW" = false
+      GROUP BY 1
+    ),
     per_key AS (
       SELECT ckey, SUM(n)::int AS mods, SUM(dl)::int AS downloads, MAX(latest) AS latest
       FROM per_author
       GROUP BY ckey
-      HAVING SUM(n) >= ${MIN_MODS_FOR_PAGE}
+      HAVING SUM(n) >= ${MIN_MODS_WITH_DEMAND}
     ),
     names AS (
       -- Same order as findAuthorVariants: most-used spelling, ties by author.
@@ -114,15 +173,21 @@ export async function listCreators(): Promise<CreatorListRow[]> {
       ) x
       ORDER BY ckey, sn DESC, slug COLLATE "C" ASC
     )
-    SELECT g.slug, n.author, s.mods, s.downloads, s.latest
+    SELECT g.slug, n.author, s.mods, COALESCE(f.favs, 0)::int AS favs, s.downloads, s.latest
     FROM per_key s
     JOIN names n USING (ckey)
     JOIN slugs g USING (ckey)
+    LEFT JOIN fav f USING (ckey)
     WHERE s.ckey <> ''
+      -- clearsCreatorPageBar() in SQL (E445); the JS filter below re-applies it exactly.
+      AND (s.mods >= ${MIN_MODS_FOR_PAGE} OR COALESCE(f.favs, 0) >= ${MIN_FAVORITES_FOR_DEMAND})
     ORDER BY s.mods DESC, g.slug ASC
   `;
   return rows
     .filter((r) => !isJunkAuthorSlug(r.slug))
+    // The SQL HAVING pre-filters; this applies the exact shared predicate
+    // (incl. the non-creator-slug rule SQL cannot see).
+    .filter((r) => clearsCreatorPageBar(Number(r.mods), Number(r.favs), r.slug))
     .map((r) => ({
       slug: r.slug,
       displayName: r.author.trim(),
@@ -218,8 +283,13 @@ export interface CreatorPageData {
  *   until they reach MIN_MODS_FOR_PAGE, so thin pages stay out of the index
  *   and the sitemap (listCreators) is unchanged.
  */
-export function creatorPageGate(totalMods: number, claimed: boolean): { render: boolean; indexable: boolean } {
-  const indexable = totalMods >= MIN_MODS_FOR_PAGE;
+export function creatorPageGate(
+  totalMods: number,
+  claimed: boolean,
+  /** E445: favorites on the creator's SFW mods (only read below MIN_MODS_FOR_PAGE). */
+  favorites: number = 0,
+): { render: boolean; indexable: boolean } {
+  const indexable = clearsCreatorPageBar(totalMods, favorites);
   return { render: indexable || (claimed && totalMods >= 1), indexable };
 }
 
@@ -261,7 +331,8 @@ export async function getCreatorPageData(slug: string): Promise<CreatorPageData 
     : { author: { in: authors }, isNSFW: false };
 
   const totalMods = claimed ? await prisma.mod.count({ where }) : variants.reduce((n, v) => n + v.mods, 0);
-  const gate = creatorPageGate(totalMods, claimed);
+  const favorites = needsFavoriteCount(totalMods) && !isNonCreatorSlug(slug) ? await creatorFavoriteCount(authors) : 0;
+  const gate = creatorPageGate(totalMods, claimed, favorites);
   if (!gate.render) return null;
 
   const [rawMods, downloadAgg, identityVerified] = await Promise.all([

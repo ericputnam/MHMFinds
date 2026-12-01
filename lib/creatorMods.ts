@@ -23,7 +23,7 @@
  */
 
 import { prisma } from './prisma';
-import { MIN_MODS_FOR_PAGE, findAuthorVariants } from './creators';
+import { clearsCreatorPageBar, creatorFavoriteCount, findAuthorVariants, needsFavoriteCount } from './creators';
 import { authorSlug, canonicalCreatorSlug, creatorHref, isJunkAuthorSlug } from './creatorSlug';
 
 /** How many sibling mods the block shows. Same as the old API's `take`. */
@@ -45,7 +45,7 @@ export interface MoreFromCreatorData {
   displayName: string;
   /** Total SFW mods across every spelling, including the current one. */
   totalMods: number;
-  /** `/creator/<slug>/` when the creator clears MIN_MODS_FOR_PAGE, else null (that page would 404). */
+  /** `/creator/<slug>/` when the creator clears MIN_MODS_FOR_PAGE (or E445's favorites bar), else null (that page would 404). */
   creatorHref: string | null;
   mods: CreatorModCard[];
 }
@@ -60,12 +60,15 @@ export function creatorHrefFor(
   totalMods: number,
   /** E293: the folded spellings, so the link goes to the one canonical page, not a 308. */
   variants?: ReadonlyArray<{ author: string; mods: number }>,
+  /** E445: favorites on the creator's SFW mods; a 3–4-mod creator with enough of them has a page. */
+  favorites: number = 0,
 ): string | null {
   if (!author) return null;
   const own = authorSlug(author);
   const slug = variants && variants.length > 0 ? canonicalCreatorSlug(variants, own) : own;
   if (isJunkAuthorSlug(slug)) return null;
-  if (totalMods < MIN_MODS_FOR_PAGE) return null;
+  // MIN_MODS_FOR_PAGE, or the E445 demand bar: lib/creators.ts clearsCreatorPageBar.
+  if (!clearsCreatorPageBar(totalMods, favorites, slug)) return null;
   return creatorHref(slug);
 }
 
@@ -145,10 +148,13 @@ export async function getMoreFromCreator(
     });
     if (rows.length === 0) return null;
 
+    // Junk authors never get a link, so their favorites are never read.
+    const favorites = folded && needsFavoriteCount(totalMods) ? await creatorFavoriteCount(authors) : 0;
+
     return {
       displayName,
       totalMods,
-      creatorHref: creatorHrefFor(author, totalMods, folded),
+      creatorHref: creatorHrefFor(author, totalMods, folded, favorites),
       mods: rows.map(toCard),
     };
   } catch (error) {
