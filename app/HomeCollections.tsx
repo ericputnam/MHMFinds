@@ -4,6 +4,7 @@ import { SIMS4_COLLECTIONS } from '../lib/collections';
 import { Icon } from '../components/launcher/Icon';
 import { collectionCovers } from '../lib/collectionCovers';
 import { seasonalHubSlug } from '../lib/seasonalHub';
+import { seasonalGuideLinks } from '../lib/seasonalGuideLinks';
 
 /**
  * Server component: the homepage's "browse by collection" block.
@@ -158,10 +159,50 @@ export function HomeCollections() {
         </details>
       )}
     </section>
+    <HomeSeasonalGuides />
     {/* E412 (Sage, 2026-11-15 → read 2026-12-01): the "Popular Sims 4 guides"
         block that rendered here was removed on its read date — the treated
         arm's clicks ratio (1.07) did not beat control's (1.41) by the
         pre-committed ≥15%. lib/homeGuides.ts keeps the arms and the result. */}
     </>
+  );
+}
+
+/**
+ * E442 (Pip, 2026-12-01): the in-season hub and its guides on the homepage
+ * and /games/sims-4/ (both render this block), while the window in
+ * lib/seasonalHub.ts is on. The hero strip (E378) links the hub; nothing on
+ * either page linked the season's guides, and Google — not Bing — is what
+ * these two pages move: in 2026-11-15→28 the 16 December guides landed 426
+ * Bing sessions and 73 Google. Plain <a> links in served HTML, below the
+ * collections grid, outside every ad container. Unlike E412 this is not a
+ * fixed evergreen list: it is the season's set (≤20 links) and it renders
+ * nothing out of season, so the page returns to today's shape in January.
+ * None of these paths is an E412 arm (home-seasonal-guides.test.tsx).
+ */
+export function HomeSeasonalGuides() {
+  const season = seasonalGuideLinks(null);
+  if (!season || season.guides.length === 0) return null;
+  return (
+    <section aria-labelledby="home-seasonal-guides-heading" className="below-sec" data-testid="home-seasonal-guides">
+      <div className="sec-head">
+        <h2 id="home-seasonal-guides-heading">In season: {season.title}</h2>
+      </div>
+      <p className="sec-sub">The {season.title.toLowerCase()} grid and this month&apos;s guides from the blog.</p>
+      <ul className="coll-pills">
+        <li key={season.hubHref}>
+          <a href={season.hubHref} className="coll-pill guide-pill">
+            Browse all {season.hubHeading}
+          </a>
+        </li>
+        {season.guides.map((g) => (
+          <li key={g.href}>
+            <a href={g.href} className="coll-pill guide-pill">
+              {g.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
