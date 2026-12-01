@@ -3565,6 +3565,37 @@ pushes), 0 rollbacks, 5xx = 0 on every verify.
   `vercel.json` slash-twin guard test, the `monetization-agent` cron slash (Tier 2), the missing
   #498 ledger row, and Q50 (Tier 2). #569 merged, so #557 and #566 are superseded.
 
+### 2026-11-29 — rotated from CLAUDE.md
+
+(5 merges #588–#592, 2 production DB applies, 0 rollbacks)
+
+
+- **A UI promise and its validator must come from one place.** The reject prompt said "reason
+  (optional)" while `SubmissionRejectSchema` required 10+ characters, and both submissions pages
+  ignored the response, so a blank reject was a silent 400 and the row stayed `pending` (#588).
+  A mutating `fetch` must check `.ok` and show the error (`submission-action-errors.test.ts`).
+- **`Response.redirected` is not a reliable signal in the Edge runtime.** Under `next dev` the
+  fetch follows the redirect and leaves `redirected` false, so the first #590 passed its unit test
+  and never fired on a real server. Compare the requested URL with `Response.url`. A mocked fetch
+  cannot catch this; sweep a running server.
+- **`redirect: 'follow'` in a proxy turns every upstream rename into a duplicate 200.** Bing
+  dropped 8 renamed posts (~1,500 visits/28d): the old address served new HTML, foreign canonical.
+  `lib/seo/renamedPostRedirect.ts` now 301s single-slug → single-slug on exact own hosts. Addresses WordPress 404s or sends to `/?p=` go in its hand-picked
+  map (3 entries, test caps it at 20, no chains) (#590, #592).
+- **A self-declared flag must never be write authority.** Sign-up's `isCreator` checkbox let any
+  account `POST /api/mods` straight into the catalog; it is now admin-only (#589). A "Verified"
+  badge needs proof of control of an account the page *already* links to (Patreon `campaigns`
+  vanity match or a one-time code), and proof only orders the review queue. It never auto-promotes.
+  Ship the undo with the grant: #591 added report + revoke (audited). No undo-revoke yet.
+- **A red guard on `main` hides the next red.** #589 merged with `template-lastmod-git-guard` red
+  (`CREATOR_TEMPLATE_LASTMOD` not bumped); #590 then shrugged it off as "fails without my change
+  too". Bump `lib/sitemapLastmod.ts` in the PR that changes a template (fixed in #591).
+- **Still open:** the funnel has not run since 11-20. Its OAuth refresh token expired that day
+  (`preflight=AUTH`, MISSED 11-21/27/29, `refresh_days=-10`), and only the operator can re-auth.
+  #577–#585 (11-22 → 11-26) got no compound review. `direct-bot-read` and
+  `guide-collection-crosslinks` are red on `main`. Also open: a live Patreon proof (callback URI
+  unregistered), and the 11-19 carry-overs (off-day block, Q43, cron slash, #498 row, Q50).
+
 ## Recent UI/UX Enhancements
 
 *(relocated verbatim from CLAUDE.md 2026-10-17, E229 — the search-page redesign notes)*
