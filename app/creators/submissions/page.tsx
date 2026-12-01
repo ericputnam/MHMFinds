@@ -2,17 +2,42 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useCreatorPortalView } from '../creatorView';
+import Link from 'next/link';
+import Image from 'next/image';
 import {
-  CheckCircle,
-  XCircle,
+  Check,
+  X,
   ExternalLink,
-  Calendar,
   Mail,
-  User,
   Package,
   Loader2,
-  Edit,
+  Upload,
+  Eye,
 } from 'lucide-react';
+import { StatusPill } from '../StatusPill';
+
+type Filter = 'pending' | 'approved' | 'rejected';
+
+const FILTERS: { key: Filter; label: string }[] = [
+  { key: 'pending', label: 'In review' },
+  { key: 'approved', label: 'Approved' },
+  { key: 'rejected', label: 'Rejected' },
+];
+
+const EMPTY_COPY: Record<Filter, { creator: string; admin: string }> = {
+  pending: {
+    creator: 'Nothing waiting on review. New submissions land here until an admin looks at them.',
+    admin: 'The queue is clear.',
+  },
+  approved: {
+    creator: 'Approved mods appear here with their downloads once they go live.',
+    admin: 'No approved submissions yet.',
+  },
+  rejected: {
+    creator: 'Nothing here, and hopefully it stays that way.',
+    admin: 'No rejected submissions.',
+  },
+};
 
 interface ModSubmission {
   id: string;
@@ -26,6 +51,7 @@ interface ModSubmission {
   createdAt: string;
   isEdit?: boolean;
   thumbnail?: string | null;
+  reviewNotes?: string | null;
   approvedMod?: {
     id: string;
     title: string;
@@ -33,23 +59,28 @@ interface ModSubmission {
   };
 }
 
+type Counts = Partial<Record<Filter, number>>;
+
 export default function SubmissionsPage() {
   const { actAsAdmin: isAdmin } = useCreatorPortalView();
   const [submissions, setSubmissions] = useState<ModSubmission[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<'pending' | 'approved' | 'rejected'>('pending');
+  const [filter, setFilter] = useState<Filter>('pending');
   const [processing, setProcessing] = useState<string | null>(null);
+  const [counts, setCounts] = useState<Counts | null>(null);
 
   const fetchSubmissions = useCallback(async () => {
     try {
       setLoading(true);
       // Use different endpoints based on role
       const endpoint = isAdmin
-        ? `/api/admin/submissions?status=${filter}`
-        : `/api/creator/submissions?status=${filter}`;
-      const response = await fetch(endpoint);
+        ? `/api/admin/submissions/?status=${filter}`
+        : `/api/creator/submissions/?status=${filter}`;
+      const response = await fetch(endpoint, { cache: 'no-store' });
       const data = await response.json();
       setSubmissions(data.submissions || []);
+      // Only the creator endpoint returns per-status counts.
+      setCounts(data.counts ?? null);
     } catch (error) {
       console.error('Failed to fetch submissions:', error);
     } finally {
@@ -110,157 +141,183 @@ export default function SubmissionsPage() {
     }
   };
 
+  const empty = EMPTY_COPY[filter];
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-white mb-2">
-          {isAdmin ? 'Mod Submissions' : 'My Submissions'}
-        </h1>
-        <p className="text-slate-400">
-          {isAdmin
-            ? 'Review and approve user-submitted mods'
-            : 'Track the status of your mod submissions'}
-        </p>
-      </div>
-
-      {/* Filter Tabs */}
-      <div className="flex gap-2 bg-slate-900 border border-slate-800 rounded-xl p-2">
-        {(['pending', 'approved', 'rejected'] as const).map((status) => (
-          <button
-            key={status}
-            onClick={() => setFilter(status)}
-            className={`flex-1 px-4 py-2 rounded-lg font-medium transition-all ${
-              filter === status
-                ? 'bg-sims-pink hover:bg-sims-pink/90 text-white'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800'
-            }`}
-          >
-            {status.charAt(0).toUpperCase() + status.slice(1)}
-          </button>
-        ))}
-      </div>
-
-      {/* Submissions List */}
-      <div className="space-y-4">
-        {loading ? (
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-12 text-center">
-            <Loader2 className="h-8 w-8 text-sims-pink animate-spin mx-auto mb-4" />
-            <p className="text-slate-400">Loading submissions...</p>
+    <div>
+      <div className="cp-head">
+        <div>
+          <span className="cp-kicker">{isAdmin ? 'Review queue' : 'Your work'}</span>
+          <h1 className="cp-h1">{isAdmin ? 'Mod Submissions' : 'My Submissions'}</h1>
+          <p className="cp-sub">
+            {isAdmin
+              ? 'Review and approve user-submitted mods'
+              : 'Track the status of your mod submissions'}
+          </p>
+        </div>
+        {!isAdmin && (
+          <div className="cp-head-actions">
+            <Link href="/creators/submit/" className="cp-btn cp-btn-primary">
+              <Upload aria-hidden="true" />
+              Submit a mod
+            </Link>
           </div>
-        ) : submissions.length === 0 ? (
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-12 text-center">
-            <Package className="h-16 w-16 text-slate-600 mx-auto mb-4" />
-            <p className="text-slate-400">No {filter} submissions</p>
-          </div>
-        ) : (
-          submissions.map((submission) => (
-            <div
-              key={submission.id}
-              className="bg-slate-900 border border-slate-800 rounded-xl p-6 hover:border-slate-700 transition-colors"
-            >
-              <div className="flex flex-col lg:flex-row gap-6">
-                {/* Main Info */}
-                <div className="flex-1 space-y-4">
-                  <div>
-                    <div className="flex items-start justify-between mb-2">
-                      <div className="flex items-center gap-2 flex-1">
-                        <h3 className="text-xl font-bold text-white">{submission.modName}</h3>
-                        {submission.isEdit && (
-                          <span className="px-3 py-1 bg-purple-500/10 text-purple-500 rounded-full text-xs font-medium flex items-center gap-1">
-                            <Edit className="h-3 w-3" />
-                            EDIT REQUEST
-                          </span>
-                        )}
-                      </div>
-                      <span
-                        className={`px-3 py-1 rounded-full text-xs font-medium ${
-                          submission.status === 'pending'
-                            ? 'bg-yellow-500/10 text-yellow-500'
-                            : submission.status === 'approved'
-                            ? 'bg-green-500/10 text-green-500'
-                            : 'bg-red-500/10 text-red-500'
-                        }`}
-                      >
-                        {submission.status}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-4 text-sm text-slate-400">
-                      <span className="flex items-center gap-1">
-                        <Calendar className="h-4 w-4" />
-                        {new Date(submission.createdAt).toLocaleDateString()}
-                      </span>
-                      <span className="px-2 py-1 bg-sims-blue/10 text-sims-blue rounded text-xs">
-                        {submission.category}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="prose prose-invert max-w-none">
-                    <p className="text-slate-300 leading-relaxed">{submission.description}</p>
-                  </div>
-
-                  <div className="flex items-center gap-4 text-sm">
-                    <div className="flex items-center gap-2 text-slate-400">
-                      <User className="h-4 w-4" />
-                      <span>{submission.submitterName}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-slate-400">
-                      <Mail className="h-4 w-4" />
-                      <a
-                        href={`mailto:${submission.submitterEmail}`}
-                        className="hover:text-sims-pink transition-colors"
-                      >
-                        {submission.submitterEmail}
-                      </a>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <ExternalLink className="h-4 w-4 text-slate-400" />
-                    <a
-                      href={submission.modUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sims-blue hover:text-sims-pink transition-colors text-sm truncate"
-                    >
-                      {submission.modUrl}
-                    </a>
-                  </div>
-                </div>
-
-                {/* Actions - Only shown for admins on pending submissions */}
-                {isAdmin && submission.status === 'pending' && (
-                  <div className="flex lg:flex-col gap-3 lg:w-48">
-                    <button
-                      onClick={() => handleApprove(submission)}
-                      disabled={processing === submission.id}
-                      className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-green-500/10 text-green-500 border border-green-500/20 rounded-lg hover:bg-green-500/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {processing === submission.id ? (
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                      ) : (
-                        <>
-                          <CheckCircle className="h-5 w-5" />
-                          <span className="font-semibold">Approve</span>
-                        </>
-                      )}
-                    </button>
-                    <button
-                      onClick={() => handleReject(submission.id)}
-                      disabled={processing === submission.id}
-                      className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-red-500/10 text-red-500 border border-red-500/20 rounded-lg hover:bg-red-500/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      <XCircle className="h-5 w-5" />
-                      <span className="font-semibold">Reject</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          ))
         )}
       </div>
+
+      <div className="cp-toolbar">
+        <div className="cp-seg" role="tablist" aria-label="Filter by status">
+          {FILTERS.map(({ key, label }) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={filter === key}
+              onClick={() => setFilter(key)}
+            >
+              {label}
+              {counts?.[key] !== undefined && (
+                <span className="cp-seg-count">{counts[key]}</span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="cp-loading" aria-busy="true">
+          <span className="cp-loading-label">Loading submissions...</span>
+          <div className="cp-skel" style={{ height: 132 }} />
+          <div className="cp-skel" style={{ height: 132 }} />
+        </div>
+      ) : submissions.length === 0 ? (
+        <div className="cp-empty">
+          <span className="cp-empty-ic" aria-hidden="true">
+            <Package />
+          </span>
+          <p className="cp-empty-t">No {filter} submissions</p>
+          <p className="cp-empty-n">{isAdmin ? empty.admin : empty.creator}</p>
+          {!isAdmin && (
+            <Link href="/creators/submit/" className="cp-btn cp-btn-primary">
+              <Upload aria-hidden="true" />
+              Submit a mod
+            </Link>
+          )}
+        </div>
+      ) : (
+        <div className="cp-cards">
+          {submissions.map((submission) => (
+            <article key={submission.id} className="cp-card">
+              <span className="cp-thumb">
+                {submission.thumbnail ? (
+                  <Image src={submission.thumbnail} alt="" fill sizes="64px" unoptimized />
+                ) : (
+                  <Package aria-hidden="true" />
+                )}
+              </span>
+
+              <div style={{ minWidth: 0 }}>
+                <div className="cp-card-top">
+                  <h3 className="cp-card-title">{submission.modName}</h3>
+                  {submission.isEdit && <span className="cp-tag">Edit request</span>}
+                  <span style={{ marginLeft: 'auto' }}>
+                    <StatusPill status={submission.status} />
+                  </span>
+                </div>
+
+                <div className="cp-card-meta">
+                  <span>
+                    {new Date(submission.createdAt).toLocaleDateString(undefined, {
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })}
+                  </span>
+                  {submission.category && <span>{submission.category}</span>}
+                  {isAdmin && (
+                    <span>
+                      by <b>{submission.submitterName}</b>
+                    </span>
+                  )}
+                  {submission.approvedMod && (
+                    <span>
+                      <b>{submission.approvedMod.downloadCount.toLocaleString()}</b> downloads
+                    </span>
+                  )}
+                </div>
+
+                {submission.description && (
+                  <p className="cp-card-desc">{submission.description}</p>
+                )}
+
+                {submission.status === 'rejected' && submission.reviewNotes && (
+                  <p className="cp-card-review">
+                    <b>Reviewer note</b>
+                    {submission.reviewNotes}
+                  </p>
+                )}
+
+                <div className="cp-card-foot">
+                  <div className="cp-card-links">
+                    {submission.approvedMod && (
+                      <Link href={`/mods/${submission.approvedMod.id}/`} className="cp-card-link">
+                        <Eye aria-hidden="true" />
+                        <span>View live mod</span>
+                      </Link>
+                    )}
+                    {submission.modUrl && (
+                      <a
+                        href={submission.modUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="cp-card-link"
+                        title={submission.modUrl}
+                      >
+                        <ExternalLink aria-hidden="true" />
+                        <span>{submission.modUrl.replace(/^https?:\/\//, '')}</span>
+                      </a>
+                    )}
+                    {isAdmin && submission.submitterEmail && (
+                      <a href={`mailto:${submission.submitterEmail}`} className="cp-card-link">
+                        <Mail aria-hidden="true" />
+                        <span>{submission.submitterEmail}</span>
+                      </a>
+                    )}
+                  </div>
+
+                  {/* Actions - Only shown for admins on pending submissions */}
+                  {isAdmin && submission.status === 'pending' && (
+                    <div className="cp-card-actions">
+                      <button
+                        type="button"
+                        onClick={() => handleReject(submission.id)}
+                        disabled={processing === submission.id}
+                        className="cp-btn cp-btn-ghost cp-btn-sm cp-reject"
+                      >
+                        <X aria-hidden="true" />
+                        Reject
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleApprove(submission)}
+                        disabled={processing === submission.id}
+                        className="cp-btn cp-btn-primary cp-btn-sm"
+                      >
+                        {processing === submission.id ? (
+                          <Loader2 className="animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Check aria-hidden="true" />
+                        )}
+                        Approve
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
