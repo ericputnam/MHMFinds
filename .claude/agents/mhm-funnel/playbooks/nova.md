@@ -17,7 +17,15 @@ Entry format:
 ## Kill log
 _(ideas you tried that did not work — never re-propose without saying what changed)_
 
+- 2026-12-01: the blanket `MIN_MODS_FOR_PAGE` 5→3 (10-30) stays killed. E445 is not that: it opens 3–4-mod creators only at ≥5 favorites (60 pages, not 360). What changed: Bing+ChatGPT are now ~2/3 of /creator/* landings (the 10-30 read was Google-only name demand), and favorites predict landings — 3.66 vs 1.76 sessions/page/28d on 5–6-mod pages.
+
 ---
+
+## 2026-12-01 — E445 demand-gated creator pages (T0 code, AUDIENCE)
+- Tried: one predicate `clearsCreatorPageBar(mods, favorites, slug)` in `lib/creators.ts` shared by listCreators SQL (sitemap/hub/IndexNow), `creatorPageGate` and `creatorHrefFor`: ≥5 SFW mods as before, OR 3–4 mods with ≥5 favorites (aggregator slugs like mediafire excluded from the exception only). 18 tests, 11 red pre-fix.
+- Before → after: indexable creator URLs 752 → 812 (+60: 35 at 3 mods, 25 at 4; 0 dropped; page gate agrees 60/60). Evidence: Nov author backfills made 185 new pages, 177 landed, 861 sessions/28d (4.65/page). GA4 11-03→11-30 /creator/* 3,602 landings (direct 1,436, chatgpt 887, bing 534, google 427). Sized 60 × 1.8–3.7 ≈ 110–220 sessions/28d — small against the ~129K gap.
+- Verdict: PENDING (read 2026-12-15: keep if ≥30 sessions on the 60 URLs 12-02→12-15 AND /creator/* organic+AI ≥95% of baseline; revert if <10).
+- Next time: before lowering a page bar, bucket existing pages by the candidate signal (favorites here) and read sessions/page per bucket — the cut is where the rate jumps, not the count you want.
 
 ## 2026-11-04 — E327 second approval batch, one plan file per batch (T0 code; apply QUEUED-T1 11-05)
 - Tried: dry run over the 3 new pending submissions (Atino00, 1–10 d old): 3/3 source-verified on CurseForge (467/730/861 downloads), all link the existing profile, creator page 7 → 10 mods. `--plan=` gives the batch its own frozen plan `approve-submissions-2026-11-04.json`, so the 10-31 plan (the only record of the 7 applied mods) is never `--replace-plan`ed. YELLOW breaker, so the apply waits for the veto.
@@ -44,32 +52,3 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 - Verdict: MORE DATA (read 2026-11-09 with E269).
 - Next time: an embed only drives traffic if the creator finds it — put the prompt where creators already are before building more badge variants.
 
-## 2026-10-23
-- Tried: E260 (T0, PR #368 `67e3ebd`) — `lib/funnel/signupQuality.ts` + scoreboard row "Creator-flagged sign-ups 7d: N (M scripted-shaped, K human-shaped)" and an Owned-audience warning bullet. Grades: E211 KILL-lift (0 of ≥3; 2 CTA clicks ever), E218 KEEP (Bing /creator/* 68 ≥ 62, site Bing 95.46%), E106 KILL-lift (778 vs 1,172; 523 pages w/ GSC impr; /mods/* clicks 145%), E97 hub NOT MET (23/28d vs 50; leaves 778) — Navbar revert declined, Quinn's call.
-- Before → after: form sign-ups since 10-15: 86 flagged (6% ever active, 86/86 also opted in, 0 submissions, random-case letters-only usernames, 104 IPs/115 rows, one UA family) vs 46 unflagged (76% active, 14/46 opted in). GA4 `sign_up` 43 = the unflagged count. Onset W42 (10-12): 58 scripted vs 0–6/wk before. 68 of 87 `signup-optin` rows 7d are these accounts. Threshold ≥6 case flips chosen on the pre-onset population first (2 of 789 active humans match).
-- Verdict: E211 KILL (surface stays; the pool was script). E260 MORE DATA (read 2026-10-30).
-- Next time: when a cohort's conversion is 0, check the cohort is human before redesigning the surface — GA4 event count vs DB row count was the one-line tell. A sign-up gate is auth → Tier 2; package, don't build.
-
-## 2026-10-21
-- Tried: E253 (T0, #354) — read "11.5/post, halved" before touching ingest. 4 of the 8 "posts" were single Manual admin rows (03:45–03:52Z, TSR/Patreon/CurseForge mod pages as sourceUrl). The denominator now counts writer-host posts only (exact host allowlist) and prints "+ N other". E239 KEEP (17/17 posts since 09-30 lastmod ≤ stamp; 10-20/10-21 refreshed=1, created 20/24, errors 0). E204 KEEP (6/7 mornings print PASS/FAIL, 0 "—"; 10-15 has no scoreboard file).
-- Before → after: 92 from 8, 11.5/post → 92 from 4 posts + 4 other, 22.0/post (prior 23.6), live lib read 10-21 10:45Z. Ingest dropped nothing.
-- Verdict: MORE DATA (read 2026-10-28).
-- Next time: before you read a ratio, list its denominator rows. Here 4 of 8 were not posts.
-
-## 2026-10-20
-- Tried: E246 (T0, paper): writer brief W43 `reports/funnel/writer-brief-W43-2026-10-20.md` — GSC demand (impr≥50, no top-10 post) × catalog coverage (facet ≥40 SFW mods, stale >60d); 5 topics (body presets, witch, streetwear, boho, winter outerwear). E197 graded KEEP (scoreboard prints "2 (1 with >=1 approved; 1 house account excluded)", pending 7 oldest 16d). E239 interim: refreshed=1 created=20 → 0 zero-create re-fetches.
-- Before → after: topics adopted W36–W38 0/15 → W43 read 2026-10-27 (keep if ≥2/5 of the next 5 posts match).
-- Verdict: PENDING (E246); 7 pending submissions all one creator, 17 d old — operator-only.
-- Next time: spot-check a facet's top rows before briefing it — `script-mod`, `workout`/`fitness` and `romantic` all surfaced adult/gameplay bleed flagged SFW (handed to Rowan, not briefed). The shared registry is Quinn's to edit: put the row text in the report.
-
-## 2026-10-19
-- Tried: E239 (T0, #343) — `--refreshed` compared lastmod to max(createdAt) only; a 0-create re-scrape never moved it. Now max(createdAt, lastScraped), and the re-scrape stamps lastScraped on its own post's rows.
-- Before → after: 2 posts re-fetched/run, 10 runs 10-10→10-19, 0 created (67 found). Dry run 10-19: 4 selected (Oct-2026 new, 23 to create; Sept-2026 edited; nursery; y2k), stamps 30/36/30. Same-post filter caught 1 cross-post downloadUrl match (37→36) — it would have hidden another post's edit.
-- Verdict: MORE DATA (read 2026-10-21).
-- Next time: a freshness watermark must move on every successful visit, not only on creates.
-
-## 2026-10-18
-- Tried: E232 (T0) — "New mods 7d 80 (130), −38%" diagnosed before touching the scraper: ingest OK 7/7 mornings 10-12→10-18, errors 0, 392/392 rows in 28d from the one path (writer posts). The row now prints its denominator (`lib/funnel/catalogInflow.ts`, 8 tests). E172 CLOSED with Q26 (leg 1 MET at 2/1/1 house, leg 2 0/7 reviewed).
-- Before → after: 80 from 4 posts, 20.0/post vs 130 from 5, 26.0/post. First-time posts created 63/67 (94%, prior week 130/135); the gap is one re-dated 2025 post (48 found, 17 created, 31 already in) and a 10-item post. Writer last posted 10-15 → the row reads 70 on 10-20, 21 on 10-22 without a new post.
-- Verdict: MORE DATA (read 2026-10-25: denominator printed ≥6/7 mornings).
-- Next time: a count with no denominator cannot tell "supply broke" from "the human posted less". Read the ingest log's OK lines and the per-post created/found before proposing to run or fix the scraper.

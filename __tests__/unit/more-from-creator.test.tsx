@@ -137,8 +137,8 @@ describe('wiring — the block is resolved on the server, not fetched in the bro
     const lib = stripComments(read('lib/creatorMods.ts'));
     expect(lib).toMatch(/export async function getMoreFromCreator/);
     expect(stripComments(read('lib/creators.ts'))).not.toMatch(/getMoreFromCreator/);
-    // Same 404 rule as the creator page itself.
-    expect(lib).toContain('MIN_MODS_FOR_PAGE');
+    // Same 404 rule as the creator page itself (E445: one shared predicate).
+    expect(lib).toMatch(/clearsCreatorPageBar\(totalMods, favorites, slug\)/);
     expect(lib).toContain('isJunkAuthorSlug');
   });
 });

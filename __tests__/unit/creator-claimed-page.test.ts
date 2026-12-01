@@ -47,8 +47,10 @@ describe('getCreatorPageData wiring', () => {
     expect(src).toMatch(/creatorId:\s*profile!\.id/);
   });
 
-  it('the sitemap population (listCreators) still requires MIN_MODS_FOR_PAGE', () => {
-    expect(src).toMatch(/HAVING SUM\(n\) >= \$\{MIN_MODS_FOR_PAGE\}/);
+  it('the sitemap population (listCreators) is MIN_MODS_FOR_PAGE or the E445 favorites bar', () => {
+    expect(src).toMatch(
+      /AND \(s\.mods >= \$\{MIN_MODS_FOR_PAGE\} OR COALESCE\(f\.favs, 0\) >= \$\{MIN_FAVORITES_FOR_DEMAND\}\)/,
+    );
   });
 });
 
