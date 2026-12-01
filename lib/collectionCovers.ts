@@ -3,7 +3,7 @@
  *
  * Cover thumbnails for the homepage "Browse Sims 4 CC by collection" cards.
  * Regenerate with:  npx tsx scripts/generate-collection-covers.ts
- * Generated on:     2026-11-19
+ * Generated on:     2026-12-01
  *
  * Each list is the top mods (by the collection page's own sort: downloads,
  * then newest; SFW only) that have an https thumbnail, preferring distinct
@@ -52,13 +52,13 @@ export const COLLECTION_COVERS: Record<string, string[]> = {
   ],
   "christmas-cc": [
     "https://blog.musthavemods.com/wp-content/uploads/2025/12/Wine-country-3-1024x1024.webp",
-    "https://blog.musthavemods.com/wp-content/uploads/2024/12/76k75-1024x576.jpg",
     "https://blog.musthavemods.com/wp-content/uploads/2024/12/8544bc7f-e04b-420f-b3be-b698bed34702-1.png",
+    "https://blog.musthavemods.com/wp-content/uploads/2024/12/76k75-1024x576.jpg",
   ],
   "clothes-cc": [
     "https://images.surferseo.art/8102bc3f-5909-409f-9592-6199434de136.jpeg",
+    "https://images.surferseo.art/094e3696-eff6-4a92-9196-b9058f69e984.png",
     "https://blog.musthavemods.com/wp-content/uploads/2025/03/8d10febd-8172-4ad3-bb60-134c19d04f55-1.png",
-    "https://images.surferseo.art/6c68d4f0-a4e0-489e-b253-a2f8a939ea74.png",
   ],
   "clutter": [
     "https://blog.musthavemods.com/wp-content/uploads/2025/06/269336b3-cdff-4e98-b920-b0e590fc56e4.jpg",
@@ -72,8 +72,8 @@ export const COLLECTION_COVERS: Record<string, string[]> = {
   ],
   "decor-cc": [
     "https://blog.musthavemods.com/wp-content/uploads/2024/08/ec97cee6-f59d-4e2d-825f-4fa2156e2f66.png",
-    "https://blog.musthavemods.com/wp-content/uploads/2025/04/85f1c6c5-24fb-4536-b912-8cfe01f6d098.jpg",
     "https://blog.musthavemods.com/wp-content/uploads/2025/06/8626b34c-e572-4611-9c9a-5f1dbadefd90-1.png",
+    "https://blog.musthavemods.com/wp-content/uploads/2025/04/85f1c6c5-24fb-4536-b912-8cfe01f6d098.jpg",
   ],
   "dresses-cc": [
     "https://blog.musthavemods.com/wp-content/uploads/2025/09/J1-8-873x1024.jpg",
@@ -96,8 +96,8 @@ export const COLLECTION_COVERS: Record<string, string[]> = {
     "https://musthavemods.com/wp-content/uploads/2025/03/2645e7d8-20f6-452d-8bea-3f06be551313.jpg",
   ],
   "female-clothes": [
-    "https://images.surferseo.art/6c68d4f0-a4e0-489e-b253-a2f8a939ea74.png",
     "https://images.surferseo.art/094e3696-eff6-4a92-9196-b9058f69e984.png",
+    "https://images.surferseo.art/6c68d4f0-a4e0-489e-b253-a2f8a939ea74.png",
     "https://musthavemods.com/wp-content/uploads/2024/09/image-136.png",
   ],
   "furniture-cc": [
@@ -108,7 +108,7 @@ export const COLLECTION_COVERS: Record<string, string[]> = {
   "gallery-poses": [
     "https://blog.musthavemods.com/wp-content/uploads/2022/03/female-secondary-sims-4-gallery-poses.jpg",
     "https://blog.musthavemods.com/wp-content/uploads/2022/03/family-portrait-gallery-pose-sims-4.jpg",
-    "https://blog.musthavemods.com/wp-content/uploads/2022/03/sims-4-hand-poses-for-cas-1-1024x247.jpg",
+    "https://blog.musthavemods.com/wp-content/uploads/2022/03/male-sims-4-gallery-poses.jpg",
   ],
   "gameplay-mods": [
     "https://blog.musthavemods.com/wp-content/uploads/2024/11/image-247.png",
@@ -123,7 +123,7 @@ export const COLLECTION_COVERS: Record<string, string[]> = {
   "gshade-presets": [
     "https://blog.musthavemods.com/wp-content/uploads/2022/11/phonto-819x1024.jpg",
     "https://h9zcspxlg2hrrozh.public.blob.vercel-storage.com/mods/magnolia-1-0-gshade-1769358546606-0.jpg",
-    "https://blog.musthavemods.com/wp-content/uploads/2022/02/Dove-2.0-Sims-4-Reshade-Preset-1024x422.jpg",
+    "https://blog.musthavemods.com/wp-content/uploads/2022/11/ellcrze-sims-4-gshade-preset.jpg",
   ],
   "hair-cc": [
     "https://images.surferseo.art/822463a3-7c79-4866-9d29-385085ec8ed7.png",
@@ -132,8 +132,8 @@ export const COLLECTION_COVERS: Record<string, string[]> = {
   ],
   "halloween-cc": [
     "https://blog.musthavemods.com/wp-content/uploads/2026/07/Outbreak_header-1024x768.webp",
+    "https://blog.musthavemods.com/wp-content/uploads/2024/09/halloween-2022-v2.webp",
     "https://blog.musthavemods.com/wp-content/uploads/2025/04/43e0676f-e7de-40d1-b034-08b3df451c12-1.png",
-    "https://blog.musthavemods.com/wp-content/uploads/2025/10/5Q2Mo7eg-tile-747x1024.jpg",
   ],
   "hats-cc": [
     "https://blog.musthavemods.com/wp-content/uploads/2025/02/d640b4e8-1ea1-4f03-abe9-979ee2649807.jpg",
@@ -141,8 +141,8 @@ export const COLLECTION_COVERS: Record<string, string[]> = {
     "https://blog.musthavemods.com/wp-content/uploads/2024/10/image-22.jpeg",
   ],
   "heels-cc": [
-    "https://blog.musthavemods.com/wp-content/uploads/2024/12/2add1d7d-65ae-443d-aa5a-1d3803c0cd40-1.png",
     "https://blog.musthavemods.com/wp-content/uploads/2021/09/sims-4-cc-shoes-strappy-leather-heels.png",
+    "https://blog.musthavemods.com/wp-content/uploads/2024/12/2add1d7d-65ae-443d-aa5a-1d3803c0cd40-1.png",
     "https://blog.musthavemods.com/wp-content/uploads/2024/12/6c9017df-f0bb-4a5e-adbe-63f0fce4011e.jpg",
   ],
   "hello-kitty-cc": [
@@ -152,8 +152,8 @@ export const COLLECTION_COVERS: Record<string, string[]> = {
   ],
   "holidays-cc": [
     "https://musthavemods.com/wp-content/uploads/2025/12/w-920h-690-3383266.jpg",
-    "https://blog.musthavemods.com/wp-content/uploads/2025/05/6adc521c-fb64-4554-a038-8c7113c48924.jpg",
     "https://blog.musthavemods.com/wp-content/uploads/2025/12/Wine-country-3-1024x1024.webp",
+    "https://blog.musthavemods.com/wp-content/uploads/2025/05/6adc521c-fb64-4554-a038-8c7113c48924.jpg",
   ],
   "houses-lots": [
     "https://blog.musthavemods.com/wp-content/uploads/2025/09/w-920h-690-3784559.jpg",
@@ -178,12 +178,12 @@ export const COLLECTION_COVERS: Record<string, string[]> = {
   "living-room-cc": [
     "https://blog.musthavemods.com/wp-content/uploads/2025/04/96e38e32-4dab-4220-869c-9085078d55d3.jpg",
     "https://blog.musthavemods.com/wp-content/uploads/2025/04/b21f661a-57ee-44a7-9012-9151bf399316.jpg",
-    "https://images.surferseo.art/e2b79556-fa96-4d7c-a7ba-b5ea4935e53f.png",
+    "https://blog.musthavemods.com/wp-content/uploads/2025/04/857c63cf-1024-4344-8481-e03773aa4cb5.jpg",
   ],
   "loading-screens": [
     "https://images.surferseo.art/dac15196-29a5-4270-80cf-e6ea4088a07f.jpeg",
     "https://blog.musthavemods.com/wp-content/uploads/2024/01/Screen-Shot-2024-01-04-at-5.18.11-PM-1024x548.png",
-    "https://blog.musthavemods.com/wp-content/uploads/2026/02/tumblr_412d07d22acf576270448fa6bd991a17_1c99b3e8_540.jpg",
+    "https://blog.musthavemods.com/wp-content/uploads/2025/04/b1dd703a-c7cb-4770-acc0-99c3dabc7f8d-1.png",
   ],
   "makeup-cc": [
     "https://blog.musthavemods.com/wp-content/uploads/2021/11/sims-4-3d-eyelashes-ver-5-820x1024.jpg",
@@ -213,7 +213,7 @@ export const COLLECTION_COVERS: Record<string, string[]> = {
   "plumbob-overrides": [
     "https://blog.musthavemods.com/wp-content/uploads/2026/07/TS4_x64-2025-11-22-10-32-18_293-1024x576.jpg",
     "https://blog.musthavemods.com/wp-content/uploads/2026/08/hello-kitty-plumbob.gif",
-    "https://blog.musthavemods.com/wp-content/uploads/2026/08/Screenshot-2026-01-15-032956.jpg",
+    "https://blog.musthavemods.com/wp-content/uploads/2026/08/pbbpi-jpg-1024x1024.jpg",
   ],
   "poses": [
     "https://blog.musthavemods.com/wp-content/uploads/2025/07/0841ce0e-e0de-4149-94ac-e71d8db293b5-1.png",
@@ -259,6 +259,11 @@ export const COLLECTION_COVERS: Record<string, string[]> = {
     "https://blog.musthavemods.com/wp-content/uploads/2024/09/9df7c217-f0a9-4e68-8fa8-b82712731c5d.jpeg",
     "https://blog.musthavemods.com/wp-content/uploads/2024/12/42440d83-70fa-4a17-95c3-83090022230c.jpg",
     "https://blog.musthavemods.com/wp-content/uploads/2025/03/5d96afe2-9a31-48fb-998d-f3bb18882a27.jpg",
+  ],
+  "winter-cc": [
+    "https://blog.musthavemods.com/wp-content/uploads/2025/05/6c88561c-9786-414b-8ecf-756a3868b172-1.png",
+    "https://blog.musthavemods.com/wp-content/uploads/2025/02/79975f3c-a27a-4888-ab16-ce3cf58ef54c.jpg",
+    "https://blog.musthavemods.com/wp-content/uploads/2025/12/SimMattically_AnimatedSnow_preview.gif",
   ],
   "witch-cc": [
     "https://blog.musthavemods.com/wp-content/uploads/2025/06/8626b34c-e572-4611-9c9a-5f1dbadefd90-1.png",
