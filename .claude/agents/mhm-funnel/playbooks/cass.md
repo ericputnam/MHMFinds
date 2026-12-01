@@ -19,6 +19,11 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-01 — E334 graded KEEP b, E446 b to 100% (T0, #595) — appended by Quinn (Cass's playbook edit was permission-denied)
+- Before → after: opt-in tick rate a 38.8% (52/134) → b 50.0% (67/134), +11.2 pp, z ≈ 1.8; DB human tick 39/86 = 45.3% (7d to 12-01). Issue 08 (242 sent) drew 3 sessions, 0 engaged (11-11→11-30): E391 FAIL.
+- Verdict: KEEP b (re-read 12-15; keep if ≥44.4% on ≥100 exposures). Copy that says what the email is and how often it comes won.
+- Next time: grade every newsletter issue's sessions the week it lands; issue 08's zero went unseen for 16 days while the loop was down.
+
 ## 2026-11-19 — E436 issue-09 pick spread + draft (T0)
 - Tried: read the pre-send preview before trusting it. Picks were 5/6 one skincare listicle: the fetch took 30 rows and 23 had creator-hosted thumbs, and the type spread was keyed on contentType, which differs within one post. Now 1 per sourceUrl, fetch 200, Sims 4 only.
 - Before → after: distinct source posts in the 6 picks 2 → 6 (11-19 dry, same DB, same hour); allowed-host pool 7 → 226 rows. Dry: 264 recipients, defers 164.

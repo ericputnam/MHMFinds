@@ -1,0 +1,856 @@
+{
+  "date": "2026-12-01",
+  "headline": {
+    "ownedAdds7d": 269,
+    "ownedTargetWeekly": 400,
+    "nonAdRevenueMonthlyGross": 171.5,
+    "nonAdSource": "members-api",
+    "nonAdTarget": 1000,
+    "mediavine28d": 7516.2,
+    "mediavine28dPrev": 5910.88
+  },
+  "flags": [
+    "🟡 Pinner: queue empty — 0 unposted rows dated within the poster's window or the next 14 days (pinterest-14d 13.1/day); cadence now depends entirely on new rows landing — 2097 unposted rows are stranded before the poster's 14d window",
+    "🔴 Loop MISSED 5 of the last 7 mornings: 2026-11-29, 2026-11-27, 2026-11-26, 2026-11-25, 2026-11-24 — see Team health (E187)"
+  ],
+  "ga4": {
+    "ok": true,
+    "data": {
+      "window": "2026-11-23→2026-11-29 vs 2026-11-16→2026-11-22",
+      "sessions7d": 97541,
+      "sessionsPrev7d": 91317,
+      "byChannel7d": {
+        "pinterest": 59245,
+        "bing_organic": 17263,
+        "direct": 7142,
+        "google_organic": 4387,
+        "other_search": 4527,
+        "ai_referral": 1548,
+        "tumblr": 1892,
+        "other": 1341,
+        "reddit": 195,
+        "email": 1
+      },
+      "byChannelPrev7d": {
+        "pinterest": 55026,
+        "bing_organic": 15920,
+        "direct": 7724,
+        "google_organic": 3605,
+        "other_search": 4133,
+        "ai_referral": 1303,
+        "tumblr": 1625,
+        "other": 1808,
+        "reddit": 173
+      },
+      "aiReferral7d": 1548,
+      "aiReferralPrev7d": 1303,
+      "captureEvents7d": {
+        "newsletter_form_view": 23793,
+        "favorite": 236,
+        "patreon_click": 230,
+        "sign_up": 85,
+        "affiliate_click": 82,
+        "patreon_click_after_wait": 69,
+        "newsletter_signup": 49,
+        "favorite_signin_redirect": 40,
+        "favorite_after_signin": 12,
+        "member_skip_countdown": 2
+      },
+      "captureUsers7d": {
+        "newsletter_form_view": 6730,
+        "favorite": 58,
+        "patreon_click": 162,
+        "sign_up": 83,
+        "affiliate_click": 80,
+        "patreon_click_after_wait": 61,
+        "newsletter_signup": 47,
+        "favorite_signin_redirect": 39,
+        "favorite_after_signin": 12,
+        "member_skip_countdown": 2
+      },
+      "patreonClickUsersPerDay7d": 23.86,
+      "patreonClick7d": {
+        "days": 7,
+        "users": 167,
+        "perDay": 23.86,
+        "window": "2026-11-23→2026-11-29"
+      },
+      "patreonClickBaselineReread": {
+        "days": 4,
+        "users": 35,
+        "perDay": 8.75,
+        "window": "2026-09-08→2026-09-11"
+      },
+      "patreonClickUsersByDay": {
+        "2026-11-22": 30,
+        "2026-11-29": 29,
+        "2026-11-27": 28,
+        "2026-11-28": 28,
+        "2026-11-23": 26,
+        "2026-11-08": 23,
+        "2026-11-24": 23,
+        "2026-11-15": 22,
+        "2026-11-10": 20,
+        "2026-11-14": 20,
+        "2026-11-21": 20,
+        "2026-11-17": 19,
+        "2026-11-01": 18,
+        "2026-11-18": 18,
+        "2026-11-06": 17,
+        "2026-11-09": 17,
+        "2026-11-13": 17,
+        "2026-11-25": 17,
+        "2026-11-19": 16,
+        "2026-11-20": 16,
+        "2026-11-26": 16,
+        "2026-10-11": 14,
+        "2026-10-25": 14,
+        "2026-10-29": 14,
+        "2026-11-12": 14,
+        "2026-09-08": 13,
+        "2026-09-09": 13,
+        "2026-10-12": 13,
+        "2026-10-18": 13,
+        "2026-11-07": 13,
+        "2026-11-02": 12,
+        "2026-11-05": 12,
+        "2026-09-26": 11,
+        "2026-10-13": 11,
+        "2026-10-15": 11,
+        "2026-11-03": 11,
+        "2026-10-08": 10,
+        "2026-10-14": 10,
+        "2026-10-16": 10,
+        "2026-10-17": 10,
+        "2026-10-21": 10,
+        "2026-10-31": 10,
+        "2026-09-12": 9,
+        "2026-09-19": 9,
+        "2026-09-21": 9,
+        "2026-09-25": 9,
+        "2026-09-27": 9,
+        "2026-09-28": 9,
+        "2026-09-30": 9,
+        "2026-10-10": 9,
+        "2026-10-27": 9,
+        "2026-10-30": 9,
+        "2026-11-11": 9,
+        "2026-10-07": 8,
+        "2026-10-19": 8,
+        "2026-10-22": 8,
+        "2026-10-24": 8,
+        "2026-10-28": 8,
+        "2026-11-04": 8,
+        "2026-11-16": 8,
+        "2026-09-20": 7,
+        "2026-09-24": 7,
+        "2026-09-29": 7,
+        "2026-10-01": 7,
+        "2026-10-02": 7,
+        "2026-10-06": 7,
+        "2026-10-09": 7,
+        "2026-10-26": 7,
+        "2026-09-11": 6,
+        "2026-10-04": 6,
+        "2026-10-05": 6,
+        "2026-09-18": 5,
+        "2026-09-22": 5,
+        "2026-09-23": 5,
+        "2026-10-03": 5,
+        "2026-10-23": 5,
+        "2026-09-16": 4,
+        "2026-09-10": 3,
+        "2026-09-13": 3,
+        "2026-09-14": 3,
+        "2026-10-20": 3
+      },
+      "notSetLanding7d": 4098,
+      "returningShare7d": 0.5097957609225272,
+      "pagesPerSession7d": 1.9532103124101974,
+      "engagementRate7d": 0.7274313395459584,
+      "creatorLandings7d": {
+        "all": 975,
+        "organicAi": 685,
+        "direct": 277,
+        "siteOrganicAi": 27587,
+        "ratio": 3.629170964365078,
+        "guard": "pass",
+        "sourceMatched": {
+          "actual": 685,
+          "expected": 297.5257787095867,
+          "ratio": 2.302321509655218,
+          "byBucket": {
+            "google": {
+              "actual": 143,
+              "expected": 81.29864575908766
+            },
+            "bing": {
+              "actual": 201,
+              "expected": 79.09150365307565
+            },
+            "chatgpt": {
+              "actual": 303,
+              "expected": 129.68249258160236
+            },
+            "other": {
+              "actual": 38,
+              "expected": 7.453136715821045
+            }
+          }
+        }
+      },
+      "directExSegment7d": {
+        "rule": {
+          "experiment": "E216",
+          "country": "Singapore",
+          "source": "(direct)"
+        },
+        "direct": {
+          "curr": 7142,
+          "prev": 7724
+        },
+        "segment": {
+          "curr": 3102,
+          "prev": 3473
+        },
+        "exSegment": {
+          "curr": 4040,
+          "prev": 4251
+        }
+      },
+      "segmentDaily": {
+        "site": {
+          "2026-11-22": 16977,
+          "2026-10-18": 16467,
+          "2026-11-21": 15950,
+          "2026-11-08": 15715,
+          "2026-10-25": 15574,
+          "2026-11-28": 15384,
+          "2026-11-15": 15159,
+          "2026-11-29": 14905,
+          "2026-11-07": 14635,
+          "2026-11-14": 14452,
+          "2026-10-24": 14321,
+          "2026-11-23": 14240,
+          "2026-11-01": 13858,
+          "2026-11-27": 13738,
+          "2026-10-19": 13472,
+          "2026-11-25": 13392,
+          "2026-11-24": 13217,
+          "2026-11-20": 12977,
+          "2026-11-11": 12847,
+          "2026-10-27": 12506,
+          "2026-11-26": 12408,
+          "2026-11-13": 12119,
+          "2026-10-26": 12052,
+          "2026-11-02": 11939,
+          "2026-10-23": 11849,
+          "2026-10-28": 11774,
+          "2026-11-12": 11710,
+          "2026-11-09": 11695,
+          "2026-11-19": 11644,
+          "2026-11-16": 11611,
+          "2026-11-03": 11562,
+          "2026-10-20": 11528,
+          "2026-11-06": 11502,
+          "2026-10-22": 11488,
+          "2026-11-17": 11471,
+          "2026-10-29": 11436,
+          "2026-10-31": 11402,
+          "2026-11-18": 11346,
+          "2026-11-10": 11287,
+          "2026-10-30": 11281,
+          "2026-10-21": 11160,
+          "2026-11-04": 10999,
+          "2026-11-05": 10675
+        },
+        "segment": {
+          "2026-10-18": 1748,
+          "2026-10-19": 1533,
+          "2026-11-12": 1064,
+          "2026-11-13": 719,
+          "2026-11-17": 671,
+          "2026-11-20": 665,
+          "2026-11-07": 658,
+          "2026-11-28": 637,
+          "2026-11-11": 551,
+          "2026-10-27": 516,
+          "2026-11-21": 513,
+          "2026-11-16": 500,
+          "2026-11-27": 486,
+          "2026-11-26": 472,
+          "2026-11-08": 471,
+          "2026-11-23": 460,
+          "2026-11-22": 451,
+          "2026-11-15": 396,
+          "2026-10-31": 394,
+          "2026-11-25": 373,
+          "2026-11-29": 361,
+          "2026-11-24": 350,
+          "2026-11-18": 340,
+          "2026-10-20": 337,
+          "2026-11-19": 320,
+          "2026-10-28": 312,
+          "2026-11-01": 309,
+          "2026-11-02": 298,
+          "2026-10-22": 297,
+          "2026-11-14": 284,
+          "2026-11-09": 280,
+          "2026-11-06": 267,
+          "2026-10-25": 257,
+          "2026-11-03": 257,
+          "2026-10-26": 250,
+          "2026-10-23": 228,
+          "2026-10-30": 210,
+          "2026-11-04": 210,
+          "2026-10-29": 202,
+          "2026-11-10": 202,
+          "2026-11-05": 172,
+          "2026-10-24": 163,
+          "2026-10-21": 139
+        }
+      },
+      "segmentError": null
+    }
+  },
+  "gsc": {
+    "ok": true,
+    "data": {
+      "window": "2026-11-01→2026-11-28",
+      "clicks28d": 4152,
+      "clicksPrev28d": 3122,
+      "impressions28d": 118863
+    }
+  },
+  "mediavine": {
+    "ok": true,
+    "data": {
+      "latestDay": "2026-11-29",
+      "revenue7d": 2328.12,
+      "revenuePrev7d": 1854.36,
+      "rpm7d": 23.83,
+      "rpmPrev7d": 20.13,
+      "sessions7d": 97691,
+      "revenue28d": 7516.2,
+      "revenuePrev28d": 5910.88,
+      "rpm28d": 20.57,
+      "health": {
+        "date": "2026/12/01",
+        "ads_txt": "ok",
+        "privacy_policy": "ok"
+      },
+      "tokenDaysLeft": 28,
+      "rpmLegs": {
+        "cur": {
+          "start": "2026-11-23",
+          "end": "2026-11-29",
+          "days": 7,
+          "incompleteDays": 0,
+          "revenue": 2328.12,
+          "sessions": 97691,
+          "pageviews": 190313,
+          "monetizablePageviews": 192394,
+          "paidImpressions": 2035239,
+          "sessionRpm": 23.831468610209743,
+          "impPerSession": 20.833433990848697,
+          "cpm": 1.1439049664437444,
+          "monPvShare": 1.010934618234172,
+          "minDailyMonPvShare": 0.9700661190142256,
+          "pvPerSession": 1.9481119038601304,
+          "monPvPerSession": 1.9694137638062872,
+          "impPerMonPv": 10.57849517136709
+        },
+        "prev": {
+          "start": "2026-11-16",
+          "end": "2026-11-22",
+          "days": 7,
+          "incompleteDays": 0,
+          "revenue": 1854.3600000000001,
+          "sessions": 92117,
+          "pageviews": 174433,
+          "monetizablePageviews": 167328,
+          "paidImpressions": 1777236,
+          "sessionRpm": 20.130486229469046,
+          "impPerSession": 19.293246632000606,
+          "cpm": 1.0433954747709364,
+          "monPvShare": 0.959268028412055,
+          "minDailyMonPvShare": 0.9112048665620094,
+          "pvPerSession": 1.8936027009129694,
+          "monPvPerSession": 1.8164725295005264,
+          "impPerMonPv": 10.621270797475617
+        },
+        "delta": {
+          "sessionRpm": 0.18384962680746497,
+          "impPerSession": 0.079830387711598,
+          "cpm": 0.09632923862821374,
+          "monPvShare": 0.053860431382920515,
+          "pvPerSession": 0.02878597655193471,
+          "monPvPerSession": 0.08419683304972136,
+          "impPerMonPv": -0.004027354816967255
+        },
+        "falsifier": {
+          "status": "ok",
+          "reason": "share 101.1% ≥ 85%"
+        }
+      }
+    }
+  },
+  "headlineExSegment28d": {
+    "rule": {
+      "experiment": "E216",
+      "country": "Singapore",
+      "source": "(direct)"
+    },
+    "start": "2026-10-21",
+    "end": "2026-11-17",
+    "days": 28,
+    "sessions": 346032,
+    "line": 358186,
+    "ratio": 0.9660679088518256,
+    "exSegmentSessions": 335801.3184943322,
+    "exSegmentRatio": 0.9375054259360561,
+    "segmentShareGa4": 0.02952490670221415
+  },
+  "db": {
+    "ok": true,
+    "data": {
+      "users": 3114,
+      "users7d": 213,
+      "users30d": 750,
+      "subscribers": 495,
+      "subscribers7d": 56,
+      "subscribers30d": 210,
+      "subscribersBySource": {
+        "collection-page": 10,
+        "footer": 21,
+        "go-interstitial": 6,
+        "home-hero": 53,
+        "sign-in": 1,
+        "creator-page": 2,
+        "signup-optin": 382,
+        "re-permission": 2,
+        "mod-detail-optin": 6,
+        "patreon-connect-optin": 12
+      },
+      "favorites": 31982,
+      "favorites7d": 1656,
+      "downloadClicks7d": 205,
+      "downloadClicks30d": 1468,
+      "affiliateClicks7d": 19,
+      "affiliateClicks30d": 82,
+      "affiliateEarnings30d": 0,
+      "creatorProfiles": 23,
+      "modSubmissions": 17,
+      "mods": 17687,
+      "collections": 3369,
+      "newMods7d": 170,
+      "newModsPrior7d": 64,
+      "catalogInflow": {
+        "newMods7d": 170,
+        "newModsPrior7d": 64,
+        "posts7d": 7,
+        "postsPrior7d": 2,
+        "other7d": 27,
+        "otherPrior7d": 20,
+        "perPost7d": 20.428571428571427,
+        "perPostPrior7d": 22
+      },
+      "submissions7d": 1,
+      "creatorsOnboarded": 3,
+      "creatorsOnboardedApproved": 3,
+      "creatorsHouseExcluded": 1,
+      "submissionsPendingReview": 0,
+      "oldestPendingSubmissionDays": null,
+      "signupQuality": {
+        "signups7d": 213,
+        "form7d": 87,
+        "creatorFlagged7d": 5,
+        "scripted7d": 1,
+        "scriptedFlagged7d": 1,
+        "scriptedOptedIn7d": 0,
+        "humanFlagged7d": 4
+      },
+      "optInRows7d": 39
+    }
+  },
+  "patreon": {
+    "ok": true,
+    "data": {
+      "paidPatrons": 83,
+      "freeMembers": 7152,
+      "tiers": [
+        {
+          "amountUsd": 0,
+          "patrons": 7152,
+          "title": "Free",
+          "free": true
+        },
+        {
+          "amountUsd": 1,
+          "patrons": 20,
+          "title": "Espresso Shot",
+          "free": false
+        },
+        {
+          "amountUsd": 3,
+          "patrons": 58,
+          "title": "Cappuccino",
+          "free": false
+        },
+        {
+          "amountUsd": 5,
+          "patrons": 5,
+          "title": "Large Latte",
+          "free": false
+        }
+      ],
+      "grossMonthlyUsd": 219
+    }
+  },
+  "patreonApi": {
+    "ok": true,
+    "data": {
+      "paid": 65,
+      "free": 6938,
+      "former": 266,
+      "grossMonthlyUsd": 171.5,
+      "paidByAmount": {
+        "$3": 44,
+        "$1": 17,
+        "$5": 3,
+        "$8": 1
+      },
+      "joins7d": 7,
+      "cancels7d": 2,
+      "joinsSinceAnchor": 39,
+      "joinsSinceAnchorAtPerkTier": 23,
+      "cancelsSinceAnchor": 35,
+      "perkTierJoins7d": 5,
+      "perkTierJoinsPerDay7d": 0.71,
+      "paidAndConnected": 7,
+      "paidAndConnectedById": 7,
+      "paidAndConnectedByEmail": 7,
+      "linkedWithPatreonId": 770,
+      "paidWithUserId": 65,
+      "connectedAccounts": 770,
+      "premiumUsers": 5,
+      "anchor": "2026-09-08",
+      "window": "2026-11-24→2026-12-01"
+    }
+  },
+  "wordpress": {
+    "ok": true,
+    "data": {
+      "posts30d": 20,
+      "posts7d": 5,
+      "latestPost": "2026-12-01 sims-4-stained-glass-windows"
+    }
+  },
+  "pinner": {
+    "ok": true,
+    "data": {
+      "lastPostedDate": "2026-11-29",
+      "lastPinCreatedAt": "2026-11-30T05:42:08.000Z",
+      "pinsCreated24h": 0,
+      "pinsCreated7d": 68,
+      "pinsSampled": 198,
+      "liveness": {
+        "level": "ok",
+        "source": "pinterest",
+        "hoursSince": 30.1,
+        "message": "last pin created 2026-11-30 05:42Z (30.1 h ago, Pinterest API)"
+      },
+      "pinterestError": null,
+      "postedLast7d": 64,
+      "postedTotal": 9633,
+      "unpostedBacklog": 2097,
+      "drainableBacklog": 0,
+      "strandedBacklog": 2097,
+      "inventoryRows": 0,
+      "pinsCreated14d": 183,
+      "postedRowsDated14d": 226,
+      "runway": {
+        "level": "empty",
+        "inventoryRows": 0,
+        "dailyRate": 13.071428571428571,
+        "rateBasis": "pinterest-14d",
+        "runwayDays": 0,
+        "message": "queue empty — 0 unposted rows dated within the poster's window or the next 14 days (pinterest-14d 13.1/day); cadence now depends entirely on new rows landing"
+      },
+      "lastWriterInsertAt": "2026-12-01T11:30:16.277648+00:00",
+      "lastWriterInsertLabel": "sims-4-stained-glass-windows",
+      "writerInserted24h": 24,
+      "writerInserted7d": 166,
+      "writerLiveness": {
+        "level": "ok",
+        "hoursSinceLastInsert": 0.3,
+        "message": "newest writer-attributed row queued 2026-12-01 11:30Z (0.3 h ago) · 24 inserted in 24h, 166 in 7d · runway 0d"
+      }
+    }
+  },
+  "longRange": {
+    "returningShare7d": 0.5097957609225272,
+    "nonPinterestShare7d": 0.222302441585718,
+    "nonPinterestShareRaw7d": 0.3926143877959012
+  },
+  "engagement": {
+    "pagesPerSession7d": 1.9532103124101974,
+    "engagementRate7d": 0.7274313395459584,
+    "favorites7d": 1656,
+    "downloadClicks7d": 205
+  },
+  "catalog": {
+    "newMods7d": 170,
+    "newModsPrior7d": 64,
+    "posts7d": 7,
+    "postsPrior7d": 2,
+    "total": 17687
+  },
+  "capture": {
+    "ratePer1kSessions7d": 2.757814662552158
+  },
+  "creators": {
+    "onboarded": 3,
+    "onboardedApproved": 3,
+    "houseExcluded": 1,
+    "submissions7d": 1,
+    "pendingReview": 0,
+    "oldestPendingDays": null,
+    "landings7d": {
+      "all": 975,
+      "organicAi": 685,
+      "direct": 277,
+      "siteOrganicAi": 27587,
+      "ratio": 3.629170964365078,
+      "guard": "pass",
+      "sourceMatched": {
+        "actual": 685,
+        "expected": 297.5257787095867,
+        "ratio": 2.302321509655218,
+        "byBucket": {
+          "google": {
+            "actual": 143,
+            "expected": 81.29864575908766
+          },
+          "bing": {
+            "actual": 201,
+            "expected": 79.09150365307565
+          },
+          "chatgpt": {
+            "actual": 303,
+            "expected": 129.68249258160236
+          },
+          "other": {
+            "actual": 38,
+            "expected": 7.453136715821045
+          }
+        }
+      }
+    },
+    "signups7d": {
+      "signups7d": 213,
+      "form7d": 87,
+      "creatorFlagged7d": 5,
+      "scripted7d": 1,
+      "scriptedFlagged7d": 1,
+      "scriptedOptedIn7d": 0,
+      "humanFlagged7d": 4,
+      "optInRows7d": 39
+    }
+  },
+  "team": {
+    "ok": true,
+    "data": {
+      "runSuccess14d": 0.5714285714285714,
+      "mergesByOwner7d": {
+        "operator": 8,
+        "audit": 1
+      },
+      "totalMerges7d": 9,
+      "opsMergeShare7d": 0,
+      "paperOnlyMerges7d": 0,
+      "runLiveness": {
+        "window": {
+          "from": "2026-11-24",
+          "to": "2026-11-30",
+          "days": 7
+        },
+        "days": [
+          {
+            "date": "2026-11-30",
+            "verdict": "OFF-DAY",
+            "reasons": [
+              "off day (guard only) — guard ran, circuit breaker 07:36; specialists not scheduled"
+            ],
+            "evidence": {
+              "preflight": "absent",
+              "runnerStarted": true,
+              "digestOnMain": false,
+              "digestDegraded": false,
+              "afterMergeRows": 1,
+              "quinnFinished": false,
+              "offDay": true,
+              "guardRanAt": "07:36"
+            }
+          },
+          {
+            "date": "2026-11-29",
+            "verdict": "MISSED",
+            "reasons": [
+              "preflight failed",
+              "digest on main is DEGRADED (Quinn did not run)"
+            ],
+            "evidence": {
+              "preflight": "failed",
+              "runnerStarted": true,
+              "digestOnMain": true,
+              "digestDegraded": true,
+              "afterMergeRows": 5,
+              "quinnFinished": false,
+              "offDay": false,
+              "guardRanAt": "07:11"
+            }
+          },
+          {
+            "date": "2026-11-28",
+            "verdict": "OFF-DAY",
+            "reasons": [
+              "off day (guard only) — guard ran, circuit breaker 07:42; specialists not scheduled"
+            ],
+            "evidence": {
+              "preflight": "absent",
+              "runnerStarted": true,
+              "digestOnMain": false,
+              "digestDegraded": false,
+              "afterMergeRows": 0,
+              "quinnFinished": false,
+              "offDay": true,
+              "guardRanAt": "07:42"
+            }
+          },
+          {
+            "date": "2026-11-27",
+            "verdict": "MISSED",
+            "reasons": [
+              "preflight failed",
+              "digest on main is DEGRADED (Quinn did not run)"
+            ],
+            "evidence": {
+              "preflight": "failed",
+              "runnerStarted": true,
+              "digestOnMain": true,
+              "digestDegraded": true,
+              "afterMergeRows": 0,
+              "quinnFinished": false,
+              "offDay": false,
+              "guardRanAt": "08:24"
+            }
+          },
+          {
+            "date": "2026-11-26",
+            "verdict": "MISSED",
+            "reasons": [
+              "off day: guard did not run (no circuit-breaker line)",
+              "no runner start in funnel-daily.log"
+            ],
+            "evidence": {
+              "preflight": "absent",
+              "runnerStarted": false,
+              "digestOnMain": false,
+              "digestDegraded": false,
+              "afterMergeRows": 3,
+              "quinnFinished": false,
+              "offDay": true,
+              "guardRanAt": null
+            }
+          },
+          {
+            "date": "2026-11-25",
+            "verdict": "MISSED",
+            "reasons": [
+              "no runner start in funnel-daily.log",
+              "no preflight file",
+              "no digest on main"
+            ],
+            "evidence": {
+              "preflight": "absent",
+              "runnerStarted": false,
+              "digestOnMain": false,
+              "digestDegraded": false,
+              "afterMergeRows": 0,
+              "quinnFinished": false,
+              "offDay": false,
+              "guardRanAt": null
+            }
+          },
+          {
+            "date": "2026-11-24",
+            "verdict": "MISSED",
+            "reasons": [
+              "off day: guard did not run (no circuit-breaker line)",
+              "no runner start in funnel-daily.log"
+            ],
+            "evidence": {
+              "preflight": "absent",
+              "runnerStarted": false,
+              "digestOnMain": false,
+              "digestDegraded": false,
+              "afterMergeRows": 0,
+              "quinnFinished": false,
+              "offDay": true,
+              "guardRanAt": null
+            }
+          }
+        ],
+        "ran": 0,
+        "unlanded": 0,
+        "offDays": 2,
+        "missed": 5,
+        "unknown": 0
+      }
+    }
+  },
+  "owners": {
+    "revenue": "Rio",
+    "sessions": "Pip",
+    "rpm": "Rio",
+    "ownedAdds7d": "Cass",
+    "pinterestSessions7d": "Pip",
+    "nonAdMonthly": "Rio",
+    "returningShare7d": "Pip",
+    "nonPinterestShare7d": "Pip",
+    "pagesPerSession7d": "Sage",
+    "engagementRate7d": "Sage",
+    "favorites7d": "Cass",
+    "downloadClicks7d": "Nova",
+    "newMods7d": "Nova",
+    "catalogTotal": "Nova",
+    "captureRatePer1k": "Cass",
+    "creatorsOnboarded": "Nova",
+    "creatorSubmissions7d": "Nova",
+    "runSuccess14d": "Ops",
+    "opsMergeShare7d": "Ops",
+    "paperOnlyMerges7d": "Ops",
+    "mergesByOwner7d": "Quinn",
+    "_comment": "Which specialist owns each scoreboard metric, restructure 2026-09-22.",
+    "sessions28d": "Pip",
+    "nonPinterestSessions": "Pip",
+    "pinterestSessions": "Pip",
+    "bingOrganic": "Pip",
+    "direct": "Pip",
+    "notSetLandingPage": "Pip",
+    "organicSessions": "Sage",
+    "aiReferralSessions": "Sage",
+    "returningVisitorSharePct": "Rowan",
+    "engagementRatePct": "Rowan",
+    "favoritesWeekly": "Rowan",
+    "catalogFreshness": "Rowan",
+    "ownedAudienceNetAdds": "Cass",
+    "captureRatePer1kSessions": "Cass",
+    "nonAdRevenueMonthly": "Rio",
+    "mediavineRevenueGuardrail": "Rio",
+    "runSuccessRate": "Ops",
+    "ledgerCompleteness": "Ops",
+    "contextBudgetGreen": "Ops"
+  }
+}

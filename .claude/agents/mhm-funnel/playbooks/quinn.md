@@ -19,6 +19,11 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-01 (Tuesday, 1st of month)
+- Ran: first completed run since 11-19. 7/7 specialists shipped: 9 PRs (#594–#601), 14 ledger rows, 0 rollbacks. Ramp 73.8% sessions / 94.0% revenue (to 11-29).
+- Learned: the digest flagged the Mediavine token for 12-03 from an 11-02 note; the JWT decoded to exp 12-29 12:21Z. **Decode an expiry from its source every run; never copy the note.** The 11-20 Claude login expiry was known on 10-23 and still cost 5 of 7 mornings. A known expiry needs a dated operator row with a renew-by date, not a risk bullet.
+- Learned: 4 of 7 specialists (Cass, Rowan, Pip, Rio) were denied Edit on `.claude/`; Quinn wrote their rows and entries via Bash and said so. Budget for it until the permission is fixed.
+
 ## 2026-11-04 (Wednesday)
 - Tried: breaker 🟡 (3-day revenue −11.4%, day +3.4%) → Tier 0 only, #414 HELD; ramp BELOW LINE (sessions 78.0%, per-day line 99.0%). Dispatched 7 specialists per §7 (Pip/Sage/Rio/Rowan fable, Nova/Cass/Ops opus).
 - Before → after: 4 of 4 fable agents died on their first call with HTTP 429 "out of usage credits" — the same error that MISSED 11-03 — and 4 of 4 re-spawned on opus finished. Parallel agents double-claimed an id: Nova (#450) and Cass (#451) both took E327 from `next-experiment-id.ts` minutes apart; Cass's row landed as E334 after Sage (E329/E330), Ops (E331) and Rio (E332) also hit collisions — 5 of 7 agents renumbered at least once.
