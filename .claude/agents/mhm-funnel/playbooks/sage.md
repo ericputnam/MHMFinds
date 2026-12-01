@@ -19,6 +19,12 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-01 — E443 seasonal titles (10 pages) · E444 cohort-2 titles (14 vs 14) · E412 KILL · creator lastmod 11-30, all Tier 0
+- Tried: first agent day since 11-19. Graded E429 (treated CTR ratio 1.32 vs control 1.16 = +14% relative, rule ≥20%, n=26 clk → EXTEND to 12-15), E430 (landings 446 ≥ 293 KEEP; crawl leg 1/3 NOT MET — a lastmod bump alone does not pull Googlebot), E412 (clicks ratio 1.07 vs 1.41 → KILL, block removed; GA4 sessions DiD +12.5% vs +0.6% pointed the other way but was not the gate). Then two title moves on the E429 proxy mechanism: the December cluster (YoY read) and a 28-page randomized cohort 2 whose pool was read through GSC row 420 — the 0-click tail held the biggest page (/how-to-use-smapi-in-stardew-valley/ 0 clk / 345 impr / pos 15.4).
+- Before → after: seasonal set 1,100 search sessions 11-02→11-29 (Dec 2025: 1,926) → read 12-15; E444 treated 41 clk / 2,083 impr vs control 37 / 2,121 → read 12-15.
+- Verdict: MORE DATA (both read 2026-12-15).
+- Next time: pick the primary metric the business is graded on — E412 was gated on GSC clicks while sessions (79% Bing on this site) moved +110 in treatment; a GSC-only gate on a Bing-dominant page set can kill a sessions win.
+
 ## 2026-11-04 — E329 collection lastmod 11-01→11-02 (#452) · E330 cottagecore-cc "CC & Mods" retitle, both Tier 0
 - Tried: #442 (E323) changed the hub template 11-02 and merged with the E303 guard red — the guard catches drift only if the merging agent runs it. Bumped from `git log -1 --format=%cs` (1bec59da). Then cottagecore-cc: its top query "sims 4 cottagecore mods" (67 impr / pos 14.5 / 0 clk) named a word no on-page field said. Found `canonical-trailing-slash` browse-intent test red on main since my own E311/E320 retitles (hair-cc, body-presets lack "Finder/Browse") — fixed with an explicit HEAD_TERM_RETITLES set.
 - Before → after: hubs search+AI landings 1,091/7d (10-27→11-02) → read 11-16; cottagecore 241 impr / 7 clk / pos 14.1 (10-04→10-31), 14 search+AI sessions/14d → read 11-18.
@@ -43,16 +49,4 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 - Verdict: MORE DATA. Graded today: E71 KEEP (7d 10-16→10-22 = 519 ≥385; chatgpt 28d share 90.5% vs 89.5%), E224 KEEP (519 ≥300, chatgpt 97.1%), E189 KEEP first read (/mods+/games 1,085 ≥768; / 496 ≥340), E210 KEEP (20 clk / 575 impr / pos 22.2, 10-16→10-27), E217 KEEP (pins 4/4, pop 384), E245 KEEP (W43 Bing /creator/* 74 sessions / 50 URLs), E203 NOT MET → links stay (apex 3 clk / 97 impr / pos 14.0, 10-19→10-25).
 - Next time: /mods/* is where Google impressions sit (22,393 impr / 816 clk in 28d vs 7,258 / 269 on /games/*); the GSC page read sorts by clicks, so 0-click pages with high impressions fall off a 220-row list — pull the 0-click tail with a query-dimension read before calling a cohort complete.
 
-## 2026-10-23 — E259 homepage title leads with "Must-Have Sims 4 Mods", 15,000+ → 17,000+ (Tier 0, PR #367)
-- Tried: no hub was eligible. Unbuilt facets ≥20 SFW rows: lots (E252 NOT ELIGIBLE), gameplay (watchlist isNSFW 6/8 — Wonderful Whims, Cuddle and Bath still false; 2 adult + 1 off-type in top 30), workout+gym (158 rows, ≈18/48 off-type by hand: "Anorexia Trait" #1, Pilates Mod, gym lots, poses; family demand ≈60 impr, no query >5, already on /sims-4-gym-clothes-cc/ @5), royals+princess (55 rows ≤8 downloads from one scrape; "royal cc" 14 impr on the listicle @8.5). `workout`/`gym`/`royals`/`princess`/`easter` are themes written into contentType — Rowan. GSC sitemap `contents[].indexed` is "Deprecated; do not use" in the Sitemaps API docs: the 7-week "0 of 18,247 indexed" item is closed — indexing reads come from URL Inspection only. Homepage: must-have cluster on `/` 321 impr / 34 clk, 10.6% CTR, pos ≈7 (14d 10-07→10-20) under a title saying "Finder — 15,000+" (catalog 17,004).
-- Before → after: "Sims 4 Mods & CC Finder — 15,000+…" → "Must-Have Sims 4 Mods & CC — 17,000+ Verified Finds | MustHaveMods"; count fixed in WebSite/FAQ JSON-LD, llms.txt, llms-full.txt. Brand-exact guard 103 clk / 196 impr on `/` (14d). Verify PASS 5912df1.
-- Verdict: MORE DATA (read 2026-11-08 on 10-24→11-06: keep if cluster CTR ≥12.5% and clicks ≥38 with brand-exact clicks ≥93; revert if brand <88 or cluster CTR <8%).
-- Next time: hubs earn AI landings without Google demand (cc 26, build-cc 25 AI sessions/28d vs 1–2 Google each) — a clean facet is worth a hub for the AI leg alone; the blocker is grid cleanliness, not impressions.
-
-## 2026-10-21 — E252 the tool said ELIGIBLE for a grid that was 18/48 not lots (Tier 0, PR #359)
-- Tried: the only unbuilt family with ≥20 rows is lots (lot+residential+commercial+community, 959 SFW). The eligibility tool printed ELIGIBLE with no `--family` — leg (c) was vacuous — while 18 of the first 48 rows were objects, careers, a save file, an EA pack and a Sim. Fixed the class, not the read: no family → INCONCLUSIVE; `OFF_TYPE_RE.lots` measured on all 959 (rejected with counts: `cc` 32 hits/3 "(No CC)" lots, `home` 49, `starter` 22/21 lots, `functional` 4/1, `kiss` 2/1); `nails?` → `nails|nail (polish|art|…)` (1/544 gameplay hits, the career).
-- Before → after: lots verdict ELIGIBLE → NOT ELIGIBLE, 16/48 named, 0 false positives on the 30 real lots; gameplay off-type 1 → 0. 7 new tests fail on the pre-fix lib.
-- Demand (GSC 09-21→10-18): bare lot/house browse terms ≈60 queries, none >5 impr, 1 click; hospital-lot terms (65 impr) already land on /sims-4-hospital-lots/ @6–10. The 10-18 "≈170 impr" was the generous read. No hub.
-- Verdict: KEEP (deterministic). Next time: a hub grader with no family is not a grader — add and measure the family BEFORE quoting a verdict. 18 ids for Rowan in PR #359.
-
-_Older entries (2026-09-29 → 2026-10-19) live verbatim in `archive/playbooks/sage-2026-10.md` and `sage-2026-09.md`; nothing deleted._
+_Older entries (2026-09-29 → 2026-10-23) live verbatim in `archive/playbooks/sage-2026-10.md` and `sage-2026-09.md`; nothing deleted._

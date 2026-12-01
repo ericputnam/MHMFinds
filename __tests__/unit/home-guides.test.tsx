@@ -85,16 +85,15 @@ describe('no other site link touches either arm', () => {
   });
 });
 
-describe('HomeCollections renders the treated links', () => {
-  it('20 plain links in served HTML, none inside an ad container', () => {
+describe('E412 read 2026-12-01: the homepage guides block is removed', () => {
+  it('HomeCollections renders no guides block and links neither arm', () => {
     const { container } = render(<HomeCollections />);
-    const block = container.querySelector('[data-testid="home-guides"]');
-    expect(block).not.toBeNull();
-    const hrefs = Array.from(block!.querySelectorAll("a")).map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(treated);
-    expect(block!.closest('.mv-ads')).toBeNull();
+    expect(container.querySelector('[data-testid="home-guides"]')).toBeNull();
+    const hrefs = new Set(
+      Array.from(container.querySelectorAll('a')).map((a) => a.getAttribute('href'))
+    );
+    for (const p of [...treated, ...HOME_GUIDES_CONTROL]) expect(hrefs.has(p), p).toBe(false);
     expect(container.querySelector('.mv-ads')).toBeNull();
-    // The collections block still comes first.
     expect(container.querySelector('#collections')).not.toBeNull();
   });
 });

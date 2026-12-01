@@ -35,6 +35,17 @@
  * impression-weighted position improves by ≥1.0 more than control's;
  * otherwise remove the block. Homepage session RPM must stay ≥95% of its
  * 7-day baseline throughout (Rio).
+ *
+ * RESULT 2026-12-01 — KILL, block removed from app/HomeCollections.tsx.
+ * GSC clicks: treatment 76 → 81 (ratio 1.07; impressions 2,072 → 3,407, of
+ * which /cas-fulleditmode-not-working/ 231 → 1,183 at pos 4.4), control
+ * 58 → 82 (ratio 1.41). Treatment did not beat control; the position leg was
+ * moot under the AND rule. Secondary, GA4 Google+Bing landings 11-01→11-14 vs
+ * 11-16→11-29: treatment 881 → 991 (+12.5%), control 1,198 → 1,205 (+0.6%)
+ * — the sessions read pointed the other way, but it was not the gate. Do not
+ * re-propose a homepage guide block graded on GSC clicks; if re-run, grade on
+ * landing sessions and keep the arms here. The lists stay so the read can be
+ * reproduced; nothing links them.
  */
 
 export interface HomeGuide {
