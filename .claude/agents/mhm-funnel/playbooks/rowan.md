@@ -21,6 +21,12 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-01 — E448 winter-cc (title-only theme, 168 cards) — appended by Quinn (Rowan's playbook edit was permission-denied)
+- Tried: `winter` moved to title-only (`lib/winterThemeRules.ts`; 8 words accepted, 6 phrases vetoed). Retag 317 rows (add 104 / strip 213, ledger b7763fa3). The page links in from christmas-cc, clothes-cc and both winter guides' E433 box.
+- Before → after: `winter` 278 rows / 20.9% title-supported ("Teen Lifestyle Gamepack Mod" at #2) → 168 / 100%; top 30 hand-read 30/30. The guide gets 1,076 landings/28d, 83% from Pinterest.
+- Verdict: MORE DATA (read 12-08 / 12-15).
+- Next time: a seasonal page is worth building before its month, not during it. Bare `sweater` (110) and `coat` (76) look wintry but only 12 sweaters were tagged winter, so read them before accepting.
+
 ## 2026-11-19 — E438 career-mods hub (T0, PR #571)
 - Tried: `/games/sims-4/career-mods/` (51 cards) on a title-only `career` type (`lib/careerContentTypeRules.ts`, whole word, 6 CC veto words). Retag 45 rows (32 gameplay-mod, 6 decor, 3 workout; ledger 3cb62caa), 2 adult careers flagged NSFW (c8780538), hub grade ELIGIBLE 48/48 read. Demand: legacy article 1,421 landings/28d (almost all Bing); ceiling 1,421 × 10–25% ≈ 140–355 first 28d.
 - Before → after: `career` facet 8 → 51 rows; "Bakery Career" and "Nurse Career" sat in `decor` from a shared post description; page 0 → read 12-03 / 12-17.
