@@ -40,6 +40,7 @@ import { collectionHref, type CollectionDefinition } from '../../../../lib/colle
 import type { CollectionCreator } from '../../../../lib/collectionCreators';
 import { creatorHref } from '../../../../lib/creatorSlug';
 import type { ModLink } from '../../../../lib/seo/collectionMoreLinks';
+import type { SeasonalGuideLinks } from '../../../../lib/seasonalGuideLinks';
 import { blogTwinLinkText } from '../../../../lib/seo/blogTwinLabel';
 import { GRID_FAVORITE_SOURCES } from '../../../../lib/capture/gridFavorite';
 import { useGridFavoriteCapture } from '../../../../lib/capture/useGridFavoriteCapture';
@@ -68,6 +69,12 @@ interface CollectionPageClientProps {
    * Empty hides the section.
    */
   creators?: CollectionCreator[];
+  /**
+   * E441: the in-season hub and its guides (lib/seasonalGuideLinks.ts),
+   * rendered as plain <a> links below the related collections. Null out of
+   * season and on the season's own hub (section hidden).
+   */
+  seasonalLinks?: SeasonalGuideLinks | null;
 }
 
 export default function CollectionPageClient({
@@ -78,6 +85,7 @@ export default function CollectionPageClient({
   relatedCollections,
   categoryLinks = [],
   creators = [],
+  seasonalLinks = null,
 }: CollectionPageClientProps) {
   const router = useRouter();
   const game = gameFor(collection.game);
@@ -326,6 +334,36 @@ export default function CollectionPageClient({
                     </Link>
                   ))}
                 </div>
+              </section>
+            )}
+
+            {/* In-season hub + guides (E441). Plain <a> links in the
+                served HTML, a sibling of the grid inside the main column —
+                never inside or beside <aside id="secondary">. Hidden out
+                of season and on the season's own hub. */}
+            {seasonalLinks && seasonalLinks.guides.length > 0 && (
+              <section
+                className="below-sec"
+                aria-labelledby="seasonal-guides-heading"
+                data-testid="seasonal-guide-links"
+              >
+                <div className="sec-head">
+                  <h2 id="seasonal-guides-heading">In season: {seasonalLinks.title}</h2>
+                </div>
+                <ul className="coll-pills">
+                  <li key={seasonalLinks.hubHref}>
+                    <a href={seasonalLinks.hubHref} className="coll-pill guide-pill">
+                      Browse all {seasonalLinks.hubHeading}
+                    </a>
+                  </li>
+                  {seasonalLinks.guides.map((g) => (
+                    <li key={g.href}>
+                      <a href={g.href} className="coll-pill guide-pill">
+                        {g.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </section>
             )}
 
