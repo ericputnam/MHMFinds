@@ -224,6 +224,12 @@ export const SIMS4_COLLECTIONS: CollectionDefinition[] = [
       { href: '/sims-4-thanksgiving-cc/', label: 'Sims 4 Thanksgiving CC and decor' },
       { href: '/sims-4-holiday-ideas/', label: 'Sims 4 holiday ideas for your sims' },
       { href: '/sims-4-holiday-traditions/', label: 'Sims 4 holiday traditions guide' },
+      // E441 (Pip, 2026-12-01): the New Year guide was the one December
+      // seasonal article with no Next.js inbound link and no E433 hub box.
+      // GA4 landings: Dec 2025 organic 14 / direct 4; 2026-11-01→28 organic
+      // 15, social 235 (the writer's pins carry it). Peaks the week after
+      // Christmas; the link gives Bing a crawl path before then.
+      { href: '/sims-4-new-year-cc/', label: "Sims 4 New Year's Eve CC" },
     ],
   },
   {

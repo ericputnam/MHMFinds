@@ -58,6 +58,7 @@ import {
   exitCodeFor,
   keyLocation,
   parseArgs,
+  pathUrls,
   pickCreatorSlugs,
   postIndexNow,
   selectUrls,
@@ -125,6 +126,7 @@ function usage(): void {
       '  --creators-days N   window for --creators-changed (default: --days)',
       '  --creator-slugs=a,b submit exactly these /creator/[slug]/ pages (each must be in the sitemap population; E303)',
       '  --guides            also submit blog guides published/edited in the last --days (WordPress REST)',
+      '  --paths=/a/,/b/     submit exactly these apex paths (trailing slash; counted as guides; E441)',
       '',
       `Key: ${INDEXNOW_KEY} (public; served at ${keyLocation()})`,
       `Log: ${LOG_PATH}`,
@@ -261,6 +263,10 @@ async function main(): Promise<void> {
     guidesFetch = g.complete ? 'complete' : 'partial';
     if (!g.complete) console.error(`[indexnow] WordPress guide read did not finish; pushing the ${g.urls.length} guide(s) it returned`);
   }
+  if (args.paths.length > 0) {
+    // E441: a named page set (counted as guides; selectUrls drops anything non-canonical).
+    guideUrls = [...guideUrls, ...pathUrls(args.paths)];
+  }
 
   const sel = selectUrls({
     modIds: modIds!,
@@ -288,7 +294,7 @@ async function main(): Promise<void> {
 
   console.log(
     `[indexnow] ${mode}: ${counts.urls} URL(s) — ${counts.collections} collection/hub, ${counts.mods} mods from the last ${args.days} day(s)` +
-      (args.guides ? `, ${counts.guides} blog guides` : '') +
+      (args.guides || args.paths.length ? `, ${counts.guides} blog guides` : '') +
       (args.creators || args.creatorsChanged || args.creatorSlugs.length ? `, ${counts.creators} creator pages` : ''),
   );
   const preview = sel.urls.slice(0, 25);

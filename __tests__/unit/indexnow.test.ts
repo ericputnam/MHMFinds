@@ -29,6 +29,8 @@ import {
   modUrl,
   parseArgs,
   parseCreatorSlugList,
+  parsePathList,
+  pathUrls,
   pickCreatorSlugs,
   postIndexNow,
   resolveCap,
@@ -299,6 +301,20 @@ describe('creator pages (E95)', () => {
     expect(runner).toMatch(/indexnow-submit\.ts --apply[^\n]*--creators-changed/);
   });
 
+  it('E441: --paths takes clean apex paths only, keeps order, dedups, and does not lift the cap', () => {
+    expect(parseArgs([]).paths).toEqual([]);
+    const a = parseArgs(['--paths=/sims-4-new-year-cc/,/games/sims-4/christmas-cc/,/sims-4-new-year-cc/']);
+    expect(a.paths).toEqual(['/sims-4-new-year-cc/', '/games/sims-4/christmas-cc/']);
+    expect(a.cap).toBe(HARD_CAP);
+    expect(parseArgs(['--paths', '/a/']).paths).toEqual(['/a/']);
+    // A full URL, a slashless path (308 target), a query and the blog host are refused before the POST body.
+    expect(parsePathList('https://musthavemods.com/a/,/no-slash,/q/?x=1,blog.musthavemods.com/a/, /ok/ ')).toEqual(['/ok/']);
+    expect(pathUrls(['/sims-4-new-year-cc/'])).toEqual(['https://musthavemods.com/sims-4-new-year-cc/']);
+    const sel = selectUrls({ modIds: [], guideUrls: pathUrls(['/sims-4-new-year-cc/']), includeCollections: false, cap: 10 });
+    expect(sel.urls).toEqual(['https://musthavemods.com/sims-4-new-year-cc/']);
+    expect(sel.guides).toBe(1);
+  });
+
   it('E218: --creators-changed does not lift the cap; --creators-days parses both forms', () => {
     const a = parseArgs(['--creators-changed']);
     expect(a).toMatchObject({ creators: false, creatorsChanged: true, creatorsDays: null, cap: HARD_CAP });
@@ -472,6 +488,7 @@ describe('parseArgs', () => {
       creatorsDays: null,
       creatorSlugs: [],
       guides: false,
+      paths: [],
       help: false,
     });
   });
