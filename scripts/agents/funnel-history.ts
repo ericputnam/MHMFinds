@@ -8,7 +8,8 @@
  * Usage:
  *   npx tsx scripts/agents/funnel-history.ts [--backfill-from YYYY-MM-DD] [--out path]
  *
- * Default run: load existing history.json, fetch the last 10 days from Mediavine,
+ * Default run: load existing history.json, fetch the last 10 days from Mediavine — reaching
+ * back further (≤60 days) to the oldest day still null, so an outage heals itself (E449) —
  * upsert, recompute expected*, rebuild events from the changelog + incidents, rescan
  * the scoreboard JSONs for nonAdMonthly/ownedAdds7d/pinterestSessions7d, write.
  *
@@ -17,7 +18,8 @@
  *
  * Exit 0 on success. Exit 3 if the Mediavine fetch failed (the file is still written
  * — with whatever data was already on disk plus the freshly-recomputed derived fields
- * — as long as a history.json already existed before this run).
+ * — as long as a history.json already existed before this run). Exit 4 if the fetch worked but a
+ * day in the fetched window that is ≥3 days old is still null (file written; the gap is named).
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -340,6 +342,61 @@ export function deriveScoreboardFields(
   return { fields, lastKnownNonAd: nextLastKnown };
 }
 
+// ---- fetch window: self-healing backfill (E449, 2026-12-01) -----------------
+//
+// Until E449 every run refetched only the fixed window daysAgo(9) -> today. A day that Mediavine had
+// not finalized on the last run before an outage therefore stayed null forever once the outage
+// outlasted the window: the loop ran 11-20 (11-18/19 not yet final, 11-20/21 in the future), was down
+// to 11-30, and 12-01's window began at 11-22. 11-18..11-21 stayed null, every 28-day window through
+// them had a gap, and the /admin/funnel/ verdict froze on 11-17 for two weeks.
+//
+// Rule now: the window starts at the OLDEST day inside the bounded lookback whose revenue or sessions
+// is null (or which is absent from history entirely), else at the default window. Idempotent — a
+// healed day is non-null and no longer pulls the window back. Bounded — a gap older than maxDays is
+// not chased on every run (use --backfill-from for that).
+export const HISTORY_LOOKBACK = {
+  /** The default refetch window: daysAgo(defaultDays) -> today (the pre-E449 behaviour). */
+  defaultDays: 9,
+  /** The oldest gap a normal run will reach back for. */
+  maxDays: 60,
+  /** A day this many days old or older that is still null after a fetch is reported as a gap. */
+  finalizeLagDays: 3,
+} as const;
+
+export function computeFetchStart(
+  days: ReadonlyArray<Pick<DayEntry, 'date' | 'revenue' | 'sessions'>>,
+  today: string,
+  opts: { defaultDays: number; maxDays: number } = HISTORY_LOOKBACK,
+): { start: string; gapDays: string[] } {
+  const defaultStart = shift(today, -opts.defaultDays);
+  const floor = shift(today, -opts.maxDays);
+  const byDate = new Map(days.map((d) => [d.date, d]));
+  const earliestKnown = days.reduce<string | null>((a, d) => (a === null || d.date < a ? d.date : a), null);
+  // Only chase gaps inside history's own span: a day before the first record is "not tracked yet",
+  // not "missing".
+  const from = earliestKnown === null ? defaultStart : earliestKnown > floor ? earliestKnown : floor;
+  const gapDays: string[] = [];
+  for (let d = from; d < defaultStart; d = shift(d, 1)) {
+    const e = byDate.get(d);
+    if (!e || e.revenue === null || e.sessions === null) gapDays.push(d);
+  }
+  return { start: gapDays.length > 0 ? gapDays[0] : defaultStart, gapDays };
+}
+
+/** Days in [start, today - lagDays] that are still null after the fetch — the completeness check. */
+export function unhealedDays(
+  days: ReadonlyArray<Pick<DayEntry, 'date' | 'revenue' | 'sessions'>>,
+  start: string,
+  today: string,
+  lagDays: number = HISTORY_LOOKBACK.finalizeLagDays,
+): string[] {
+  const last = shift(today, -lagDays);
+  return days
+    .filter((d) => d.date >= start && d.date <= last && (d.revenue === null || d.sessions === null))
+    .map((d) => d.date)
+    .sort();
+}
+
 // ---- main -------------------------------------------------------------------
 
 function readExisting(path: string): History | null {
@@ -393,12 +450,24 @@ async function main(): Promise<void> {
   if (existing) for (const d of existing.days) dayMap.set(d.date, d);
 
   const today = iso(new Date());
-  const fetchStart = backfillFrom ?? daysAgo(9);
+  const auto = computeFetchStart(Array.from(dayMap.values()), today);
+  const fetchStart = backfillFrom ?? auto.start;
   const fetchEnd = today;
+  if (!backfillFrom && auto.gapDays.length > 0) {
+    console.log(
+      `funnel-history: backfilling ${auto.gapDays.length} gap day(s) older than the default window ` +
+        `(${auto.gapDays.join(', ')}); fetching ${fetchStart} -> ${fetchEnd}`,
+    );
+  }
 
   let mediavineError: Error | null = null;
   try {
     const rows = await fetchMediavine(fetchStart, fetchEnd);
+    // Vacuity guard: an empty answer for a window that contains days old enough to be finalized is a
+    // fetch that did not work, not "no data" — never let it pass as a clean run.
+    if (rows.length === 0 && fetchStart <= shift(today, -HISTORY_LOOKBACK.finalizeLagDays)) {
+      throw new Error(`Mediavine returned 0 earnings rows for ${fetchStart} -> ${fetchEnd}`);
+    }
     for (const r of rows) {
       const finalized = r.revenue > 0 && r.sessions > 0;
       const prior = dayMap.get(r.date);
@@ -527,6 +596,15 @@ async function main(): Promise<void> {
   console.log(`funnel-history: wrote ${OUT}`);
 
   if (mediavineError) process.exit(3);
+
+  // Completeness: a day old enough to be finalized that is still null after a successful fetch is a
+  // hole in every 28-day window through it. Say so with a non-zero exit (the runner logs
+  // "history: FAILED") instead of a clean run, so the gap becomes a log row and not a frozen chart.
+  const holes = unhealedDays(days, fetchStart, today);
+  if (holes.length > 0) {
+    console.error(`funnel-history: INCOMPLETE — ${holes.length} finalized-age day(s) still null after fetch: ${holes.join(', ')}`);
+    process.exit(4);
+  }
 }
 
 // Run only when executed as a script (npx tsx scripts/agents/funnel-history.ts), not when a unit test
