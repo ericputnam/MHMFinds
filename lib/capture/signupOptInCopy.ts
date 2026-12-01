@@ -45,6 +45,18 @@ export interface SignupOptInCopy {
   note: string;
 }
 
+/**
+ * E334 result (Cass, read 2026-12-01; pre-committed rule "B ≥ A +10 pts with
+ * ≥40 exposures/arm AND DB human tick ≥40%"): GA4 users ticked ÷ exposed,
+ * 2026-11-05→11-30 (`customEvent:source` to 11-17, `contentType` after E426):
+ *   a 52/134 = 38.8%   b 67/134 = 50.0%   (+11.2 pts, z ≈ 1.8)
+ * DB leg: 39 signup-optin rows of 86 human-shaped form sign-ups 7d = 45.3%.
+ * So every sign-up now sees arm b (E446). Arm a stays here as the record of
+ * the losing copy: do not re-propose it, or any label that does not name what
+ * the email is and how often it comes, without saying what changed.
+ */
+export const SIGNUP_OPTIN_WINNER: SignupOptInArm = 'b';
+
 export const SIGNUP_OPTIN_COPY: Record<SignupOptInArm, SignupOptInCopy> = {
   a: {
     label: 'Email me the best new Sims 4 CC finds.',
@@ -69,21 +81,12 @@ export function pickSignupOptInArm(stored: string | null | undefined, rand: numb
   return rand < 0.5 ? 'a' : 'b';
 }
 
-/** Read-or-assign in the browser. Storage failure (private mode) still returns an arm. */
+/**
+ * The arm the sign-up page shows. Since E446 (2026-12-01) this is the E334
+ * winner for every browser, including browsers that stored arm a during the
+ * split: the stored key is ignored, not read. `pickSignupOptInArm` stays
+ * exported for the next copy split on this checkbox.
+ */
 export function resolveSignupOptInArm(): SignupOptInArm {
-  let stored: string | null = null;
-  try {
-    stored = window.localStorage.getItem(SIGNUP_OPTIN_ARM_STORAGE_KEY);
-  } catch {
-    stored = null;
-  }
-  const arm = pickSignupOptInArm(stored, Math.random());
-  if (arm !== stored) {
-    try {
-      window.localStorage.setItem(SIGNUP_OPTIN_ARM_STORAGE_KEY, arm);
-    } catch {
-      // Not persisted; this page view still has a valid arm.
-    }
-  }
-  return arm;
+  return SIGNUP_OPTIN_WINNER;
 }

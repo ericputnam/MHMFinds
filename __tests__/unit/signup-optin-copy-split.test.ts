@@ -110,3 +110,38 @@ describe('sign-up page wiring (E327)', () => {
     expect(page).not.toMatch(/defaultChecked/);
   });
 });
+
+/**
+ * E446 (Cass, 2026-12-01): E334 graded KEEP for arm b (GA4 11-05→11-30: a 52/134
+ * = 38.8% ticked, b 67/134 = 50.0%). Every sign-up now sees b. Red against
+ * origin/main 16255e10: SIGNUP_OPTIN_WINNER does not exist and the page still
+ * draws an arm after mount.
+ */
+describe('E446 winner rollout', () => {
+  it('the winner is arm b, and every browser resolves to it', async () => {
+    const mod = await import('../../lib/capture/signupOptInCopy');
+    expect(mod.SIGNUP_OPTIN_WINNER).toBe('b');
+    for (let i = 0; i < 20; i++) expect(mod.resolveSignupOptInArm()).toBe('b');
+  });
+
+  it('a browser that stored arm a during the split still gets b', async () => {
+    const store = new Map<string, string>([['mhm_e327_signup_optin_arm', 'a']]);
+    const g = globalThis as unknown as { window?: unknown };
+    const prev = g.window;
+    g.window = { localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: () => {} } };
+    try {
+      const mod = await import('../../lib/capture/signupOptInCopy');
+      expect(mod.resolveSignupOptInArm()).toBe('b');
+    } finally {
+      g.window = prev;
+    }
+  });
+
+  it('the page renders the winner on first paint (no post-mount draw, no invisible label)', () => {
+    expect(page).not.toContain('setOptInArm');
+    expect(page).not.toMatch(/optInArm \? '' : 'invisible'/);
+    expect(page).toContain('resolveSignupOptInArm()');
+    // The series continues: exposure and tick still carry the arm label.
+    expect(page).toContain('SIGNUP_OPTIN_ARM_LABEL[optInArm]');
+  });
+});
