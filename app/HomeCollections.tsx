@@ -4,7 +4,6 @@ import { SIMS4_COLLECTIONS } from '../lib/collections';
 import { Icon } from '../components/launcher/Icon';
 import { collectionCovers } from '../lib/collectionCovers';
 import { seasonalHubSlug } from '../lib/seasonalHub';
-import { HOME_GUIDES } from '../lib/homeGuides';
 
 /**
  * Server component: the homepage's "browse by collection" block.
@@ -159,33 +158,10 @@ export function HomeCollections() {
         </details>
       )}
     </section>
-    <HomeGuides />
+    {/* E412 (Sage, 2026-11-15 → read 2026-12-01): the "Popular Sims 4 guides"
+        block that rendered here was removed on its read date — the treated
+        arm's clicks ratio (1.07) did not beat control's (1.41) by the
+        pre-committed ≥15%. lib/homeGuides.ts keeps the arms and the result. */}
     </>
-  );
-}
-
-/**
- * E412 (Sage, 2026-11-15): links to 20 WordPress guides in Google's striking
- * distance, the treated arm of a randomized test (lib/homeGuides.ts has the
- * pool, the pairing and the read rule). Plain <a> links in served HTML,
- * below the grid and outside every ad container.
- */
-export function HomeGuides() {
-  return (
-    <section aria-labelledby="home-guides-heading" className="below-sec" data-testid="home-guides">
-      <div className="sec-head">
-        <h2 id="home-guides-heading">Popular Sims 4 guides</h2>
-      </div>
-      <p className="sec-sub">Hand-picked lists and how-tos from the MustHaveMods blog.</p>
-      <ul className="coll-pills">
-        {HOME_GUIDES.map((g) => (
-          <li key={g.href}>
-            <a href={g.href} className="coll-pill guide-pill">
-              {g.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
