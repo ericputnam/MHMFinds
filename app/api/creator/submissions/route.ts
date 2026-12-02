@@ -5,6 +5,7 @@ import { getCreatorPageData } from '@/lib/creators';
 import { dashboardBadge, type DashboardBadge } from '@/lib/creatorBadge';
 import { attachUpload, checkAttachableUpload } from '@/lib/modFiles/lifecycle';
 import { CREATOR_UPLOAD_SELECT } from '@/lib/modFiles/requestGuards';
+import { HIDE_DELETED_MOD_SUBMISSIONS } from '@/lib/creatorSubmissionVisibility';
 
 export const dynamic = 'force-dynamic';
 
@@ -131,6 +132,7 @@ export async function GET(request: NextRequest) {
     // Build where clause
     const where: any = {
       userId: auth.user.id, // Creators only see their own submissions
+      ...HIDE_DELETED_MOD_SUBMISSIONS,
     };
 
     if (status) {
@@ -166,7 +168,7 @@ export async function GET(request: NextRequest) {
     // Get counts by status for stats
     const statusCounts = await prisma.modSubmission.groupBy({
       by: ['status'],
-      where: { userId: auth.user.id },
+      where: { userId: auth.user.id, ...HIDE_DELETED_MOD_SUBMISSIONS },
       _count: true,
     });
 
