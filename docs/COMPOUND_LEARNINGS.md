@@ -3596,6 +3596,33 @@ pushes), 0 rollbacks, 5xx = 0 on every verify.
   `guide-collection-crosslinks` are red on `main`. Also open: a live Patreon proof (callback URI
   unregistered), and the 11-19 carry-overs (off-day block, Q43, cron slash, #498 row, Q50).
 
+### 2026-11-30 — rotated from CLAUDE.md
+
+(1 merge #593, 0 rollbacks)
+
+
+- **Restyle a shared component with hook classes, styled only under the consumer's root.**
+  #593 gave `ModSubmissionForm`, `HostedFileUpload` and `ImageUploadButton` bare class names
+  (`.msf-*`, `.hfu-*`, `.iub-*`) and styled them only inside `.cp` (`app/creators/portal.css`).
+  The admin pages render the same components and did not change. Do not fork a component to restyle it.
+- **A URL param is initial state, not controlled state.** `useCreatorPortalView` re-read `?view=`
+  on every change event, so with `?view=creator` in the URL, "Admin mode" snapped back. Read link
+  params on mount only. After that the user's click owns the state.
+- **A required field nobody can read is a broken promise.** #588 made reject reasons mandatory,
+  but creators could not see them until #593 showed the reviewer note on rejected submissions.
+  When you require an input, ship the surface that shows it to the person it is for.
+- **Smoke-render gave no verdict on any of the three 11-30 runs**: the morning `/mods` hit its page
+  budget, the #593 run got Chromium `ERR_ADDRESS_UNREACHABLE` while fetch got 200, and the
+  compound run's `/sims-4-cc-finds-2/` hit its budget, which curl served in 0.8 s with every marker. So #593 merged
+  verified by blog markers + 5xx only. The hand re-run passed the ad pages (`/mods`, `/mods/[id]`,
+  `/go`). Gap: a hung page spends the run budget, and `smoke-render.ts:293` skips the direct
+  probe once the budget is gone ("no direct probe was taken"). The page that most needs the
+  control gets none. A check that is always INCONCLUSIVE is no check; track it like a red test.
+- **Still open:** the funnel has not run since 11-20 (OAuth token expired, operator must re-auth).
+  `direct-bot-read` and `guide-collection-crosslinks` are red on `main`. Also open: a live Patreon proof (callback URI
+  unregistered), no undo-revoke for creator verification, and the 11-19 carry-overs (off-day
+  block, Q43, cron slash, #498 row, Q50).
+
 ## Recent UI/UX Enhancements
 
 *(relocated verbatim from CLAUDE.md 2026-10-17, E229 — the search-page redesign notes)*

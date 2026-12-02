@@ -685,7 +685,9 @@ run died with `Prompt is too long`.
   and was approved for merge on 09-18 with no signal. Prose loses races; a scanner does not.
 - **Strip comments before a source-level guard test asserts anything.** Comments in this repo
   deliberately quote the bad patterns they warn about, so a naive `indexOf` matches the
-  documentation instead of the code. The same holds for a shell marker check: the
+  documentation instead of the code. Drop `//` lines **before** stripping `/* */`: a
+  `// ... /api/* ...` comment opened a block comment for the stripper and swallowed the code under
+  test, so `creator-welcome` was red on `main` from #593 until #603. The same holds for a shell marker check: the
   `functions.php` push scripts passed `mhm_catalog_mod_links` on staging, where only a comment
   named it (#516).
 - **Guard the constant, not a copy of its value.** Import the real constant into the test.
@@ -810,7 +812,8 @@ run died with `Prompt is too long`.
   was 456 rows / 26.5% (Wicked Whims at card #1, "Tube Top Dress" via `tub`) before #187
   (`lib/bathroomThemeRules.ts`, 123/123); `nursery` was 100 rows / 45.0% before #540
   (`lib/nurseryThemeRules.ts`, 51/51); `living-room` was 1,459 rows / 7.7% (`den` matched denim
-  and garden) before #563 (`lib/livingRoomThemeRules.ts`, 148 left). **Four room themes are still
+  and garden) before #563 (`lib/livingRoomThemeRules.ts`, 148 left); the `winter` element of `THEME_KEYWORDS`
+  was 278 rows / 20.9% before #597 (`lib/winterThemeRules.ts`). **Four room themes are still
   description-fed** in `ROOM_THEME_RULES` (dining-room, outdoor, office, kids-room). None backs a
   page yet. Move a theme to title-only before you build a page on it, and never add a new one to that list. **Fix a theme at
   the source before you build a page on it**, and read the dry run's ADD list as hard as its STRIP
@@ -926,37 +929,38 @@ run died with `Prompt is too long`.
   IMAP commands it can send and fails if a reader opens the mailbox without it. The next mailbox
   consumer must use the wrapper. Do not copy the two lines again.
 
-### 2026-10-15 → 11-29 — rotated to the archive
+### 2026-10-15 → 11-30 — rotated to the archive
 
 Rotated verbatim to [`docs/COMPOUND_LEARNINGS.md`](docs/COMPOUND_LEARNINGS.md): 10-15/16 on 2026-10-17
-(E229, CLAUDE.md was 60,372 B), 10-17 on 2026-10-19, 10-18 on 2026-10-20, 10-19 on 2026-10-21, 10-20 and 10-21 on 2026-10-25, 10-25 on 2026-10-26, 10-26 on 2026-10-29, 10-29 on 2026-10-30, 10-30 on 2026-10-31, 10-31 on 2026-11-01, 11-01 on 2026-11-02, 11-02 on 2026-11-03, 11-03 on 2026-11-06, 11-06 on 2026-11-07, 11-07 on 2026-11-08, 11-08 on 2026-11-09, 11-09 on 2026-11-10, 11-10 on 2026-11-11, 11-11 on 2026-11-12, 11-12 on 2026-11-13, 11-13 on 2026-11-14, 11-14 on 2026-11-15, 11-15 on 2026-11-17, 11-17 on 2026-11-18, 11-18 on 2026-11-19, 11-19 on 2026-11-29, 11-29 on 2026-11-30.
+(E229, CLAUDE.md was 60,372 B), 10-17 on 2026-10-19, 10-18 on 2026-10-20, 10-19 on 2026-10-21, 10-20 and 10-21 on 2026-10-25, 10-25 on 2026-10-26, 10-26 on 2026-10-29, 10-29 on 2026-10-30, 10-30 on 2026-10-31, 10-31 on 2026-11-01, 11-01 on 2026-11-02, 11-02 on 2026-11-03, 11-03 on 2026-11-06, 11-06 on 2026-11-07, 11-07 on 2026-11-08, 11-08 on 2026-11-09, 11-09 on 2026-11-10, 11-10 on 2026-11-11, 11-11 on 2026-11-12, 11-12 on 2026-11-13, 11-13 on 2026-11-14, 11-14 on 2026-11-15, 11-15 on 2026-11-17, 11-17 on 2026-11-18, 11-18 on 2026-11-19, 11-19 on 2026-11-29, 11-29 on 2026-11-30, 11-30 on 2026-12-01.
 
-### 2026-11-30 (1 merge #593, 0 rollbacks)
+### 2026-12-01 (11 merges #594–#604, 1 production DB apply, 0 rollbacks)
 
-- **Restyle a shared component with hook classes, styled only under the consumer's root.**
-  #593 gave `ModSubmissionForm`, `HostedFileUpload` and `ImageUploadButton` bare class names
-  (`.msf-*`, `.hfu-*`, `.iub-*`) and styled them only inside `.cp` (`app/creators/portal.css`).
-  The admin pages render the same components and did not change. Do not fork a component to restyle it.
-- **A URL param is initial state, not controlled state.** `useCreatorPortalView` re-read `?view=`
-  on every change event, so with `?view=creator` in the URL, "Admin mode" snapped back. Read link
-  params on mount only. After that the user's click owns the state.
-- **A required field nobody can read is a broken promise.** #588 made reject reasons mandatory,
-  but creators could not see them until #593 showed the reviewer note on rejected submissions.
-  When you require an input, ship the surface that shows it to the person it is for.
-- **Smoke-render gave no verdict on any of the three 11-30 runs**: the morning `/mods` hit its page
-  budget, the #593 run got Chromium `ERR_ADDRESS_UNREACHABLE` while fetch got 200, and the
-  compound run's `/sims-4-cc-finds-2/` hit its budget, which curl served in 0.8 s with every marker. So #593 merged
-  verified by blog markers + 5xx only. The hand re-run passed the ad pages (`/mods`, `/mods/[id]`,
-  `/go`). Gap: a hung page spends the run budget, and `smoke-render.ts:293` skips the direct
-  probe once the budget is gone ("no direct probe was taken"). The page that most needs the
-  control gets none. A check that is always INCONCLUSIVE is no check; track it like a red test.
-- **Still open:** the funnel has not run since 11-20 (OAuth token expired, operator must re-auth).
-  `direct-bot-read` and `guide-collection-crosslinks` are red on `main`. Also open: a live Patreon proof (callback URI
-  unregistered), no undo-revoke for creator verification, and the 11-19 carry-overs (off-day
-  block, Q43, cron slash, #498 row, Q50).
+- **A writer that refetches a fixed trailing window cannot heal an outage longer than it.**
+  `funnel-history.ts` refetched 9 days, so the 11-20 → 11-30 outage left 11-18..21 null and froze
+  `/admin/funnel/` at 11-17. Start at the oldest null day in a bounded lookback, and exit non-zero
+  naming any day ≥3 d old that is still null (#594).
+- **A nullable FK leaves a status pointing at nothing.** Deleting a mod nulls
+  `ModSubmission.approvedModId` (`SetNull`) but keeps `status = 'approved'`, so `/creators` still
+  counted it (#604). A reader of a status that implies a relation must require the relation too.
+- **A default must depend on the state it serves.** The grids sorted by "Most downloaded" during a
+  search, which turns off relevance, so an exact-title match was buried (`lib/searchSort.ts`).
+  `/go` told a Minecraft `.jar` to go in `The Sims 4/Mods` (`lib/installSteps.ts`) (#536).
+- **Gate a page with one predicate shared by sitemap, hub, IndexNow and the link helper**
+  (`clearsCreatorPageBar`, #596), so no sitemap URL 404s and no link points at a noindex page.
+- **`template-lastmod-git-guard` is red on `main` again**: #599 changed collection templates
+  without bumping `COLLECTION_TEMPLATE_LASTMOD` (still red at `72658266`), after #593 did the same to
+  the creator constant. The 11-29 "bump it in the PR" rule did not stop it, because the ship
+  protocol runs one test file. Run the whole `npx vitest run` before a merge.
+- **Still open:** #536 (`3bb28c3`) has no ledger row. Smoke-render was INCONCLUSIVE on #593 and #603
+  (Chromium `ERR_ADDRESS_UNREACHABLE`, direct fetch 200), while every funnel merge PASSED, so suspect
+  the operator machine first. Nothing tracks the Claude CLI login expiry (the 11-20 lapse cost 5 of
+  7 mornings). The Mediavine token expires 12-29. Sends wait on DKIM (Tier 2), and there is still
+  no undo-revoke. Also open: Q43 and the 11-19 carry-overs.
+
 ---
 
-*Last compound review: 2026-11-30 (1 merge, 0 rollbacks)*
+*Last compound review: 2026-12-01 (11 merges, 0 rollbacks)*
 
 ---
 
