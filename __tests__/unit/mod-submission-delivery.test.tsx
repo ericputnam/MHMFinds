@@ -45,7 +45,50 @@ describe('file or link choice', () => {
     setup();
     await waitFor(() => expect(radio('Upload the file').getAttribute('aria-checked')).toBe('true'));
     expect(screen.queryByPlaceholderText('https://example.com/download')).toBeNull();
-    expect(screen.getByText('(optional credit)')).toBeTruthy();
+    // Hosting here means nothing to link out to: no source link, no image addresses.
+    expect(screen.queryByPlaceholderText('https://patreon.com/post/...')).toBeNull();
+    expect(screen.queryByPlaceholderText('https://example.com/image.jpg')).toBeNull();
+    expect(screen.getByRole('button', { name: /Upload a thumbnail/ })).toBeTruthy();
+    expect(screen.getByText('Your mod file')).toBeTruthy();
+  });
+
+  it('file mode needs an uploaded thumbnail, and sends no link fields', async () => {
+    const { form, onSubmit } = setup({
+      title: 'Example',
+      uploadId: 'up-1',
+      sourceUrl: 'https://typed-before.example/post',
+      downloadUrl: 'https://typed-before.example/dl',
+    });
+    await waitFor(() => expect(radio('Upload the file').getAttribute('aria-checked')).toBe('true'));
+    fireEvent.submit(form);
+    await waitFor(() =>
+      expect(screen.getByText('Upload a thumbnail', { selector: '.msf-err p' })).toBeTruthy(),
+    );
+    expect(onSubmit).not.toHaveBeenCalled();
+    cleanup();
+
+    const again = setup({
+      title: 'Example',
+      uploadId: 'up-1',
+      thumbnail: 'https://abc.public.blob.vercel-storage.com/creators/u1/images/a.png',
+      sourceUrl: 'https://typed-before.example/post',
+    });
+    await waitFor(() => expect(radio('Upload the file').getAttribute('aria-checked')).toBe('true'));
+    expect(screen.getByRole('button', { name: /Replace/ })).toBeTruthy();
+    fireEvent.submit(again.form);
+    await waitFor(() => expect(again.onSubmit).toHaveBeenCalledTimes(1));
+    const sent = (again.onSubmit.mock.calls[0] as unknown[])[0] as { uploadId: unknown; sourceUrl: string; downloadUrl: string };
+    expect(sent.uploadId).toBe('up-1');
+    expect(sent.sourceUrl).toBe('');
+    expect(sent.downloadUrl).toBe('');
+  });
+
+  it('link mode keeps the image address fields and offers an upload button', async () => {
+    setup();
+    await waitFor(() => radio('Link to it'));
+    fireEvent.click(radio('Link to it'));
+    expect(screen.getAllByPlaceholderText('https://example.com/image.jpg').length).toBe(2);
+    expect(screen.getAllByTestId('image-upload-input').length).toBe(2);
   });
 
   it('the file field follows the game, and the choice goes away for games we cannot host', async () => {
