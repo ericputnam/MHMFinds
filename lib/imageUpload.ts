@@ -30,3 +30,21 @@ export function needsRehost(url: string | null | undefined): boolean {
     return false;
   }
 }
+
+/**
+ * Creator image uploads (/api/creator/upload-image/) land in a public Blob
+ * store, so each creator gets a rolling 24-hour cap. A mod is a thumbnail plus
+ * a handful of previews; 60 covers several mods a day with room to retry.
+ */
+export const CREATOR_IMAGE_UPLOADS_PER_DAY = 60;
+
+/** Blob folder for one creator's images. The upload route only signs paths under it. */
+export function creatorImagePrefix(userId: string): string {
+  return `creators/${userId}/images/`;
+}
+
+/** Lowercase, URL-safe version of an uploaded file's name for the Blob path. */
+export function safeImageName(filename: string): string {
+  const cleaned = filename.toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^[-.]+/, '');
+  return cleaned.slice(-80) || 'image';
+}

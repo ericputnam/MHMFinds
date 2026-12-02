@@ -113,6 +113,10 @@ export function ModSubmissionForm({
   const hostingEnabled = useHostedUploadsEnabled(!allowHostedFile);
   const canHost = allowHostedFile && hostingEnabled === true && hostedGameOf(formData.gameVersion) !== null;
   const fileMode = canHost && delivery === 'file';
+  /** A creator hosting the file here: images are uploaded, not linked, and
+   *  there is nothing to link out to. Admins keep every field. */
+  const uploadOnly = fileMode && !showAdminFields;
+  const imageTarget = showAdminFields ? 'admin' : 'creator';
 
   // Default to "Upload the file" once hosting is known to be on. Only the
   // first time: after that the creator's own choice sticks.
@@ -145,13 +149,22 @@ export function ModSubmissionForm({
       }
       if (fileMode) {
         if (!formData.uploadId) throw new Error('Upload the mod file, or switch to "Link to it"');
+        if (uploadOnly && !formData.thumbnail.trim()) throw new Error('Upload a thumbnail');
       } else if (!formData.downloadUrl.trim() && !formData.sourceUrl.trim()) {
         throw new Error('Add a download link or a blog/source page');
       }
 
       // A file left over from "Upload the file" is not sent once the creator
       // switched to links, so the server never attaches a file they set aside.
-      await onSubmit(fileMode ? formData : { ...formData, uploadId: null });
+      // In upload-only mode the link fields are hidden, so nothing typed there
+      // earlier (in link mode) is sent.
+      await onSubmit(
+        !fileMode
+          ? { ...formData, uploadId: null }
+          : uploadOnly
+            ? { ...formData, downloadUrl: '', sourceUrl: '' }
+            : formData
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to submit');
     } finally {
@@ -184,6 +197,12 @@ export function ModSubmissionForm({
       });
       setImageInput('');
     }
+  };
+
+  const addUploadedImage = (url: string) => {
+    setFormData((prev) =>
+      prev.images.includes(url) ? prev : { ...prev, images: [...prev.images, url] }
+    );
   };
 
   const removeImage = (image: string) => {
@@ -361,7 +380,7 @@ export function ModSubmissionForm({
 
         {/* URLs and Media */}
         <div className="msf-sec bg-slate-900 border border-slate-800 rounded-xl p-6">
-          <h2 className="msf-h text-xl font-bold text-white mb-6">URLs and Media</h2>
+          <h2 className="msf-h text-xl font-bold text-white mb-6">{uploadOnly ? 'Images' : 'URLs and Media'}</h2>
           <div className="space-y-4">
             {canHost && (
               <div>
@@ -407,6 +426,7 @@ export function ModSubmissionForm({
                   gameVersion={formData.gameVersion}
                   disabled={loading}
                   publishesOnSubmit={showAdminFields}
+                  required={uploadOnly}
                   onChange={(uploadId) => setFormData((prev) => ({ ...prev, uploadId }))}
                 />
               </div>
@@ -429,121 +449,165 @@ export function ModSubmissionForm({
               </div>
             )}
 
-            {/* Source URL: needed in link mode unless there is a download link; credit only in file mode */}
-            <div>
-              <label className="msf-lbl block text-sm font-semibold text-slate-300 mb-2">
-                Blog or Source URL{' '}
-                <span className="font-normal text-slate-500">{fileMode ? '(optional credit)' : ''}</span>
-              </label>
-              <div className="relative">
-                <LinkIcon className="msf-ic absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
-                <input
-                  type="url"
-                  value={formData.sourceUrl}
-                  onChange={(e) => setFormData({ ...formData, sourceUrl: e.target.value })}
-                  className="msf-in w-full pl-10 pr-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
-                  placeholder="https://patreon.com/post/..."
-                />
+            {/* Source URL: needed in link mode unless there is a download link. A
+                creator hosting the file here has nothing to link out to; an
+                admin may still add a credit link. */}
+            {!uploadOnly && (
+              <div>
+                <label className="msf-lbl block text-sm font-semibold text-slate-300 mb-2">
+                  Blog or Source URL{' '}
+                  <span className="font-normal text-slate-500">{fileMode ? '(optional credit)' : ''}</span>
+                </label>
+                <div className="relative">
+                  <LinkIcon className="msf-ic absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                  <input
+                    type="url"
+                    value={formData.sourceUrl}
+                    onChange={(e) => setFormData({ ...formData, sourceUrl: e.target.value })}
+                    className="msf-in w-full pl-10 pr-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
+                    placeholder="https://patreon.com/post/..."
+                  />
+                </div>
+                {!fileMode && (
+                  <p className="msf-hint mt-1 text-xs text-slate-400">
+                    Add a download link, a blog or source page, or both. At least one is required.
+                  </p>
+                )}
               </div>
-              {!fileMode && (
-                <p className="msf-hint mt-1 text-xs text-slate-400">
-                  Add a download link, a blog or source page, or both. At least one is required.
-                </p>
-              )}
-            </div>
+            )}
 
             {/* Thumbnail */}
             <div>
               <label className="msf-lbl block text-sm font-semibold text-slate-300 mb-2">
                 Thumbnail <span className="text-red-500">*</span>
               </label>
-              <div className="flex gap-2">
-                <div className="relative flex-1">
-                  <Upload className="msf-ic absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
-                  <input
-                    type="url"
-                    required
-                    value={formData.thumbnail}
-                    onChange={(e) => setFormData({ ...formData, thumbnail: e.target.value })}
-                    className="msf-in w-full pl-10 pr-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
-                    placeholder="https://example.com/image.jpg"
-                  />
-                </div>
-                {showAdminFields && (
+              {uploadOnly ? (
+                formData.thumbnail ? (
+                  <div className="msf-thumb flex items-end gap-3">
+                    <Image
+                      src={formData.thumbnail}
+                      alt="Thumbnail preview"
+                      width={160}
+                      height={160}
+                      unoptimized
+                      className="msf-prev w-40 h-40 object-cover rounded-lg border border-slate-700"
+                    />
+                    <div className="flex flex-col gap-2">
+                      <ImageUploadButton
+                        target={imageTarget}
+                        label="Replace"
+                        disabled={loading}
+                        onUploaded={(url) => setFormData((prev) => ({ ...prev, thumbnail: url }))}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setFormData((prev) => ({ ...prev, thumbnail: '' }))}
+                        className="msf-cancel px-4 py-2 text-sm text-slate-300 border border-slate-700 rounded-lg"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ) : (
                   <ImageUploadButton
+                    variant="tile"
+                    target={imageTarget}
+                    label="Upload a thumbnail"
+                    tileHint="The image on your mod card. JPG, PNG, WebP, GIF or AVIF, up to 15 MB."
+                    disabled={loading}
                     onUploaded={(url) => setFormData((prev) => ({ ...prev, thumbnail: url }))}
                   />
-                )}
-              </div>
-              <p className="msf-hint mt-1 text-xs text-slate-400">
-                {showAdminFields
-                  ? 'Paste an image address or upload a file. For Patreon, save the image and upload it — Patreon image addresses expire.'
-                  : 'Paste an image address.'}
-              </p>
-              {formData.thumbnail && (
-                <div className="mt-3">
-                  <Image
-                    src={formData.thumbnail}
-                    alt="Thumbnail preview"
-                    width={128}
-                    height={128}
-                    unoptimized
-                    className="w-32 h-32 object-cover rounded-lg border border-slate-700"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).style.display = 'none';
-                    }}
-                  />
-                </div>
+                )
+              ) : (
+                <>
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <Upload className="msf-ic absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                      <input
+                        type="url"
+                        required
+                        value={formData.thumbnail}
+                        onChange={(e) => setFormData({ ...formData, thumbnail: e.target.value })}
+                        className="msf-in w-full pl-10 pr-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
+                        placeholder="https://example.com/image.jpg"
+                      />
+                    </div>
+                    <ImageUploadButton
+                      target={imageTarget}
+                      disabled={loading}
+                      onUploaded={(url) => setFormData((prev) => ({ ...prev, thumbnail: url }))}
+                    />
+                  </div>
+                  <p className="msf-hint mt-1 text-xs text-slate-400">
+                    Paste an image address or upload a file. For Patreon, save the image and upload it — Patreon
+                    image addresses expire.
+                  </p>
+                  {formData.thumbnail && (
+                    <div className="mt-3">
+                      <Image
+                        src={formData.thumbnail}
+                        alt="Thumbnail preview"
+                        width={128}
+                        height={128}
+                        unoptimized
+                        className="w-32 h-32 object-cover rounded-lg border border-slate-700"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = 'none';
+                        }}
+                      />
+                    </div>
+                  )}
+                </>
               )}
             </div>
 
             {/* Additional Images */}
             <div>
               <label className="msf-lbl block text-sm font-semibold text-slate-300 mb-2">
-                Additional Images
+                {uploadOnly ? 'More images' : 'Additional Images'}{' '}
+                {uploadOnly && <span className="font-normal text-slate-500">(optional)</span>}
               </label>
-              <div className="flex gap-2">
-                <div className="relative flex-1">
-                  <Upload className="msf-ic absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
-                  <input
-                    type="url"
-                    value={imageInput}
-                    onChange={(e) => setImageInput(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addImage())}
-                    className="msf-in w-full pl-10 pr-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
-                    placeholder="https://example.com/image.jpg"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={addImage}
-                  className="msf-add px-4 py-3 bg-sims-pink hover:bg-sims-pink/90 text-white rounded-lg transition-colors"
-                >
-                  <Plus className="h-5 w-5" />
-                </button>
-                {showAdminFields && (
+              {!uploadOnly && (
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <Upload className="msf-ic absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                    <input
+                      type="url"
+                      value={imageInput}
+                      onChange={(e) => setImageInput(e.target.value)}
+                      onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addImage())}
+                      className="msf-in w-full pl-10 pr-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
+                      placeholder="https://example.com/image.jpg"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={addImage}
+                    aria-label="Add image address"
+                    className="msf-add px-4 py-3 bg-sims-pink hover:bg-sims-pink/90 text-white rounded-lg transition-colors"
+                  >
+                    <Plus className="h-5 w-5" />
+                  </button>
                   <ImageUploadButton
                     multiple
                     label="Upload"
-                    onUploaded={(url) =>
-                      setFormData((prev) =>
-                        prev.images.includes(url) ? prev : { ...prev, images: [...prev.images, url] }
-                      )
-                    }
+                    target={imageTarget}
+                    disabled={loading}
+                    onUploaded={addUploadedImage}
                   />
-                )}
-              </div>
-              {formData.images.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-2">
+                </div>
+              )}
+              {(formData.images.length > 0 || uploadOnly) && (
+                <div className="msf-gallery mt-3 flex flex-wrap gap-2">
                   {formData.images.map((img, idx) => (
-                    <div key={idx} className="relative group">
+                    <div key={img} className="relative group">
                       <Image
                         src={img}
                         alt={`Image ${idx + 1}`}
                         width={96}
                         height={96}
                         unoptimized
-                        className="w-24 h-24 object-cover rounded-lg border border-slate-700"
+                        className="msf-prev w-24 h-24 object-cover rounded-lg border border-slate-700"
                         onError={(e) => {
                           (e.target as HTMLImageElement).style.display = 'none';
                         }}
@@ -551,13 +615,33 @@ export function ModSubmissionForm({
                       <button
                         type="button"
                         onClick={() => removeImage(img)}
-                        className="absolute -top-2 -right-2 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                        aria-label={`Remove image ${idx + 1}`}
+                        className={`msf-rm absolute -top-2 -right-2 p-1 bg-red-500 text-white rounded-full transition-opacity ${
+                          uploadOnly ? '' : 'opacity-0 group-hover:opacity-100'
+                        }`}
                       >
                         <X className="h-3 w-3" />
                       </button>
                     </div>
                   ))}
+                  {uploadOnly && (
+                    <div className="msf-gallery-add w-24">
+                      <ImageUploadButton
+                        variant="tile"
+                        multiple
+                        target={imageTarget}
+                        label="Add"
+                        disabled={loading}
+                        onUploaded={addUploadedImage}
+                      />
+                    </div>
+                  )}
                 </div>
+              )}
+              {uploadOnly && (
+                <p className="msf-hint mt-2 text-xs text-slate-400">
+                  Previews, swatches or in-game shots. They appear in the gallery on your mod page.
+                </p>
               )}
             </div>
           </div>
