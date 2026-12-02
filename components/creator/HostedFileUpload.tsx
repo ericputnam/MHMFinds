@@ -77,7 +77,7 @@ interface Props {
   gameVersion?: string;
   /** Hosting switch already fetched by the parent. When omitted, this component asks. */
   enabled?: boolean | null;
-  /** The file is how players get the mod (creator "Upload the file" mode). */
+  /** The file is how players get the mod ("Upload the file" mode), so the heading must not say "optional". */
   required?: boolean;
 }
 
