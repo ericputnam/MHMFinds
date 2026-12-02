@@ -16,6 +16,7 @@ vi.mock('@/lib/auth/creatorAuth', () => ({
 
 import { requireCreator } from '@/lib/auth/creatorAuth'
 import { POST, GET } from '@/app/api/creator/submissions/route'
+import { HIDE_DELETED_MOD_SUBMISSIONS } from '@/lib/creatorSubmissionVisibility'
 
 const mockCreatorUser = {
     id: 'creator-1',
@@ -276,7 +277,7 @@ describe('API /api/creator/submissions', () => {
 
             // Verify query only fetches creator's own submissions
             expect(mockPrismaClient.modSubmission.findMany).toHaveBeenCalledWith({
-                where: { userId: mockCreatorUser.id },
+                where: { userId: mockCreatorUser.id, ...HIDE_DELETED_MOD_SUBMISSIONS },
                 orderBy: { createdAt: 'desc' },
                 include: expect.any(Object),
             })
@@ -301,11 +302,39 @@ describe('API /api/creator/submissions', () => {
             expect(mockPrismaClient.modSubmission.findMany).toHaveBeenCalledWith({
                 where: {
                     userId: mockCreatorUser.id,
+                    ...HIDE_DELETED_MOD_SUBMISSIONS,
                     status: 'pending',
                 },
                 orderBy: { createdAt: 'desc' },
                 include: expect.any(Object),
             })
+        })
+
+        // Deleting a mod clears approvedModId (onDelete: SetNull) but leaves the
+        // submission "approved", so the dashboard kept showing a deleted mod
+        // (2026-12-01). The list and the counts must both leave those rows out.
+        it('hides approved submissions whose mod was deleted, from the list and the counts', async () => {
+            vi.mocked(requireCreator).mockResolvedValue({
+                authorized: true,
+                user: mockCreatorUser,
+                session: {} as any,
+                isAdmin: false,
+            })
+            mockPrismaClient.modSubmission.findMany.mockResolvedValue([])
+            mockPrismaClient.modSubmission.groupBy.mockResolvedValue([])
+
+            await GET(new NextRequest('http://localhost:3000/api/creator/submissions'))
+
+            const hidden = { NOT: { status: 'approved', approvedModId: null } }
+            expect(HIDE_DELETED_MOD_SUBMISSIONS).toEqual(hidden)
+            expect(mockPrismaClient.modSubmission.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({ where: expect.objectContaining(hidden) })
+            )
+            expect(mockPrismaClient.modSubmission.groupBy).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: expect.objectContaining({ userId: mockCreatorUser.id, ...hidden }),
+                })
+            )
         })
 
         it('should handle errors gracefully', async () => {
