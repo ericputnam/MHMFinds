@@ -530,3 +530,40 @@ export function parseSitemapLastmod(value: string | undefined | null): Date | un
   const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(trimmed) ? `${trimmed}T00:00:00Z` : trimmed);
   return Number.isNaN(d.getTime()) ? undefined : d;
 }
+
+/**
+ * Words that mark an image as site chrome or an ad rather than a mod screenshot.
+ * Matched as whole tokens of the FILENAME, never as substrings of the URL: the
+ * old `src.includes('logo')` dropped "8. Monstrous World" from the Minecraft
+ * Halloween post (2026-10-28) because its screenshot is `intro-modlogo-1024x575.jpg`.
+ * A mod with no image is skipped, so a false positive here silently loses a mod.
+ */
+const CHROME_IMAGE_TOKENS = new Set(['logo', 'banner', 'ad', 'ads']);
+const AD_IMAGE_HOSTS = ['doubleclick.net', 'googleadservices', 'googlesyndication'];
+
+/** True for an image that is an ad or site chrome and must never become a mod's thumbnail. */
+export function isAdOrChromeImage(src: string | null | undefined): boolean {
+  if (!src || src.length <= 20 || src.startsWith('data:image/svg')) return true;
+  if (AD_IMAGE_HOSTS.some(h => src.includes(h)) || src.includes('/ads/')) return true;
+  const fileName = (src.split(/[?#]/)[0].split('/').pop() || '').toLowerCase();
+  return fileName.split(/[^a-z0-9]+/).some(token => CHROME_IMAGE_TOKENS.has(token));
+}
+
+/**
+ * Drop `utm_*` tracking params from an outbound download URL (the Minecraft post
+ * carried `?utm_source=chatgpt.com`). Every other param is kept — some hosts need
+ * theirs. An unparseable URL is returned unchanged.
+ */
+export function stripTrackingParams(url: string | undefined): string | undefined {
+  if (!url) return url;
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return url;
+  }
+  const keys = Array.from(parsed.searchParams.keys()).filter(k => k.toLowerCase().startsWith('utm_'));
+  if (keys.length === 0) return url;
+  keys.forEach(k => parsed.searchParams.delete(k));
+  return parsed.toString();
+}

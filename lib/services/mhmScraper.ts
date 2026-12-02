@@ -6,8 +6,15 @@ import * as path from 'path';
 import { modBlockParser } from './modBlockParser';
 import {
   detectRoomThemes,
+  guardRoomTitledContentType,
   resolveIngestContentType,
 } from './contentTypeDetector';
+import {
+  CLAUDE_CATEGORIZER_MODEL,
+  categorizeWithClaude,
+  claudeCategorizerDisabledReason,
+  isClaudeCategorizerAvailable,
+} from './claudeCategorizer';
 import {
   detectGame,
   detectContentTypeFromUrl,
@@ -15,6 +22,8 @@ import {
   selectPostsToScrape,
   buildKnownSourceLastIngest,
   normalizePostUrl,
+  isAdOrChromeImage,
+  stripTrackingParams,
   type SitemapPostEntry,
 } from './mhmScraperUtils';
 import {
@@ -596,19 +605,8 @@ export class MustHaveModsScraper {
                 $img.attr('data-orig-file') ||
                 $img.attr('src');
 
-              // Strict validation: no ads, no SVG placeholders
-              const isValidImage = imgSrc &&
-                !imgSrc.startsWith('data:image/svg') &&
-                !imgSrc.includes('doubleclick.net') &&
-                !imgSrc.includes('googleadservices') &&
-                !imgSrc.includes('googlesyndication') &&
-                !imgSrc.includes('/ads/') &&
-                !imgSrc.includes('ad-') &&
-                !imgSrc.includes('banner') &&
-                !imgSrc.includes('logo') &&
-                imgSrc.length > 20;
-
-              if (isValidImage) {
+              // Strict validation: no ads, no site chrome, no SVG placeholders
+              if (imgSrc && !isAdOrChromeImage(imgSrc)) {
                 image = imgSrc.startsWith('http') ? imgSrc : `${this.baseUrl}${imgSrc}`;
               }
             }
@@ -628,17 +626,7 @@ export class MustHaveModsScraper {
                 $img.attr('data-orig-file') ||
                 $img.attr('src');
 
-              const isValidAdditionalImage = imgSrc &&
-                !imgSrc.startsWith('data:image/svg') &&
-                !imgSrc.includes('doubleclick.net') &&
-                !imgSrc.includes('googleadservices') &&
-                !imgSrc.includes('googlesyndication') &&
-                !imgSrc.includes('/ads/') &&
-                !imgSrc.includes('ad-') &&
-                !imgSrc.includes('banner') &&
-                !imgSrc.includes('logo') &&
-                imgSrc.length > 20 &&
-                imgSrc !== image;
+              const isValidAdditionalImage = imgSrc && !isAdOrChromeImage(imgSrc) && imgSrc !== image;
 
               if (isValidAdditionalImage) {
                 const fullImgSrc = imgSrc.startsWith('http') ? imgSrc : `${this.baseUrl}${imgSrc}`;
@@ -832,7 +820,7 @@ export class MustHaveModsScraper {
               tags: Array.from(new Set(tags)), // Remove duplicates
               thumbnail: image, // Use ONLY the specific mod image
               images: finalImages,
-              downloadUrl,
+              downloadUrl: stripTrackingParams(downloadUrl),
               sourceUrl: postUrl,
               source: 'MustHaveMods.com',
               author,
@@ -1379,9 +1367,13 @@ export class MustHaveModsScraper {
   /**
    * Save mods to database with intelligent content type detection
    */
-  async saveModsToDatabase(mods: ScrapedMod[], opts: { dryRun?: boolean } = {}): Promise<number> {
+  async saveModsToDatabase(
+    mods: ScrapedMod[],
+    opts: { dryRun?: boolean; useClaude?: boolean } = {},
+  ): Promise<number> {
     let savedCount = 0;
     const dryRun = opts.dryRun === true;
+    const useClaude = opts.useClaude !== false;
     const verb = dryRun ? 'Would ' : '';
     // E239: ids of existing rows this scrape matched; stamped with lastScraped below.
     const matchedExistingIds: string[] = [];
@@ -1506,6 +1498,30 @@ export class MustHaveModsScraper {
           }
         }
 
+        // New rows only (2026-10-28): Claude Haiku picks the content type from a per-game
+        // allowlist; the rule-based answer above is the fallback when Haiku is unavailable,
+        // errors, or says nothing fits. Sims answers still pass the room/holidays guards
+        // (E147/E154). Runs in dry-run too, so the preview shows what would be written.
+        let newContentType = detectedContentType;
+        let typeSource = 'rules';
+        if (useClaude) {
+          const ai = await categorizeWithClaude({
+            title: mod.title,
+            description: mod.description,
+            game: mod.game,
+            sourceUrl: mod.sourceUrl,
+          });
+          if (ai) {
+            const guarded = (mod.game || 'Sims 4') === 'Sims 4'
+              ? guardRoomTitledContentType(mod.title, ai.contentType)
+              : ai.contentType;
+            if (guarded) {
+              newContentType = guarded;
+              typeSource = 'haiku';
+            }
+          }
+        }
+
         // Create new mod with detected content type
         if (!dryRun) await prisma.mod.create({
           data: {
@@ -1513,7 +1529,7 @@ export class MustHaveModsScraper {
             description: mod.description,
             shortDescription: mod.shortDescription,
             category: mod.category || 'Other',
-            contentType: detectedContentType, // Use intelligent detection
+            contentType: newContentType,
             themes: detectedThemes, // Use intelligent theme detection
             tags: mod.tags,
             thumbnail: mod.thumbnail,
@@ -1532,7 +1548,7 @@ export class MustHaveModsScraper {
 
         savedCount++;
         this.stats.modsImported++;
-        const contentTypeInfo = detectedContentType ? ` [${detectedContentType}]` : ' [unknown type]';
+        const contentTypeInfo = newContentType ? ` [${newContentType} via ${typeSource}]` : ' [unknown type]';
         console.log(`   ✅ ${verb}Create${dryRun ? '' : 'd'}: ${mod.title}${contentTypeInfo}`);
       } catch (error) {
         console.error(`   ❌ Error saving mod "${mod.title}":`, error);
@@ -1590,12 +1606,21 @@ export class MustHaveModsScraper {
     since?: Date;
     refreshed?: boolean;
     dryRun?: boolean;
+    useClaude?: boolean;
   }): Promise<void> {
     console.log('🚀 Starting MustHaveMods.com scraper...\n');
     this.resetStats();
     const dryRun = options?.dryRun === true;
+    const useClaude = options?.useClaude !== false;
     if (dryRun) {
       console.log('🧪 DRY RUN — nothing will be written to the database or the freshness CSV\n');
+    }
+    if (!useClaude) {
+      console.log('🏷️  New-mod content types: rule-based detector (--no-claude)\n');
+    } else if (isClaudeCategorizerAvailable()) {
+      console.log(`🏷️  New-mod content types: ${CLAUDE_CATEGORIZER_MODEL}, rule-based fallback\n`);
+    } else {
+      console.log(`🏷️  New-mod content types: rule-based detector (${claudeCategorizerDisabledReason()})\n`);
     }
 
     // Step 1: Get all blog post URLs (+ lastmod)
@@ -1713,7 +1738,7 @@ export class MustHaveModsScraper {
       console.log(`   Found ${mods.length} mods in this post`);
 
       if (mods.length > 0) {
-        const saved = await this.saveModsToDatabase(mods, { dryRun });
+        const saved = await this.saveModsToDatabase(mods, { dryRun, useClaude });
         totalMods += mods.length;
         totalSaved += saved;
       }
