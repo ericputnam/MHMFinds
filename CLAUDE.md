@@ -808,8 +808,11 @@ run died with `Prompt is too long`.
   packs) before #170 moved it to title-only `lib/bedroomThemeRules.ts` (250/250 supported);
   `kitchen` was 345 rows / 34.2% before #179 (`lib/kitchenThemeRules.ts`, 160/160); `bathroom`
   was 456 rows / 26.5% (Wicked Whims at card #1, "Tube Top Dress" via `tub`) before #187
-  (`lib/bathroomThemeRules.ts`, 123/123). **Every room theme is now title-only** — a new one must
-  follow the same pattern, not go back into `ROOM_THEME_RULES`. **Fix a theme at
+  (`lib/bathroomThemeRules.ts`, 123/123); `nursery` was 100 rows / 45.0% before #540
+  (`lib/nurseryThemeRules.ts`, 51/51); `living-room` was 1,459 rows / 7.7% (`den` matched denim
+  and garden) before #563 (`lib/livingRoomThemeRules.ts`, 148 left). **Four room themes are still
+  description-fed** in `ROOM_THEME_RULES` (dining-room, outdoor, office, kids-room). None backs a
+  page yet. Move a theme to title-only before you build a page on it, and never add a new one to that list. **Fix a theme at
   the source before you build a page on it**, and read the dry run's ADD list as hard as its STRIP
   list — that is where `pumpkin` and `ghost` were caught.
 - **Measure a candidate keyword against the whole catalog before adding it, and record the
@@ -923,51 +926,37 @@ run died with `Prompt is too long`.
   IMAP commands it can send and fails if a reader opens the mailbox without it. The next mailbox
   consumer must use the wrapper. Do not copy the two lines again.
 
-### 2026-10-15 → 11-10 — rotated to the archive
+### 2026-10-15 → 11-29 — rotated to the archive
 
 Rotated verbatim to [`docs/COMPOUND_LEARNINGS.md`](docs/COMPOUND_LEARNINGS.md): 10-15/16 on 2026-10-17
-(E229, CLAUDE.md was 60,372 B), 10-17 on 2026-10-19, 10-18 on 2026-10-20, 10-19 on 2026-10-21, 10-20 and 10-21 on 2026-10-25, 10-25 on 2026-10-26, 10-26 on 2026-10-29, 10-29 on 2026-10-30, 10-30 on 2026-10-31, 10-31 on 2026-11-01, 11-01 on 2026-11-02, 11-02 on 2026-11-03, 11-03 on 2026-11-06, 11-06 on 2026-11-07, 11-07 on 2026-11-08, 11-08 on 2026-11-09, 11-09 on 2026-11-10, 11-10 on 2026-11-11.
+(E229, CLAUDE.md was 60,372 B), 10-17 on 2026-10-19, 10-18 on 2026-10-20, 10-19 on 2026-10-21, 10-20 and 10-21 on 2026-10-25, 10-25 on 2026-10-26, 10-26 on 2026-10-29, 10-29 on 2026-10-30, 10-30 on 2026-10-31, 10-31 on 2026-11-01, 11-01 on 2026-11-02, 11-02 on 2026-11-03, 11-03 on 2026-11-06, 11-06 on 2026-11-07, 11-07 on 2026-11-08, 11-08 on 2026-11-09, 11-09 on 2026-11-10, 11-10 on 2026-11-11, 11-11 on 2026-11-12, 11-12 on 2026-11-13, 11-13 on 2026-11-14, 11-14 on 2026-11-15, 11-15 on 2026-11-17, 11-17 on 2026-11-18, 11-18 on 2026-11-19, 11-19 on 2026-11-29, 11-29 on 2026-11-30.
 
-### 2026-11-11 (covers #514–#535 and the 11-11 funnel run)
+### 2026-11-30 (1 merge #593, 0 rollbacks)
 
-An operator audit (#514–#532) and the creator-hosted mod files feature (#533–#535) landed, along
-with 7 funnel PRs (#503–#510, #512). 0 rollbacks. Subsystem details are in the archive (11-11).
-
-- **A fix to a safety gate needs an end-to-end test before it merges.** #516 made the
-  `functions.php` push scripts match markers in code only, using `code_only FILE | grep -q PAT`
-  under `set -o pipefail`. `grep -q` exits at the first match, the upstream command dies of
-  SIGPIPE, and the pipeline fails. So every marker that *was* present read as missing. Both
-  scripts refused to push, and that included `deploy-verify.sh`'s automatic restore. #528 fixed
-  it with `grep -c` and added `push-script-failsafe.test.ts`, which runs both scripts against
-  stubbed ssh/scp/php. Under pipefail, never pipe into `grep -q` or `head`.
-- **A swallowed failure in a safety comparison turns into a pass.** The staging push did
-  `pull … || true`. A failed pull left an empty file, and the wipe check compared against it and
-  passed. A failed server-side `php -l` exited under `set -e` and left the broken file live. Now a
-  failed pull stops the push, and a failed lint restores the backup first (#528). When an input
-  to a check is missing, stop. Don't compare against an empty default.
-- **Role claims in a JWT must expire sooner than the token.** `isAdmin`/`isPremium`/`isCreator`
-  were frozen for the session's 30-day life, so a revoked admin stayed admin. The jwt callback
-  now re-reads them at most every 5 minutes (#515). Compare secrets in constant time, never `!==` (#522).
-- **Never link a verified identity to an account whose address is unproven.** Credentials signup
-  stamped `emailVerified` with no proof. A Patreon sign-in to that address would link to the
-  account, and the squatter's password kept working. Signup no longer auto-verifies. Linking
-  discards the unproven password (#515).
-- **A helper that swallows errors must still return whether it worked.**
-  `updateSearchIndex` swallows its errors by design, so `/api/admin/reindex-search` answered
-  success for every mod with `OPENAI_API_KEY` unset. It now returns a boolean (#526).
-- **Never pass a value through a shell.** `env:push` ran `echo "${value}" | vercel env add`,
-  which mangled any secret containing `$`, a backtick, a quote or a backslash. Use
-  `execFileSync` with stdin (#529). A remove-then-add replace must also report the
-  half-done state ("removed and not re-added"), not count it as an ordinary failure.
-- **Pin the bytes you verified to the bytes you publish.** Hosted mod files record the R2 ETag
-  at verify, and approval copies with `CopySourceIfMatch` on it. A claim that two requests can
-  race for is a conditional write that returns `false`, never a read followed by a write (#533,
-  #534).
-- **Still open:** the `monetization-agent` cron slash (Tier 2, above).
-
+- **Restyle a shared component with hook classes, styled only under the consumer's root.**
+  #593 gave `ModSubmissionForm`, `HostedFileUpload` and `ImageUploadButton` bare class names
+  (`.msf-*`, `.hfu-*`, `.iub-*`) and styled them only inside `.cp` (`app/creators/portal.css`).
+  The admin pages render the same components and did not change. Do not fork a component to restyle it.
+- **A URL param is initial state, not controlled state.** `useCreatorPortalView` re-read `?view=`
+  on every change event, so with `?view=creator` in the URL, "Admin mode" snapped back. Read link
+  params on mount only. After that the user's click owns the state.
+- **A required field nobody can read is a broken promise.** #588 made reject reasons mandatory,
+  but creators could not see them until #593 showed the reviewer note on rejected submissions.
+  When you require an input, ship the surface that shows it to the person it is for.
+- **Smoke-render gave no verdict on any of the three 11-30 runs**: the morning `/mods` hit its page
+  budget, the #593 run got Chromium `ERR_ADDRESS_UNREACHABLE` while fetch got 200, and the
+  compound run's `/sims-4-cc-finds-2/` hit its budget, which curl served in 0.8 s with every marker. So #593 merged
+  verified by blog markers + 5xx only. The hand re-run passed the ad pages (`/mods`, `/mods/[id]`,
+  `/go`). Gap: a hung page spends the run budget, and `smoke-render.ts:293` skips the direct
+  probe once the budget is gone ("no direct probe was taken"). The page that most needs the
+  control gets none. A check that is always INCONCLUSIVE is no check; track it like a red test.
+- **Still open:** the funnel has not run since 11-20 (OAuth token expired, operator must re-auth).
+  `direct-bot-read` and `guide-collection-crosslinks` are red on `main`. Also open: a live Patreon proof (callback URI
+  unregistered), no undo-revoke for creator verification, and the 11-19 carry-overs (off-day
+  block, Q43, cron slash, #498 row, Q50).
 ---
 
-*Last compound review: 2026-11-11*
+*Last compound review: 2026-11-30 (1 merge, 0 rollbacks)*
 
 ---
 

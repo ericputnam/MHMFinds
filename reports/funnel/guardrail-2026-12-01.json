@@ -1,0 +1,512 @@
+{
+  "status": "green",
+  "action": "none",
+  "actionDetail": null,
+  "vercelCoverage": {
+    "state": "COMPLETE",
+    "rows": 60,
+    "pages": 3,
+    "oldestMs": 1795347588180,
+    "windowStartMs": 1795669200000,
+    "exhausted": false,
+    "stoppedBy": null,
+    "line": "vercel coverage: COMPLETE (60 rows over 3 pages, oldest 2026-11-22T11:39Z ≤ window start 2026-11-26T05:00Z)",
+    "inWindow": "yes"
+  },
+  "rollbackBound": {
+    "inWindowCount": 26,
+    "rollbackTargetMs": 1795394460665,
+    "windowStartMs": 1795669200000,
+    "maxInWindowDeploys": 24,
+    "maxTargetAgeHours": 48,
+    "line": "rollback bound: in-window production deploys 26 (≤24 to auto-rollback) · target 76.3 h before window start (≤48 h) → withheld: in-window deploys 26 exceed rollback bound 24",
+    "split": {
+      "build": 12,
+      "paper": 14,
+      "unclassified": 0,
+      "buildRelevant": 12,
+      "total": 26
+    },
+    "splitLine": "rollback bound split (E427, informational — the bound reads all 26): build-relevant 12 ≤ 24 · paper-only 14"
+  },
+  "day": "2026-11-29",
+  "expectedDay": {
+    "date": "expected",
+    "revenue": 291.745,
+    "sessions": 15285.25,
+    "rpm": 19.0625
+  },
+  "actualDay": {
+    "date": "2026-11-29",
+    "revenue": 367.47,
+    "sessions": 14894,
+    "rpm": 24.67
+  },
+  "window3": {
+    "actualRevenue": 1192.1100000000001,
+    "expectedRevenue": 823.0324999999999,
+    "actualSessions": 44319,
+    "expectedSessions": 41370.75,
+    "actualRpm": 26.898395721925137,
+    "expectedRpm": 19.79072970106936
+  },
+  "rollbackTo": null,
+  "rollbackCandidate": "https://mhm-finds-dw5l-2bfp2r79t-ericputnams-projects.vercel.app",
+  "changes": [
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T11:49:21.039Z",
+      "ref": "16255e1",
+      "text": "BUILDING funnel(ledger): check: morning-check [after judged day — judged tomorrow]",
+      "url": "https://mhm-finds-dw5l-dmuxacb74-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T04:18:36.761Z",
+      "ref": "03ef267",
+      "text": "READY chore: compound learnings from 2026-11-30 [after judged day — judged tomorrow]",
+      "url": "https://mhm-finds-dw5l-evqk8ehj5-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T00:54:09.612Z",
+      "ref": "5544bf7",
+      "text": "READY funnel(ledger): after-merge: operator session / PR #593 [after judged day — judged tomorrow]",
+      "url": "https://mhm-finds-dw5l-jig2xb166-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T00:50:07.691Z",
+      "ref": "5cbad6d",
+      "text": "READY feat(creators): restyle the creator portal to the site's launcher look (#593) [after judged day — judged tomorrow]",
+      "url": "https://mhm-finds-dw5l-8f5ols8ie-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-30T12:34:33.441Z",
+      "ref": "953ac5f",
+      "text": "READY funnel(ledger): check: morning-check [after judged day — judged tomorrow]",
+      "url": "https://mhm-finds-dw5l-21xb3mzy9-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-30T05:01:29.777Z",
+      "ref": "93288c2",
+      "text": "READY chore: compound learnings from 2026-11-29 [after judged day — judged tomorrow]",
+      "url": "https://mhm-finds-dw5l-ijy8ec1r5-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-30T03:11:08.407Z",
+      "ref": "65167e1",
+      "text": "READY funnel(ledger): after-merge: operator session / PR #592",
+      "url": "https://mhm-finds-dw5l-6yj2uugi5-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-30T03:07:38.508Z",
+      "ref": "44239be",
+      "text": "READY fix(proxy): 301 two dead blog addresses that still get visits (#592)",
+      "url": "https://mhm-finds-dw5l-chn17a0jg-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-30T02:20:27.280Z",
+      "ref": "07b67af",
+      "text": "READY funnel(ledger): after-merge: operator session / PR #591",
+      "url": "https://mhm-finds-dw5l-ay4ggn8jk-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-30T02:16:44.113Z",
+      "ref": "e896853",
+      "text": "READY feat(creators): report a creator page, and revoke a wrong claim (#591)",
+      "url": "https://mhm-finds-dw5l-8a3nr0xr2-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-30T02:10:51.126Z",
+      "ref": "2132096",
+      "text": "READY funnel(ledger): after-merge: operator session / PR #590",
+      "url": "https://mhm-finds-dw5l-69s842sa7-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-30T02:07:16.169Z",
+      "ref": "21b7b37",
+      "text": "READY fix(proxy): 301 renamed WordPress posts instead of serving a duplicate (#590)",
+      "url": "https://mhm-finds-dw5l-qoo3rjgmf-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-29T13:45:51.046Z",
+      "ref": "f843165",
+      "text": "READY funnel(ledger): after-merge: operator session / PR #589",
+      "url": "https://mhm-finds-dw5l-k30ckegaj-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-29T13:04:27.572Z",
+      "ref": "7b6af4d",
+      "text": "READY feat(creators): prove identity before a creator page gets the Verified badge (#589)",
+      "url": "https://mhm-finds-dw5l-jr6f0ipt5-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-29T12:45:19.663Z",
+      "ref": "46b7de2",
+      "text": "READY funnel(ledger): after-merge: operator session / PR #588",
+      "url": "https://mhm-finds-dw5l-2rdpydj0y-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-29T12:42:04.018Z",
+      "ref": "fdedd3e",
+      "text": "READY fix(submissions): reject works with a blank or short reason; pages show failures (#588)",
+      "url": "https://mhm-finds-dw5l-cppsaet87-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-29T12:12:05.373Z",
+      "ref": "1bd9b22",
+      "text": "READY funnel(ledger): degraded digest 2026-11-29 landed by runner (Quinn did not run — MISSED re",
+      "url": "https://mhm-finds-dw5l-k9z26806a-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-29T12:12:02.010Z",
+      "ref": "aa68f99",
+      "text": "READY funnel(ledger): MISSED 2026-11-29 preflight=AUTH",
+      "url": "https://mhm-finds-dw5l-l36lkh0m1-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-29T12:11:10.360Z",
+      "ref": "97a9c50",
+      "text": "READY funnel(ledger): check: morning-check",
+      "url": "https://mhm-finds-dw5l-7p5zbmcz9-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-28T12:37:16.847Z",
+      "ref": "0db7d51",
+      "text": "READY funnel(ledger): check: morning-check",
+      "url": "https://mhm-finds-dw5l-pyksj5eo5-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-27T13:24:30.101Z",
+      "ref": "07e283d",
+      "text": "READY funnel(ledger): degraded digest 2026-11-27 landed by runner (Quinn did not run — MISSED re",
+      "url": "https://mhm-finds-dw5l-pus4uic9o-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-27T13:24:26.438Z",
+      "ref": "39a217a",
+      "text": "READY funnel(ledger): MISSED 2026-11-27 preflight=AUTH",
+      "url": "https://mhm-finds-dw5l-hyqkx9dp4-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-27T13:15:23.894Z",
+      "ref": "1d11ac8",
+      "text": "READY funnel(ledger): check: morning-check",
+      "url": "https://mhm-finds-dw5l-qw9e8fnlq-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-26T16:34:27.139Z",
+      "ref": "3856eec",
+      "text": "READY fix(seo): the careers guide's crosslink box points at the Career Mods hub (#585)",
+      "url": "https://mhm-finds-dw5l-6e3hrakjx-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-26T16:28:52.072Z",
+      "ref": "fca4e27",
+      "text": "READY test(funnel): direct-bot-read mirror test follows the Direct selector to scoreboard-channe",
+      "url": "https://mhm-finds-dw5l-o2qehux37-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-26T16:24:40.952Z",
+      "ref": "26ccc70",
+      "text": "READY fix(seo): E433 crosslink map catches up with the career-mods hub (#583)",
+      "url": "https://mhm-finds-dw5l-apn67fcz0-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-26T16:20:30.523Z",
+      "ref": "4acd956",
+      "text": "READY test(submissions): approval fixtures carry an image, as #579 now requires (#582)",
+      "url": "https://mhm-finds-dw5l-cy4qocydz-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-26T16:06:06.741Z",
+      "ref": "c291b99",
+      "text": "READY funnel(ledger): after-merge: operator session / PR #581",
+      "url": "https://mhm-finds-dw5l-h0br3ghul-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-26T16:02:17.058Z",
+      "ref": "f10a8d6",
+      "text": "READY feat(submissions): require a preview image on /submit-mod (#581)",
+      "url": "https://mhm-finds-dw5l-fh92ks077-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-26T15:57:14.971Z",
+      "ref": "e861ca8",
+      "text": "READY fix(vercel): mod-upload-cleanup cron path gets its trailing slash; guard every cron path (",
+      "url": "https://mhm-finds-dw5l-qkvgim9wv-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-26T15:52:51.643Z",
+      "ref": "e44cb10",
+      "text": "READY funnel(ledger): after-merge: operator session / PR #579",
+      "url": "https://mhm-finds-dw5l-ix3cbt392-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-26T15:49:09.606Z",
+      "ref": "d8ab9ed",
+      "text": "READY feat(submissions): require a thumbnail to approve; show the whole hero image (#579)",
+      "url": "https://mhm-finds-dw5l-fya8fl9fx-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-30T23:18:31-05:00",
+      "ref": "03ef2677",
+      "text": "chore: compound learnings from 2026-11-30"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-30T19:54:06-05:00",
+      "ref": "5544bf7f",
+      "text": "funnel(ledger): after-merge: operator session / PR #593"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-30T19:50:03-05:00",
+      "ref": "5cbad6d1",
+      "text": "feat(creators): restyle the creator portal to the site's launcher look (#593)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-30T07:34:29-05:00",
+      "ref": "953ac5f6",
+      "text": "funnel(ledger): check: morning-check"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-30T00:00:22-05:00",
+      "ref": "93288c28",
+      "text": "chore: compound learnings from 2026-11-29"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-29T22:11:00-05:00",
+      "ref": "65167e16",
+      "text": "funnel(ledger): after-merge: operator session / PR #592"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-29T22:07:35-05:00",
+      "ref": "44239be8",
+      "text": "fix(proxy): 301 two dead blog addresses that still get visits (#592)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-29T21:20:24-05:00",
+      "ref": "07b67afe",
+      "text": "funnel(ledger): after-merge: operator session / PR #591"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-29T21:16:41-05:00",
+      "ref": "e896853c",
+      "text": "feat(creators): report a creator page, and revoke a wrong claim (#591)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-29T21:10:48-05:00",
+      "ref": "2132096c",
+      "text": "funnel(ledger): after-merge: operator session / PR #590"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-29T21:07:12-05:00",
+      "ref": "21b7b37e",
+      "text": "fix(proxy): 301 renamed WordPress posts instead of serving a duplicate (#590)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-29T08:45:47-05:00",
+      "ref": "f8431655",
+      "text": "funnel(ledger): after-merge: operator session / PR #589"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-29T08:04:24-05:00",
+      "ref": "7b6af4dc",
+      "text": "feat(creators): prove identity before a creator page gets the Verified badge (#589)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-29T07:45:16-05:00",
+      "ref": "46b7de20",
+      "text": "funnel(ledger): after-merge: operator session / PR #588"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-29T07:42:01-05:00",
+      "ref": "fdedd3e3",
+      "text": "fix(submissions): reject works with a blank or short reason; pages show failures (#588)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-29T07:12:02-05:00",
+      "ref": "1bd9b22b",
+      "text": "funnel(ledger): degraded digest 2026-11-29 landed by runner (Quinn did not run — MISSED re"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-29T07:11:58-05:00",
+      "ref": "aa68f99e",
+      "text": "funnel(ledger): MISSED 2026-11-29 preflight=AUTH"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-29T07:11:06-05:00",
+      "ref": "97a9c50b",
+      "text": "funnel(ledger): check: morning-check"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-28T07:37:12-05:00",
+      "ref": "0db7d519",
+      "text": "funnel(ledger): check: morning-check"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-27T08:24:26-05:00",
+      "ref": "07e283d4",
+      "text": "funnel(ledger): degraded digest 2026-11-27 landed by runner (Quinn did not run — MISSED re"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-27T08:24:22-05:00",
+      "ref": "39a217a6",
+      "text": "funnel(ledger): MISSED 2026-11-27 preflight=AUTH"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-27T08:15:19-05:00",
+      "ref": "1d11ac8a",
+      "text": "funnel(ledger): check: morning-check"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-26T11:34:23-05:00",
+      "ref": "3856eec8",
+      "text": "fix(seo): the careers guide's crosslink box points at the Career Mods hub (#585)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-26T11:28:48-05:00",
+      "ref": "fca4e27f",
+      "text": "test(funnel): direct-bot-read mirror test follows the Direct selector to scoreboard-channe"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-26T11:24:37-05:00",
+      "ref": "26ccc704",
+      "text": "fix(seo): E433 crosslink map catches up with the career-mods hub (#583)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-26T11:20:26-05:00",
+      "ref": "4acd9562",
+      "text": "test(submissions): approval fixtures carry an image, as #579 now requires (#582)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-26T11:06:02-05:00",
+      "ref": "c291b990",
+      "text": "funnel(ledger): after-merge: operator session / PR #581"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-26T11:02:13-05:00",
+      "ref": "f10a8d6d",
+      "text": "feat(submissions): require a preview image on /submit-mod (#581)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-26T10:57:11-05:00",
+      "ref": "e861ca81",
+      "text": "fix(vercel): mod-upload-cleanup cron path gets its trailing slash; guard every cron path ("
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-26T10:52:48-05:00",
+      "ref": "e44cb101",
+      "text": "funnel(ledger): after-merge: operator session / PR #579"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-26T10:49:05-05:00",
+      "ref": "d8ab9ede",
+      "text": "feat(submissions): require a thumbnail to approve; show the whole hero image (#579)"
+    }
+  ],
+  "health": {
+    "date": "2026/12/01",
+    "ads_txt": "ok",
+    "privacy_policy": "ok"
+  },
+  "reasons": [
+    "Revenue $367.47 (26.0%), RPM 24.67 (29.4%), sessions -2.6% vs same weekday, prior 4 weeks · 3-day revenue 44.8%"
+  ],
+  "sessionsExSegment": {
+    "rule": {
+      "experiment": "E216",
+      "country": "Singapore",
+      "source": "(direct)"
+    },
+    "day": "2026-11-29",
+    "priorDays": [
+      "2026-11-22",
+      "2026-11-15",
+      "2026-11-08",
+      "2026-11-01"
+    ],
+    "raw": {
+      "actual": 14905,
+      "expected": 15427.25
+    },
+    "segment": {
+      "actual": 361,
+      "expected": 406.75,
+      "shareActual": 0.024220060382422005,
+      "shareExpected": 0.026365684097943574
+    },
+    "exSegment": {
+      "actual": 14544,
+      "expected": 15020.5
+    }
+  },
+  "sessionsExSegmentLine": "sessions ex Singapore (direct) (E216, GA4): raw 14,905 vs 15,427 (-3.4%) → ex-segment 14,544 vs 15,021 (-3.2%) · segment 361 = 2.42% of the day (controls 2.64%, 4 same weekdays)",
+  "sessionsExSegmentRpm": {
+    "actual": 25.266089108910894,
+    "expected": 19.423121733630705,
+    "mixPredictedRpmDelta": 0.002203726471507572,
+    "exSegmentRpmDelta": 0.30082534905618297,
+    "read": "rate"
+  },
+  "sessionsExSegmentRpmLine": "ex-segment RPM (E216; Mediavine revenue ÷ GA4 sessions ex Singapore (direct)): $25.27 vs $19.42 (+30.1%) · mix alone predicts raw RPM +0.2% → rate (mix band ±1%)"
+}

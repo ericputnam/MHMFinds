@@ -20,8 +20,11 @@ import type { Mod } from '../../../lib/api';
 import type { CreatorPageData } from '../../../lib/creators';
 import type { RelatedCreator } from '../../../lib/creatorHubRelated';
 import type { CreatorHubLink } from '../../../lib/creatorHubLinks';
+import type { CreatorOfficialLink } from '../../../lib/creatorOfficialLinks';
+import { trackCreatorLinkClick } from '../../../lib/analytics/gtag';
 import { creatorHref } from '../../../lib/creatorSlug';
 import { badgeHref } from '../../../lib/creatorBadge';
+import { reportHref } from '../../../lib/creatorPageReport';
 import { CreatorClaimCard } from '../../../components/creator/CreatorClaimCard';
 import { GRID_FAVORITE_SOURCES } from '../../../lib/capture/gridFavorite';
 import { useGridFavoriteCapture } from '../../../lib/capture/useGridFavoriteCapture';
@@ -33,9 +36,16 @@ interface CreatorPageClientProps {
   related?: RelatedCreator[];
   /** Server-resolved collection hubs the creator's mods are listed in (E292). */
   hubs?: CreatorHubLink[];
+  /** Server-derived official off-site links: Patreon / Tumblr / TSR / own site (E435). */
+  officialLinks?: CreatorOfficialLink[];
 }
 
-export default function CreatorPageClient({ data, related = [], hubs = [] }: CreatorPageClientProps) {
+export default function CreatorPageClient({
+  data,
+  related = [],
+  hubs = [],
+  officialLinks = [],
+}: CreatorPageClientProps) {
   const [mods] = useState<Mod[]>(data.mods);
   const [favorites, setFavorites] = useState<string[]>([]);
   useGridFavoriteIds(setFavorites); // signed-in: fill the hearts of mods already saved
@@ -108,10 +118,12 @@ export default function CreatorPageClient({ data, related = [], hubs = [] }: Cre
             </p>
             <h1 className="text-4xl md:text-5xl font-bold text-white mb-3 tracking-tight flex items-center gap-3 flex-wrap">
               {data.displayName}
-              {/* Validated-creator marker (E269): fed by CreatorProfile.isVerified
-                  through pageProfileFrom() — an existing field, no schema change.
+              {/* Validated-creator marker (E269). Since 2026-11-22 it needs both:
+                  the page is owned (CreatorProfile.isVerified through
+                  pageProfileFrom()) AND the owner proved an official account
+                  or an admin vouched (identityVerified, from creator_proofs).
                   Icon + visible label so the mark reads without a tooltip. */}
-              {data.profile?.isVerified && (
+              {data.profile?.isVerified && data.identityVerified && (
                 <span
                   className="inline-flex items-center gap-1 text-sims-blue text-sm font-semibold tracking-wide"
                   data-testid="creator-verified-mark"
@@ -142,6 +154,37 @@ export default function CreatorPageClient({ data, related = [], hubs = [] }: Cre
                 </a>
               </p>
             )}
+            {/* Official links (E435, Nova): the creator's own Patreon / Tumblr /
+                TSR / site, derived server-side from the mods' download and
+                source URLs (lib/creatorOfficialLinks.ts). A child of the hero
+                <header>, never inside the ad anchor; not a capture surface. */}
+            {officialLinks.length > 0 && (
+              <p className="mt-2 text-sm text-slate-400" data-testid="creator-official-links">
+                Find {data.displayName} on{' '}
+                {officialLinks.map((l, i) => (
+                  <React.Fragment key={l.href}>
+                    {i > 0 && <span className="text-slate-600"> · </span>}
+                    <a
+                      href={l.href}
+                      className="text-sims-pink hover:underline inline-flex items-center gap-1"
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      data-platform={l.platform}
+                      onClick={() =>
+                        trackCreatorLinkClick({
+                          creatorSlug: data.slug,
+                          platform: l.platform,
+                          linkHost: new URL(l.href).hostname,
+                        })
+                      }
+                    >
+                      {l.label}
+                      <ExternalLink size={12} />
+                    </a>
+                  </React.Fragment>
+                ))}
+              </p>
+            )}
             {/* Claim card (E122 → E144): the creator's "Claim this page" link
                 (claimHref carries the slug, E122) plus a fan-forward "Send them
                 this page" copy button. Lives in the hero, a child of <header>,
@@ -165,6 +208,20 @@ export default function CreatorPageClient({ data, related = [], hubs = [] }: Cre
                 data-testid="creator-badge-link"
               >
                 Get your &ldquo;Featured on MustHaveMods&rdquo; badge →
+              </a>
+            </p>
+            {/* Report this page (2026-11-29): the way to say a page is wrong or
+                was claimed by someone else. On every creator page, claimed or
+                not. A child of the hero <header>, never inside the ad anchor. */}
+            <p className="mt-2 text-xs text-slate-500">
+              Something wrong here?{' '}
+              <a
+                href={reportHref(data.slug)}
+                className="underline hover:text-sims-pink"
+                rel="nofollow"
+                data-testid="creator-report-link"
+              >
+                Report this page
               </a>
             </p>
           </div>

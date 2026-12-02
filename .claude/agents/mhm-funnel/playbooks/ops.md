@@ -20,6 +20,12 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-01 — E449 history self-healing fetch window
+- Tried: `funnel-history.ts` refetches from the oldest null day ≤60 d back (was fixed `daysAgo(9)`), 0-row vacuity guard, exit 4 naming finalized-age days still null (T0).
+- Before → after: 4 days (11-18→21) null for 11 d; 28d verdict frozen on 11-17 (sess 72.5%, rev 82.7%) → read-only backfill to 11-29: sess 73.8%, rev 94.0% (red). Test 6/6 red pre-fix.
+- Verdict: MORE DATA (read 2026-12-02).
+- Next time: any outage longer than a fixed refetch window strands the days not yet final when it began — key the window to the data's holes.
+
 ## 2026-11-04 — E331 preflight QUOTA kind
 - Tried: `preflight_diagnosis` gets a QUOTA kind (api_error_status 429 or "out of usage credits" text, checked before AUTH), excerpt falls back to `api_error_status=N: .result`, then the raw redacted stdout tail, then byte counts — never empty; degraded digest names QUOTA as an operator action (T0 tooling).
 - Before → after: real 11-03 file → `OTHER|` (0-char excerpt) pre-fix → `QUOTA|api_error_status=429: You're out of usage credits…` (148 chars); `runner-preflight-diagnosis.test.ts` 9/9, 9 red pre-fix. Run success 14d 64.3%.
@@ -74,14 +80,8 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 - Verdict: MORE DATA (read 2026-10-18).
 - Next time: dated blocks are now ~2.7 KB per two days, so one rotation buys about one day. The nightly compound script should rotate before it writes, with `wc -c` as its own exit gate.
 
-## 2026-10-16 — E222
-- Tried: liveness RAN-UNLANDED + runner digest-land + Quinn stdout to operator logs/ (T0, #318 38885f4).
-- Before → after: 10-16 window 3 MISSED → 2 MISSED + 1 RAN-UNLANDED; tests 6/8 + 4/4 red pre-fix; Ops share 6/41 = 14.6%.
-- Verdict: MORE DATA (read 2026-10-23).
-- Next time: the stdout that explains why a session ended must outlive its worktree. (Entry written by Quinn from Ops's report: Edit was denied in Ops's run.)
-
 _Seeded 2026-09-22 from Quinn's playbook: ledger/runner/monitor learnings
 moved here because plumbing is now Ops's, not Quinn's. Full originals in
 `archive/playbooks/quinn-2026-09.md` and the live `playbooks/quinn.md`._
 
-_Older entries live verbatim in `archive/playbooks/ops-2026-09.md` (up to 09-29) and `archive/playbooks/ops-2026-10.md` (09-30→10-02 moved 10-18; 10-03/10-04 moved 10-21; 10-07/10-13 moved 10-23); nothing deleted._
+_Older entries live verbatim in `archive/playbooks/ops-2026-09.md` (up to 09-29) and `archive/playbooks/ops-2026-10.md` (09-30→10-02 moved 10-18; 10-03/10-04 moved 10-21; 10-07/10-13 moved 10-23; 10-16 E222 moved 12-01); nothing deleted._

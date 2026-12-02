@@ -10,17 +10,21 @@ import {
   parseReviewAction,
   planPromotion,
   planRejection,
+  planRevocation,
   promotionData,
+  revocationData,
   seedHandleFor,
   seedHolderWhere,
 } from '@/lib/creatorClaimReview';
+import { adminProofUpsert } from '@/lib/creatorProofStore';
+import { resolveReportsForSlug } from '@/lib/creatorPageReportStore';
 
 export const dynamic = 'force-dynamic';
 
 /**
  * POST /api/admin/creator-claims/[id]/ (Nova, E129)
  *
- * body { action: 'promote', slug?: string }  → the pending profile's handle
+ * body { action: 'promote', slug?: string, grantBadge?: true }  → the pending profile's handle
  *   becomes the public creator slug, so /creator/<slug>/ (which joins
  *   CreatorProfile on handle === slug) now shows the claimant's profile,
  *   and the row is set isVerified (E151) — the page gates the verified
@@ -30,10 +34,21 @@ export const dynamic = 'force-dynamic';
  *   (409). A handle held by a seed profile (placeholder account, never
  *   signed in) is freed instead: the seed row is renamed to seed-<handle>
  *   in the same transaction and keeps its mods (E166).
+ *   `grantBadge: true` also records an admin identity proof, which is what
+ *   the public "Verified creator" badge is gated on (lib/creatorProof.ts).
+ *   Without it the badge appears only if the claimant proved an official
+ *   link themselves.
  * body { action: 'reject', reason?: string } → the pending profile is
  *   deleted, unless mods already link to it (409).
  *
- * Neither action touches User.isCreator or the claimant's submissions —
+ * body { action: 'revoke', reason: string } → the inverse of promote, for a
+ *   live claim that turned out to be wrong: the profile's handle moves to
+ *   revoked-<slug>-<id8> and isVerified is cleared, its identity proofs for
+ *   the slug are deleted, a seed profile that promotion moved aside gets the
+ *   slug back, and open reports about the page are closed. One transaction.
+ *   Mods linked to the profile are left alone and counted in the response.
+ *
+ * No action touches User.isCreator or the claimant's submissions —
  * those stay in their existing admin screens. Every action writes an
  * AdminAuditLog row (best-effort; a log failure never undoes the review).
  */
@@ -57,10 +72,20 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
 
     const profile = await prisma.creatorProfile.findUnique({
       where: { id: params.id },
-      select: { id: true, handle: true, _count: { select: { mods: true } } },
+      select: {
+        id: true,
+        handle: true,
+        userId: true,
+        user: { select: { email: true, _count: { select: { accounts: true } } } },
+        _count: { select: { mods: true } },
+      },
     });
     if (!profile) {
       return NextResponse.json({ error: 'Claim not found' }, { status: 404 });
+    }
+
+    if (action.action === 'revoke') {
+      return revoke(session.user.id, profile, action.reason);
     }
 
     if (action.action === 'promote') {
@@ -118,6 +143,12 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
           data: promotionData(decision.handle),
         })
       );
+      // The "Verified creator" badge is separate from owning the page: it needs
+      // a matched identity proof. An admin who knows the claimant some other
+      // way can grant it here; it lands or rolls back with the promotion.
+      if (action.grantBadge) {
+        writes.push(adminProofUpsert(profile.userId, decision.handle, session.user.id));
+      }
 
       try {
         await prisma.$transaction(writes);
@@ -135,6 +166,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
         fromHandle: profile.handle,
         toHandle: decision.handle,
         isVerified: 'true',
+        badgeGrantedByAdmin: action.grantBadge ? 'true' : 'false',
         displacedSeedProfileId: decision.displaceSeed?.profileId ?? null,
         displacedSeedHandle: decision.displaceSeed?.toHandle ?? null,
       });
@@ -169,9 +201,111 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
   }
 }
 
+/**
+ * Take a live creator page away from the account that claimed it. Every
+ * write re-asserts what the plan read, so a stale request changes nothing.
+ */
+async function revoke(
+  adminUserId: string | undefined,
+  profile: {
+    id: string;
+    handle: string;
+    userId: string;
+    user: { email: string | null; _count: { accounts: number } } | null;
+    _count: { mods: number };
+  },
+  reason: string
+): Promise<NextResponse> {
+  // Emails are reduced to a boolean here; none leaves this function.
+  const holder = {
+    id: profile.id,
+    placeholderAccount: isPlaceholderAccountEmail(profile.user?.email ?? null),
+    oauthAccounts: profile.user?._count.accounts ?? 0,
+  };
+  const seedRow = await prisma.creatorProfile.findUnique({
+    where: { handle: seedHandleFor(profile.handle) },
+    select: { id: true, user: { select: { email: true, _count: { select: { accounts: true } } } } },
+  });
+  const displacedSeed = seedRow
+    ? {
+        id: seedRow.id,
+        placeholderAccount: isPlaceholderAccountEmail(seedRow.user?.email ?? null),
+        oauthAccounts: seedRow.user?._count.accounts ?? 0,
+      }
+    : null;
+  const decision = planRevocation({ profileId: profile.id, currentHandle: profile.handle, holder, displacedSeed });
+  if (!decision.ok) {
+    return NextResponse.json({ error: decision.error }, { status: decision.status });
+  }
+
+  let proofsRemoved = 0;
+  let seedRestored = false;
+  let reportsClosed: number | null = 0;
+  try {
+    const result = await prisma.$transaction(async (tx) => {
+      // The handle in the filter is what makes this a no-op for a stale request.
+      const moved = await tx.creatorProfile.updateMany({
+        where: { id: profile.id, handle: decision.slug },
+        data: revocationData(decision.toHandle),
+      });
+      if (moved.count !== 1) return null;
+      const proofs = await tx.creatorProof.deleteMany({ where: { userId: profile.userId, slug: decision.slug } });
+      let restored = 0;
+      if (decision.restoreSeed) {
+        const back = await tx.creatorProfile.updateMany({
+          where: { id: decision.restoreSeed.profileId, handle: decision.restoreSeed.fromHandle, ...seedHolderWhere() },
+          data: { handle: decision.slug },
+        });
+        restored = back.count;
+      }
+      return { proofs: proofs.count, restored };
+    });
+    if (!result) {
+      return NextResponse.json({ error: 'Claim changed while reviewing; reload' }, { status: 409 });
+    }
+    proofsRemoved = result.proofs;
+    seedRestored = result.restored === 1;
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      return NextResponse.json({ error: 'Handle changed while reviewing; reload' }, { status: 409 });
+    }
+    throw error;
+  }
+
+  // Outside the transaction on purpose: the reports table is newer than the
+  // claim tables, and a revoke must not fail because reports could not be
+  // closed. null = could not run; the admin screen says so.
+  try {
+    reportsClosed = (await resolveReportsForSlug(decision.slug, adminUserId)).count;
+  } catch (error) {
+    console.error('creator-claim revoke: closing reports failed:', error);
+    reportsClosed = null;
+  }
+
+  await audit(adminUserId, 'revoke', profile.id, {
+    fromHandle: decision.slug,
+    toHandle: decision.toHandle,
+    reason,
+    proofsRemoved: String(proofsRemoved),
+    restoredSeedProfileId: seedRestored ? decision.restoreSeed!.profileId : null,
+    reportsClosed: reportsClosed === null ? null : String(reportsClosed),
+    linkedMods: String(profile._count.mods),
+  });
+  return NextResponse.json({
+    success: true,
+    slug: decision.slug,
+    page: `/creator/${decision.slug}/`,
+    revokedHandle: decision.toHandle,
+    proofsRemoved,
+    seedRestored,
+    reportsClosed,
+    linkedMods: profile._count.mods,
+  });
+}
+
 async function audit(
   userId: string | undefined,
-  action: 'promote' | 'reject',
+  action: 'promote' | 'reject' | 'revoke',
   resourceId: string,
   details: Record<string, string | null>
 ): Promise<void> {

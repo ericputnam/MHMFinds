@@ -24,12 +24,16 @@ import { HEELS_THEME, isHeelsTitle } from '../heelsThemeRules';
 import { SANRIO_THEME, isSanrioTitle } from '../sanrioThemeRules';
 import { HEADWEAR_THEME, isHeadwearTitle } from '../headwearThemeRules';
 import { VICTORIAN_THEME, isVictorianTitle } from '../victorianThemeRules';
+import { NURSERY_THEME, isNurseryTitle } from '../nurseryThemeRules';
+import { LIVING_ROOM_THEME, isLivingRoomTitle } from '../livingRoomThemeRules';
 import { CHRISTMAS_THEME, isChristmasTitle } from '../christmasThemeRules';
+import { WINTER_THEME, isWinterTitle } from '../winterThemeRules';
 import { PIERCING_THEME, isPiercingTitle } from '../piercingThemeRules';
 import { HOLIDAYS_CONTENT_TYPE, isHolidaysTitle } from '../holidaysContentTypeRules';
 import { LOT_CONTENT_TYPE, LOT_TITLE_KEYWORDS } from '../lotContentTypeRules';
 import { ACCESSORIES_CONTENT_TYPE, ACCESSORIES_TITLE_KEYWORDS } from '../accessoriesContentTypeRules';
 import { UI_PRESET_CONTENT_TYPE, isUiPresetTitle } from '../uiPresetRules';
+import { CAREER_CONTENT_TYPE, isCareerTitle } from '../careerContentTypeRules';
 
 // ============================================
 // TYPES
@@ -575,11 +579,12 @@ const ROOM_THEME_RULES: RoomThemeRule[] = [
   // entry ('bedroom', 'bed room', 'sleeping', ... over title + description)
   // left the theme 37.3% title-supported (195 of 523 rows) — 133 of them
   // whole house builds, 26 pose packs, and "Sleeping Animation Pack".
-  {
-    keywords: ['living room', 'livingroom', 'living-room', 'lounge', 'family room',
-               'sitting room', 'den'],
-    theme: 'living-room',
-  },
+  // `living-room` is deliberately NOT a keyword rule here: it is derived from
+  // the TITLE only by `lib/livingRoomThemeRules.ts` (Rowan, 2026-11-17, E425).
+  // The old entry ('living room', 'lounge', 'family room', 'sitting room',
+  // 'den', ... as SUBSTRINGS of title + description; 'den' matched "garden"
+  // and "Denim") left the theme 7.7% title-supported (112 of 1,459 rows) —
+  // "Tus & Lus Slippers" at card #1.
   {
     keywords: ['dining room', 'diningroom', 'dining-room', 'dining area', 'eating area'],
     theme: 'dining-room',
@@ -598,10 +603,11 @@ const ROOM_THEME_RULES: RoomThemeRule[] = [
                'child bedroom', 'childrens room', "children's room", 'playroom', 'play room'],
     theme: 'kids-room',
   },
-  {
-    keywords: ['nursery', 'baby room', 'infant room', 'newborn', 'toddler room'],
-    theme: 'nursery',
-  },
+  // `nursery` is deliberately NOT a keyword rule here: it is derived from the
+  // TITLE only by `lib/nurseryThemeRules.ts` (Rowan, 2026-11-13, E404). The
+  // old entry ('nursery', 'baby room', 'infant room', 'newborn', 'toddler
+  // room' over title + description) left the theme 45.0% title-supported
+  // (45 of 100 rows) — a pregnancy overhaul mod at card #5.
 ];
 
 // ============================================
@@ -740,6 +746,20 @@ export function detectContentTypeWithConfidence(
       confidence: 'high',
       matchedKeywords: [UI_PRESET_CONTENT_TYPE],
       reasoning: 'Title names a GShade/ReShade preset (title-only rule)',
+    };
+  }
+  // E438 (2026-11-19): a career mod is `career` on the TITLE alone
+  // (lib/careerContentTypeRules.ts). Checked before the keyword rules because
+  // the `gameplay-mod` rule lists `career` as a keyword and would win on it,
+  // and because a shared blog description ("…your Sim's bakery career…") must
+  // never type counters and clutter as careers. The rule's own veto words
+  // keep "Careers – Police Uniform Male" with the CAS rules.
+  if (isCareerTitle(title)) {
+    return {
+      contentType: CAREER_CONTENT_TYPE,
+      confidence: 'high',
+      matchedKeywords: [CAREER_CONTENT_TYPE],
+      reasoning: 'Title names a career mod (title-only rule)',
     };
   }
   const result = detectWithRules(title, description, SORTED_RULES);
@@ -1181,6 +1201,22 @@ export function detectRoomThemesWithConfidence(
     hasHighConfidenceMatch = true;
   }
 
+  // Nursery theme — title only, whole words (E404; see lib/nurseryThemeRules.ts).
+  // Never add it back to ROOM_THEME_RULES: those also read the shared description.
+  if (isNurseryTitle(title) && !detectedThemes.includes(NURSERY_THEME)) {
+    detectedThemes.push(NURSERY_THEME);
+    allMatchedKeywords.push(NURSERY_THEME);
+    hasHighConfidenceMatch = true;
+  }
+
+  // Living-room theme — title only, whole words (E425; see lib/livingRoomThemeRules.ts).
+  // Never add it back to ROOM_THEME_RULES: those also read the shared description.
+  if (isLivingRoomTitle(title) && !detectedThemes.includes(LIVING_ROOM_THEME)) {
+    detectedThemes.push(LIVING_ROOM_THEME);
+    allMatchedKeywords.push(LIVING_ROOM_THEME);
+    hasHighConfidenceMatch = true;
+  }
+
   // Victorian theme — title only, whole words (E393; see lib/victorianThemeRules.ts).
   if (isVictorianTitle(title) && !detectedThemes.includes(VICTORIAN_THEME)) {
     detectedThemes.push(VICTORIAN_THEME);
@@ -1199,6 +1235,13 @@ export function detectRoomThemesWithConfidence(
   if (isChristmasTitle(title) && !detectedThemes.includes(CHRISTMAS_THEME)) {
     detectedThemes.push(CHRISTMAS_THEME);
     allMatchedKeywords.push(CHRISTMAS_THEME);
+    hasHighConfidenceMatch = true;
+  }
+
+  // Winter theme — title only, whole words (E448; see lib/winterThemeRules.ts).
+  if (isWinterTitle(title) && !detectedThemes.includes(WINTER_THEME)) {
+    detectedThemes.push(WINTER_THEME);
+    allMatchedKeywords.push(WINTER_THEME);
     hasHighConfidenceMatch = true;
   }
 
@@ -1222,5 +1265,5 @@ export function getSupportedRoomThemes(): string[] {
   // Title-only themes live outside ROOM_THEME_RULES; list them too, or moving
   // a theme to its own rule file silently drops it from this list (bedroom
   // was missing here from #170 until 2026-09-25).
-  return [...ROOM_THEME_RULES.map(rule => rule.theme), BEDROOM_THEME, KITCHEN_THEME, BATHROOM_THEME, WEDDING_THEME, GALLERY_POSE_THEME, PIERCING_THEME, PLUMBOB_THEME, HEELS_THEME, SANRIO_THEME, HEADWEAR_THEME, VICTORIAN_THEME].sort();
+  return [...ROOM_THEME_RULES.map(rule => rule.theme), BEDROOM_THEME, KITCHEN_THEME, BATHROOM_THEME, WEDDING_THEME, GALLERY_POSE_THEME, PIERCING_THEME, PLUMBOB_THEME, HEELS_THEME, SANRIO_THEME, HEADWEAR_THEME, VICTORIAN_THEME, NURSERY_THEME, LIVING_ROOM_THEME].sort();
 }

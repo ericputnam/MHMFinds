@@ -64,6 +64,7 @@ import {
   formatPaidByAmount,
   ga4DateKey,
   meanDailyUsers,
+  pickPatreonPaid,
   summarizePatreonMembers,
   type MeanDailyUsers,
   type PatreonMemberAttrs,
@@ -73,6 +74,8 @@ import { requireProjectDir } from './project-dir-guard';
 import { externalWindowNotes } from './channel-external-windows';
 import { directExSegment, directExSegmentRow, headlineExSegment, headlineExSegmentLine, segmentDimensionFilter, DIRECT_EX_SEGMENT_CHANNEL, HEADLINE_EX_SEGMENT_DAYS, type DirectExSegment, type HeadlineExSegmentResult, type HistoryDayLike } from './scoreboard-segment-lib';
 import type { SessionsByDate } from './revenue-guardrail-lib';
+import { classifyChannel } from './scoreboard-channel-lib';
+import { rpmLegs, splitWindows, formatRpmLegsLine, type RpmLegs } from './scoreboard-rpm-legs-lib';
 
 // E215: MHM_PROJECT_DIR unset + running from a worktree used to write into the operator's checkout
 // (2 of 7 agents on 2026-10-14). The guard refuses with exit 2 instead of guessing.
@@ -85,7 +88,6 @@ const GSC_SITE = process.env.GSC_SITE ?? 'sc-domain:musthavemods.com';
 const PATREON_URL = 'https://www.patreon.com/MustHaveModsOfficial';
 const WP_API = 'https://blog.musthavemods.com/wp-json/wp/v2';
 const PINNER_ENV = process.env.MHM_UTILS_ENV ?? join(homedir(), 'java_projects', 'MHMUtils', '.env');
-const AI_REFERRERS = ['chatgpt', 'perplexity', 'copilot', 'gemini', 'claude', 'openai', 'bing.com/chat', 'you.com'];
 
 type Section<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -229,20 +231,11 @@ async function pullGa4(): Promise<Ga4Data> {
       const med = (row.dimensionValues?.[1]?.value ?? '').toLowerCase();
       const n = Number(row.metricValues?.[0]?.value ?? 0);
       total += n;
-      let ch = 'other';
-      if (src.includes('pinterest')) ch = 'pinterest';
-      else if (src === 'google' && med === 'organic') ch = 'google_organic';
-      else if (src === 'bing' && med === 'organic') ch = 'bing_organic';
-      else if (src === '(direct)') ch = 'direct';
-      else if (src.includes('tumblr')) ch = 'tumblr';
-      else if (src.includes('reddit')) ch = 'reddit';
-      else if (med === 'organic') ch = 'other_search';
-      else if (med === 'email' || src.includes('sendgrid')) ch = 'email';
-      if (AI_REFERRERS.some((a) => src.includes(a)) || med.includes('ai')) {
-        ch = 'ai_referral';
-        ai += n;
-      }
-      channels[ch] = (channels[ch] ?? 0) + n;
+      // E409: rule lives in scoreboard-channel-lib.ts (pure, tested). Bing-syndicated
+      // search referrals (*.search.yahoo.com, cn.bing.com, ntp.msn.com) read as other_search.
+      const cls = classifyChannel(src, med);
+      if (cls.ai) ai += n;
+      channels[cls.channel] = (channels[cls.channel] ?? 0) + n;
     }
     return { channels, ai, total };
   }
@@ -464,6 +457,8 @@ interface MvData {
   revenue28d: number; revenuePrev28d: number; rpm28d: number;
   health: Record<string, unknown>;
   tokenDaysLeft: number | null;
+  /** E424: session RPM = imp/session × CPM, 7d vs prev 7d, from the same daily rows; carries the E416 falsifier state. */
+  rpmLegs: RpmLegs;
 }
 
 async function pullMediavine(): Promise<MvData> {
@@ -473,21 +468,25 @@ async function pullMediavine(): Promise<MvData> {
   const latest = [...(recent.earnings ?? [])].reverse().find((r) => Number(r.revenue) > 0 && Number(r.sessions) > 0);
   const latestDay = latest ? String(latest.date).slice(0, 10).replace(/\//g, '-') : null;
   const end = latestDay ? ([1, 2, 3, 4, 5, 6, 7].find((n) => daysAgo(n) === latestDay) ?? 1) : 1;
-  const [l7, p7, l28, p28, health] = await Promise.all([
+  const [l7, p7, l28, p28, health, daily14] = await Promise.all([
     client.metricsSummary(daysAgo(end + 6), daysAgo(end)),
     client.metricsSummary(daysAgo(end + 13), daysAgo(end + 7)),
     client.metricsSummary(daysAgo(end + 27), daysAgo(end)),
     client.metricsSummary(daysAgo(end + 55), daysAgo(end + 28)),
     client.healthCheckStatus() as Promise<{ health_check?: Record<string, unknown> }>,
+    client.earnings(daysAgo(end + 13), daysAgo(end)),
   ]);
   const hc = { ...(health.health_check ?? {}) };
   for (const k of ['site_id', 'created_at', 'updated_at']) delete hc[k];
+  // E424: the two 7d windows are matched by date against the anchored end, never by row position.
+  const windows = splitWindows(daily14.earnings ?? [], daysAgo(end));
   return {
     latestDay,
     revenue7d: l7.revenue, revenuePrev7d: p7.revenue, rpm7d: l7.session_rpm, rpmPrev7d: p7.session_rpm, sessions7d: l7.sessions,
     revenue28d: l28.revenue, revenuePrev28d: p28.revenue, rpm28d: l28.session_rpm,
     health: hc,
     tokenDaysLeft: tokenDaysRemaining(jwt),
+    rpmLegs: rpmLegs(windows.cur, windows.prev),
   };
 }
 
@@ -1106,7 +1105,20 @@ async function main() {
   const month = today.slice(0, 7);
   const ownedTarget = targets?.targets?.weekly?.ownedAudienceNetAdds?.[month] ?? null;
   const nonAdTarget = targets?.targets?.monthly?.nonAdRevenue?.[month] ?? null;
-  const nonAdRevenue = (patreon.ok && patreon.data.grossMonthlyUsd != null ? patreon.data.grossMonthlyUsd : 0) + (db.ok ? db.data.affiliateEarnings30d : 0);
+  // E403: the Members API is the paid count; the public tier counter is a fallback only
+  // (E392 — it read 69 / $179 while the API read 54 / $138.50). Unmeasured → null (E126).
+  const patreonPaid = pickPatreonPaid(
+    patreonApi.ok ? { ok: true, paid: patreonApi.data.paid, grossMonthlyUsd: patreonApi.data.grossMonthlyUsd } : null,
+    patreon.ok ? { ok: true, paidPatrons: patreon.data.paidPatrons, grossMonthlyUsd: patreon.data.grossMonthlyUsd } : null,
+  );
+  const nonAdRevenue: number | null =
+    patreonPaid.grossMonthlyUsd != null && db.ok ? Math.round((patreonPaid.grossMonthlyUsd + db.data.affiliateEarnings30d) * 100) / 100 : null;
+  const nonAdSourceLabel =
+    patreonPaid.source === 'members-api'
+      ? `Patreon Members API ${patreonPaid.paid ?? '?'} paid${patreon.ok && patreon.data.grossMonthlyUsd != null ? `; public counter ${money(patreon.data.grossMonthlyUsd)} not used, E392` : ''}`
+      : patreonPaid.source === 'public-page'
+        ? `Patreon public counter — Members API unavailable, overstates paid (E392)`
+        : 'Patreon unavailable';
 
   // --- long-range / product health (E-audit, 2026-09-22): each derived value
   // degrades to null independently when either of its inputs is unavailable —
@@ -1192,7 +1204,7 @@ async function main() {
 
   // --- markdown
   let md = `# Funnel scoreboard — ${today}\n\n`;
-  md += `**Headline:** owned-audience adds 7d **${ownedAdds7d ?? '?'}**${ownedTarget ? ` (target ${ownedTarget}/wk)` : ''} · non-ad revenue **${money(nonAdRevenue)}/mo gross**${nonAdTarget ? ` (target ${money(nonAdTarget)})` : ''} · Mediavine 28d **${mv.ok ? money(mv.data.revenue28d) : '?'}** ${mv.ok ? `(${pct(mv.data.revenue28d, mv.data.revenuePrev28d)} vs prior)` : ''}\n\n`;
+  md += `**Headline:** owned-audience adds 7d **${ownedAdds7d ?? '?'}**${ownedTarget ? ` (target ${ownedTarget}/wk)` : ''} · non-ad revenue **${nonAdRevenue != null ? money(nonAdRevenue) : '?'}/mo gross** (${nonAdSourceLabel})${nonAdTarget ? ` (target ${money(nonAdTarget)})` : ''} · Mediavine 28d **${mv.ok ? money(mv.data.revenue28d) : '?'}** ${mv.ok ? `(${pct(mv.data.revenue28d, mv.data.revenuePrev28d)} vs prior)` : ''}\n\n`;
   md += `## Flags\n\n${flags.length ? flags.map((f) => `- ${f}`).join('\n') : '- 🟢 none'}\n\n`;
 
   md += `## Audience (GA4 ${ga4.ok ? ga4.data.window : ''})\n\n`;
@@ -1224,7 +1236,8 @@ async function main() {
     md += `| Window | Revenue | Δ | Session RPM | Sessions |\n|---|--:|--:|--:|--:|\n`;
     md += `| 7d | ${money(m.revenue7d)} | ${pct(m.revenue7d, m.revenuePrev7d)} | ${money(m.rpm7d)} (prev ${money(m.rpmPrev7d)}) | ${num(m.sessions7d)} |\n`;
     md += `| 28d | ${money(m.revenue28d)} | ${pct(m.revenue28d, m.revenuePrev28d)} | ${money(m.rpm28d)} | |\n\n`;
-    md += `- Health: ${Object.entries(m.health).map(([k, v]) => `${k}=${String(v)}`).join(' · ') || 'n/a'}\n\n`;
+    md += `- Health: ${Object.entries(m.health).map(([k, v]) => `${k}=${String(v)}`).join(' · ') || 'n/a'}\n`;
+    md += `${formatRpmLegsLine(m.rpmLegs)}\n\n`;
   } else md += `_unavailable: ${errOf(mv)}_\n\n`;
 
   md += `## Owned audience & engagement (production DB)\n\n`;
@@ -1312,7 +1325,7 @@ async function main() {
 
   const json = {
     date: today,
-    headline: { ownedAdds7d, ownedTargetWeekly: ownedTarget, nonAdRevenueMonthlyGross: nonAdRevenue, nonAdTarget, mediavine28d: mv.ok ? mv.data.revenue28d : null, mediavine28dPrev: mv.ok ? mv.data.revenuePrev28d : null },
+    headline: { ownedAdds7d, ownedTargetWeekly: ownedTarget, nonAdRevenueMonthlyGross: nonAdRevenue, nonAdSource: patreonPaid.source, nonAdTarget, mediavine28d: mv.ok ? mv.data.revenue28d : null, mediavine28dPrev: mv.ok ? mv.data.revenuePrev28d : null },
     flags, ga4, gsc, mediavine: mv,
     headlineExSegment28d: headlineExSeg.ok ? headlineExSeg.value : { unavailable: headlineExSeg.why }, db, patreon, patreonApi, wordpress: wp, pinner,
     longRange: {

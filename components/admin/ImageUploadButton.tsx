@@ -71,7 +71,7 @@ export function ImageUploadButton({
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={uploading}
-        className="flex items-center justify-center gap-2 whitespace-nowrap px-4 py-3 bg-slate-700 hover:bg-slate-600 disabled:opacity-60 text-white rounded-lg transition-colors"
+        className="iub-btn flex items-center justify-center gap-2 whitespace-nowrap px-4 py-3 bg-slate-700 hover:bg-slate-600 disabled:opacity-60 text-white rounded-lg transition-colors"
       >
         {uploading ? (
           <Loader2 className="h-5 w-5 animate-spin" />

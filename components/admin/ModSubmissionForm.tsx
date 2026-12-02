@@ -203,7 +203,7 @@ export function ModSubmissionForm({
     <>
       {/* Error Message */}
       {error && (
-        <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4">
+        <div className="msf-err bg-red-500/10 border border-red-500/20 rounded-xl p-4">
           <p className="text-red-500">{error}</p>
         </div>
       )}
@@ -211,12 +211,12 @@ export function ModSubmissionForm({
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Basic Information */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-          <h2 className="text-xl font-bold text-white mb-6">Basic Information</h2>
+        <div className="msf-sec bg-slate-900 border border-slate-800 rounded-xl p-6">
+          <h2 className="msf-h text-xl font-bold text-white mb-6">Basic Information</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Title */}
             <div className="md:col-span-2">
-              <label className="block text-sm font-semibold text-slate-300 mb-2">
+              <label className="msf-lbl block text-sm font-semibold text-slate-300 mb-2">
                 Title <span className="text-red-500">*</span>
               </label>
               <input
@@ -224,14 +224,14 @@ export function ModSubmissionForm({
                 required
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
+                className="msf-in w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
                 placeholder="Enter mod title"
               />
             </div>
 
             {/* Short Description */}
             <div className="md:col-span-2">
-              <label className="block text-sm font-semibold text-slate-300 mb-2">
+              <label className="msf-lbl block text-sm font-semibold text-slate-300 mb-2">
                 Short Description <span className="text-red-500">*</span>
               </label>
               <input
@@ -239,7 +239,7 @@ export function ModSubmissionForm({
                 required
                 value={formData.shortDescription}
                 onChange={(e) => setFormData({ ...formData, shortDescription: e.target.value })}
-                className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
+                className="msf-in w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
                 placeholder="Brief one-line description"
                 maxLength={150}
               />
@@ -247,7 +247,7 @@ export function ModSubmissionForm({
 
             {/* Description */}
             <div className="md:col-span-2">
-              <label className="block text-sm font-semibold text-slate-300 mb-2">
+              <label className="msf-lbl block text-sm font-semibold text-slate-300 mb-2">
                 Full Description <span className="text-red-500">*</span>
               </label>
               <textarea
@@ -255,14 +255,14 @@ export function ModSubmissionForm({
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={6}
-                className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent resize-none"
+                className="msf-in w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent resize-none"
                 placeholder="Detailed description of the mod"
               />
             </div>
 
             {/* Author */}
             <div>
-              <label className="block text-sm font-semibold text-slate-300 mb-2">
+              <label className="msf-lbl block text-sm font-semibold text-slate-300 mb-2">
                 Author/Creator <span className="text-red-500">*</span>
               </label>
               <input
@@ -270,20 +270,20 @@ export function ModSubmissionForm({
                 required
                 value={formData.author}
                 onChange={(e) => setFormData({ ...formData, author: e.target.value })}
-                className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
+                className="msf-in w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
                 placeholder="Creator name"
               />
             </div>
 
             {/* Source */}
             <div>
-              <label className="block text-sm font-semibold text-slate-300 mb-2">
+              <label className="msf-lbl block text-sm font-semibold text-slate-300 mb-2">
                 Source Platform
               </label>
               <select
                 value={formData.source}
                 onChange={(e) => setFormData({ ...formData, source: e.target.value })}
-                className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
+                className="msf-in w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
               >
                 <option value="Manual">Manual Entry</option>
                 <option value="Patreon">Patreon</option>
@@ -297,14 +297,14 @@ export function ModSubmissionForm({
 
             {/* Category */}
             <div>
-              <label className="block text-sm font-semibold text-slate-300 mb-2">
+              <label className="msf-lbl block text-sm font-semibold text-slate-300 mb-2">
                 Category <span className="text-red-500">*</span>
               </label>
               <select
                 required
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
+                className="msf-in w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -316,13 +316,13 @@ export function ModSubmissionForm({
 
             {/* Game Version */}
             <div>
-              <label className="block text-sm font-semibold text-slate-300 mb-2">
+              <label className="msf-lbl block text-sm font-semibold text-slate-300 mb-2">
                 Game Version
               </label>
               <select
                 value={formData.gameVersion}
                 onChange={(e) => setFormData({ ...formData, gameVersion: e.target.value })}
-                className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
+                className="msf-in w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
               >
                 {GAME_VERSIONS.map((version) => (
                   <option key={version} value={version}>
@@ -334,27 +334,27 @@ export function ModSubmissionForm({
 
             {/* Mod Version */}
             <div>
-              <label className="block text-sm font-semibold text-slate-300 mb-2">
+              <label className="msf-lbl block text-sm font-semibold text-slate-300 mb-2">
                 Mod Version
               </label>
               <input
                 type="text"
                 value={formData.version}
                 onChange={(e) => setFormData({ ...formData, version: e.target.value })}
-                className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
+                className="msf-in w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
                 placeholder="e.g., 1.0.0"
               />
             </div>
 
             {/* Currency */}
             <div>
-              <label className="block text-sm font-semibold text-slate-300 mb-2">
+              <label className="msf-lbl block text-sm font-semibold text-slate-300 mb-2">
                 Currency
               </label>
               <select
                 value={formData.currency}
                 onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
-                className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
+                className="msf-in w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
                 disabled={formData.isFree}
               >
                 <option value="USD">USD ($)</option>
@@ -366,12 +366,12 @@ export function ModSubmissionForm({
         </div>
 
         {/* URLs and Media */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-          <h2 className="text-xl font-bold text-white mb-6">URLs and Media</h2>
+        <div className="msf-sec bg-slate-900 border border-slate-800 rounded-xl p-6">
+          <h2 className="msf-h text-xl font-bold text-white mb-6">URLs and Media</h2>
           <div className="space-y-4">
             {canHost && (
               <div>
-                <p className="mb-2 text-sm font-semibold text-slate-300">
+                <p className="msf-lbl mb-2 text-sm font-semibold text-slate-300">
                   How do players get the mod? <span className="text-red-500">*</span>
                 </p>
                 <div role="radiogroup" aria-label="How players get the mod" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -388,7 +388,7 @@ export function ModSubmissionForm({
                       aria-checked={delivery === value}
                       disabled={loading}
                       onClick={() => chooseDelivery(value)}
-                      className={`flex items-start gap-3 rounded-lg border p-3 text-left transition-colors disabled:opacity-50 ${
+                      className={`msf-opt flex items-start gap-3 rounded-lg border p-3 text-left transition-colors disabled:opacity-50 ${
                         delivery === value
                           ? 'border-sims-pink bg-sims-pink/10'
                           : 'border-slate-700 bg-slate-800 hover:border-slate-500'
@@ -422,14 +422,14 @@ export function ModSubmissionForm({
             {/* Download URL: link mode only */}
             {!fileMode && (
               <div>
-                <label className="block text-sm font-semibold text-slate-300 mb-2">Download URL</label>
+                <label className="msf-lbl block text-sm font-semibold text-slate-300 mb-2">Download URL</label>
                 <div className="relative">
-                  <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                  <LinkIcon className="msf-ic absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
                   <input
                     type="url"
                     value={formData.downloadUrl}
                     onChange={(e) => setFormData({ ...formData, downloadUrl: e.target.value })}
-                    className="w-full pl-10 pr-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
+                    className="msf-in w-full pl-10 pr-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
                     placeholder="https://example.com/download"
                   />
                 </div>
@@ -438,22 +438,22 @@ export function ModSubmissionForm({
 
             {/* Source URL: needed in link mode unless there is a download link; credit only in file mode */}
             <div>
-              <label className="block text-sm font-semibold text-slate-300 mb-2">
+              <label className="msf-lbl block text-sm font-semibold text-slate-300 mb-2">
                 Blog or Source URL{' '}
                 <span className="font-normal text-slate-500">{fileMode ? '(optional credit)' : ''}</span>
               </label>
               <div className="relative">
-                <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                <LinkIcon className="msf-ic absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
                 <input
                   type="url"
                   value={formData.sourceUrl}
                   onChange={(e) => setFormData({ ...formData, sourceUrl: e.target.value })}
-                  className="w-full pl-10 pr-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
+                  className="msf-in w-full pl-10 pr-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
                   placeholder="https://patreon.com/post/..."
                 />
               </div>
               {!fileMode && (
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="msf-hint mt-1 text-xs text-slate-400">
                   Add a download link, a blog or source page, or both. At least one is required.
                 </p>
               )}
@@ -461,18 +461,18 @@ export function ModSubmissionForm({
 
             {/* Thumbnail */}
             <div>
-              <label className="block text-sm font-semibold text-slate-300 mb-2">
+              <label className="msf-lbl block text-sm font-semibold text-slate-300 mb-2">
                 Thumbnail <span className="text-red-500">*</span>
               </label>
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <Upload className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                  <Upload className="msf-ic absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
                   <input
                     type="url"
                     required
                     value={formData.thumbnail}
                     onChange={(e) => setFormData({ ...formData, thumbnail: e.target.value })}
-                    className="w-full pl-10 pr-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
+                    className="msf-in w-full pl-10 pr-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
                     placeholder="https://example.com/image.jpg"
                   />
                 </div>
@@ -482,7 +482,7 @@ export function ModSubmissionForm({
                   />
                 )}
               </div>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="msf-hint mt-1 text-xs text-slate-400">
                 {showAdminFields
                   ? 'Paste an image address or upload a file. For Patreon, save the image and upload it — Patreon image addresses expire.'
                   : 'Paste an image address.'}
@@ -506,25 +506,25 @@ export function ModSubmissionForm({
 
             {/* Additional Images */}
             <div>
-              <label className="block text-sm font-semibold text-slate-300 mb-2">
+              <label className="msf-lbl block text-sm font-semibold text-slate-300 mb-2">
                 Additional Images
               </label>
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <Upload className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                  <Upload className="msf-ic absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
                   <input
                     type="url"
                     value={imageInput}
                     onChange={(e) => setImageInput(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addImage())}
-                    className="w-full pl-10 pr-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
+                    className="msf-in w-full pl-10 pr-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
                     placeholder="https://example.com/image.jpg"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={addImage}
-                  className="px-4 py-3 bg-sims-pink hover:bg-sims-pink/90 text-white rounded-lg transition-colors"
+                  className="msf-add px-4 py-3 bg-sims-pink hover:bg-sims-pink/90 text-white rounded-lg transition-colors"
                 >
                   <Plus className="h-5 w-5" />
                 </button>
@@ -571,12 +571,12 @@ export function ModSubmissionForm({
         </div>
 
         {/* Tags and Pricing */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-          <h2 className="text-xl font-bold text-white mb-6">Tags and Pricing</h2>
+        <div className="msf-sec bg-slate-900 border border-slate-800 rounded-xl p-6">
+          <h2 className="msf-h text-xl font-bold text-white mb-6">Tags and Pricing</h2>
           <div className="space-y-4">
             {/* Tags */}
             <div>
-              <label className="block text-sm font-semibold text-slate-300 mb-2">
+              <label className="msf-lbl block text-sm font-semibold text-slate-300 mb-2">
                 Tags
               </label>
               <div className="flex gap-2">
@@ -585,13 +585,13 @@ export function ModSubmissionForm({
                   value={tagInput}
                   onChange={(e) => setTagInput(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addTag())}
-                  className="flex-1 px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
+                  className="msf-in flex-1 px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
                   placeholder="Add a tag"
                 />
                 <button
                   type="button"
                   onClick={addTag}
-                  className="px-4 py-3 bg-sims-pink hover:bg-sims-pink/90 text-white rounded-lg transition-colors"
+                  className="msf-add px-4 py-3 bg-sims-pink hover:bg-sims-pink/90 text-white rounded-lg transition-colors"
                 >
                   <Plus className="h-5 w-5" />
                 </button>
@@ -601,7 +601,7 @@ export function ModSubmissionForm({
                   {formData.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="inline-flex items-center gap-1 px-3 py-1 bg-sims-blue/10 text-sims-blue rounded-full text-sm"
+                      className="msf-tag inline-flex items-center gap-1 px-3 py-1 bg-sims-blue/10 text-sims-blue rounded-full text-sm"
                     >
                       {tag}
                       <button
@@ -624,7 +624,7 @@ export function ModSubmissionForm({
                 id="isFree"
                 checked={formData.isFree}
                 onChange={(e) => setFormData({ ...formData, isFree: e.target.checked, price: '' })}
-                className="w-5 h-5 text-sims-pink bg-slate-800 border-slate-700 rounded focus:ring-sims-pink"
+                className="msf-chk w-5 h-5 text-sims-pink bg-slate-800 border-slate-700 rounded focus:ring-sims-pink"
               />
               <label htmlFor="isFree" className="text-sm font-semibold text-slate-300">
                 Free Mod
@@ -634,7 +634,7 @@ export function ModSubmissionForm({
             {/* Price */}
             {!formData.isFree && (
               <div>
-                <label className="block text-sm font-semibold text-slate-300 mb-2">
+                <label className="msf-lbl block text-sm font-semibold text-slate-300 mb-2">
                   Price
                 </label>
                 <div className="flex items-center gap-2">
@@ -647,7 +647,7 @@ export function ModSubmissionForm({
                     min="0"
                     value={formData.price}
                     onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                    className="flex-1 px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
+                    className="msf-in flex-1 px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sims-pink focus:border-transparent"
                     placeholder="0.00"
                   />
                 </div>
@@ -658,19 +658,19 @@ export function ModSubmissionForm({
 
         {/* Settings - Only show for admins */}
         {showAdminFields && (
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-            <h2 className="text-xl font-bold text-white mb-6">Settings</h2>
+          <div className="msf-sec bg-slate-900 border border-slate-800 rounded-xl p-6">
+            <h2 className="msf-h text-xl font-bold text-white mb-6">Settings</h2>
             <div className="space-y-4">
               <label className="flex items-center gap-3 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formData.isFeatured}
                   onChange={(e) => setFormData({ ...formData, isFeatured: e.target.checked })}
-                  className="w-5 h-5 text-sims-pink bg-slate-800 border-slate-700 rounded focus:ring-sims-pink"
+                  className="msf-chk w-5 h-5 text-sims-pink bg-slate-800 border-slate-700 rounded focus:ring-sims-pink"
                 />
                 <div>
                   <p className="text-sm font-semibold text-slate-300">Featured Mod</p>
-                  <p className="text-xs text-slate-400">Display prominently on the homepage</p>
+                  <p className="msf-hint text-xs text-slate-400">Display prominently on the homepage</p>
                 </div>
               </label>
 
@@ -679,11 +679,11 @@ export function ModSubmissionForm({
                   type="checkbox"
                   checked={formData.isVerified}
                   onChange={(e) => setFormData({ ...formData, isVerified: e.target.checked })}
-                  className="w-5 h-5 text-sims-pink bg-slate-800 border-slate-700 rounded focus:ring-sims-pink"
+                  className="msf-chk w-5 h-5 text-sims-pink bg-slate-800 border-slate-700 rounded focus:ring-sims-pink"
                 />
                 <div>
                   <p className="text-sm font-semibold text-slate-300">Verified Mod</p>
-                  <p className="text-xs text-slate-400">{VERIFIED_HINT}</p>
+                  <p className="msf-hint text-xs text-slate-400">{VERIFIED_HINT}</p>
                 </div>
               </label>
 
@@ -692,11 +692,11 @@ export function ModSubmissionForm({
                   type="checkbox"
                   checked={formData.isNSFW}
                   onChange={(e) => setFormData({ ...formData, isNSFW: e.target.checked })}
-                  className="w-5 h-5 text-sims-pink bg-slate-800 border-slate-700 rounded focus:ring-sims-pink"
+                  className="msf-chk w-5 h-5 text-sims-pink bg-slate-800 border-slate-700 rounded focus:ring-sims-pink"
                 />
                 <div>
                   <p className="text-sm font-semibold text-slate-300">NSFW Content</p>
-                  <p className="text-xs text-slate-400">Mark as adult/18+ content</p>
+                  <p className="msf-hint text-xs text-slate-400">Mark as adult/18+ content</p>
                 </div>
               </label>
             </div>
@@ -705,18 +705,18 @@ export function ModSubmissionForm({
 
         {/* Non-admin NSFW toggle */}
         {!showAdminFields && (
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-            <h2 className="text-xl font-bold text-white mb-6">Content Rating</h2>
+          <div className="msf-sec bg-slate-900 border border-slate-800 rounded-xl p-6">
+            <h2 className="msf-h text-xl font-bold text-white mb-6">Content Rating</h2>
             <label className="flex items-center gap-3 cursor-pointer">
               <input
                 type="checkbox"
                 checked={formData.isNSFW}
                 onChange={(e) => setFormData({ ...formData, isNSFW: e.target.checked })}
-                className="w-5 h-5 text-sims-pink bg-slate-800 border-slate-700 rounded focus:ring-sims-pink"
+                className="msf-chk w-5 h-5 text-sims-pink bg-slate-800 border-slate-700 rounded focus:ring-sims-pink"
               />
               <div>
                 <p className="text-sm font-semibold text-slate-300">NSFW Content</p>
-                <p className="text-xs text-slate-400">Mark as adult/18+ content</p>
+                <p className="msf-hint text-xs text-slate-400">Mark as adult/18+ content</p>
               </div>
             </label>
           </div>
@@ -727,7 +727,7 @@ export function ModSubmissionForm({
           <button
             type="submit"
             disabled={loading}
-            className="flex items-center gap-2 px-6 py-3 bg-sims-pink hover:bg-sims-pink/90 text-white font-semibold rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="msf-submit flex items-center gap-2 px-6 py-3 bg-sims-pink hover:bg-sims-pink/90 text-white font-semibold rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? (
               <>

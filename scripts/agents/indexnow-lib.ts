@@ -434,7 +434,38 @@ export interface CliArgs {
   creatorSlugs: string[];
   /** `--guides`: also submit blog guides published/edited in the last --days (E121). Does not lift the cap. */
   guides: boolean;
+  /**
+   * `--paths=/a/,/b/` (Pip, E441, 2026-12-01): submit exactly these apex
+   * paths — for a page set whose content did not change but whose inbound
+   * links did (the December seasonal guides were last edited in 2024/25, so
+   * `--guides` never carries them). Each becomes `SITE_ORIGIN + path` and
+   * must pass isCanonicalUrl (trailing slash, no query); anything else is
+   * dropped and reported. Counted as guides. Does not lift the cap. Empty
+   * when the flag is absent.
+   */
+  paths: string[];
   help: boolean;
+}
+
+/**
+ * Split a `--paths` value into clean, de-duplicated apex paths (order kept).
+ * Only `/segment/.../` paths are accepted — a full URL, a query, a fragment
+ * or a slashless path is dropped here so it never reaches the POST body.
+ */
+export function parsePathList(value: string | undefined): string[] {
+  if (!value) return [];
+  const out: string[] = [];
+  for (const raw of value.split(',')) {
+    const p = raw.trim();
+    if (!/^\/(?:[a-z0-9._-]+\/)*$/i.test(p)) continue;
+    if (!out.includes(p)) out.push(p);
+  }
+  return out;
+}
+
+/** Absolute apex URLs for a `--paths` list. */
+export function pathUrls(paths: readonly string[]): string[] {
+  return paths.map((p) => `${SITE_ORIGIN}${p}`);
 }
 
 /** The cap ceiling a parsed argument set is allowed: HARD_CAP, or CREATORS_HARD_CAP for a `--creators` run. */
@@ -507,6 +538,7 @@ export function parseArgs(argv: readonly string[]): CliArgs {
     creatorsDays: null,
     creatorSlugs: [],
     guides: false,
+    paths: [],
     help: false,
   };
   let requestedCap: number | undefined;
@@ -527,6 +559,10 @@ export function parseArgs(argv: readonly string[]): CliArgs {
       args.creatorSlugs = parseCreatorSlugList(v);
     }
     else if (a === '--guides') args.guides = true;
+    else if (a === '--paths' || a.startsWith('--paths=')) {
+      const v = a.includes('=') ? a.slice(a.indexOf('=') + 1) : argv[++i];
+      args.paths = parsePathList(v);
+    }
     else if (a === '--help' || a === '-h') args.help = true;
     else if (a === '--days' || a.startsWith('--days=')) {
       const v = a.includes('=') ? a.split('=')[1] : argv[++i];

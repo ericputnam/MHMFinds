@@ -3,7 +3,11 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/authOptions';
 import { prisma } from '@/lib/prisma';
 import { CLAIM_SOURCE, PENDING_HANDLE_PREFIX } from '@/lib/creatorClaim';
-import { slugFromPendingHandle } from '@/lib/creatorClaimReview';
+import { isLiveHandle, seedHolderWhere, slugFromPendingHandle } from '@/lib/creatorClaimReview';
+import { listOpenReports, type ReportView } from '@/lib/creatorPageReportStore';
+import { listCreators } from '@/lib/creators';
+import { lookalikeSlugs, type ProofTarget, type ProofView } from '@/lib/creatorProof';
+import { listProofsForClaims, loadProofTargets } from '@/lib/creatorProofStore';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +22,16 @@ const MAX_ROWS = 200;
  * account name, their claim submissions, how many mods already link to the
  * profile, and whether the public handle is free. Also lists anonymous
  * claim submissions, which have no profile yet (the claimant was not
- * signed in). No email addresses are returned.
+ * signed in). Each claim also carries its identity evidence: proofs the
+ * claimant passed, the official links they could have proven, and existing
+ * creator pages with a confusingly similar name. No account email
+ * addresses are returned.
+ *
+ * 2026-11-29: also `reports` (open "Report this page" reports, each with the
+ * contact address the reporter typed so an admin can reply) and `live`
+ * (claimed pages: a verified profile on a live handle held by a real
+ * account, which is what the revoke action applies to). Both are null when
+ * the read could not run, never an empty list.
  */
 export async function GET() {
   try {
@@ -79,6 +92,37 @@ export async function GET() {
 
     const taken = new Set(takenHandles.map((t) => t.handle));
 
+    // Identity evidence for each claim (2026-11-22). Every lookup is
+    // could-not-run-safe: a failure leaves the field null ("not checked"),
+    // never an empty list that would read as "no proof" or "no lookalikes".
+    const pairs = profiles
+      .map((p) => ({ userId: p.userId, slug: slugFromPendingHandle(p.handle) }))
+      .filter((c): c is { userId: string; slug: string } => Boolean(c.slug));
+    const uniqueSlugs = Array.from(new Set(pairs.map((c) => c.slug)));
+    const [proofsByClaim, creatorSlugs, targetSets] = await Promise.all([
+      listProofsForClaims(pairs).catch((error) => {
+        console.error('creator-claims: proofs lookup failed:', error);
+        return null;
+      }),
+      listCreators()
+        .then((rows) => rows.map((r) => r.slug))
+        .catch((error) => {
+          console.error('creator-claims: creator list failed:', error);
+          return null;
+        }),
+      Promise.all(
+        uniqueSlugs.map(async (slug) => {
+          try {
+            return [slug, await loadProofTargets(slug)] as const;
+          } catch (error) {
+            console.error('creator-claims: targets lookup failed:', error);
+            return [slug, null] as const;
+          }
+        })
+      ),
+    ]);
+    const targetsBySlug = new Map(targetSets);
+
     const claims = profiles.map((p) => {
       const slug = slugFromPendingHandle(p.handle);
       return {
@@ -93,6 +137,10 @@ export async function GET() {
           isCreator: p.user.isCreator,
         },
         linkedMods: p._count.mods,
+        proofs: (slug && proofsByClaim ? proofsByClaim.get(`${p.userId}\n${slug}`) ?? [] : null) as ProofView[] | null,
+        proofTargets: (slug ? targetsBySlug.get(slug)?.targets ?? null : null) as ProofTarget[] | null,
+        hasCatalogPage: slug ? targetsBySlug.get(slug)?.hasCatalogPage ?? null : null,
+        lookalikes: slug && creatorSlugs ? lookalikeSlugs(slug, creatorSlugs) : null,
         submissions: submissions
           .filter((s) => s.userId === p.userId)
           .map((s) => ({
@@ -106,9 +154,56 @@ export async function GET() {
       };
     });
 
-    return NextResponse.json({ claims, anonymous });
+    const [reports, live] = await Promise.all([
+      listOpenReports(MAX_ROWS).catch((error): ReportView[] | null => {
+        console.error('creator-claims: reports lookup failed:', error);
+        return null;
+      }),
+      loadLiveClaims().catch((error) => {
+        console.error('creator-claims: live claims lookup failed:', error);
+        return null;
+      }),
+    ]);
+
+    return NextResponse.json({ claims, anonymous, reports, live });
   } catch (error) {
     console.error('Error fetching creator claims:', error);
     return NextResponse.json({ error: 'Failed to fetch creator claims' }, { status: 500 });
   }
+}
+
+/**
+ * Claimed pages: verified profiles on a live handle whose account is a real
+ * one. The seed filter is the same predicate promotion and revocation use,
+ * negated in the query so seed rows cannot use up the row limit.
+ */
+async function loadLiveClaims() {
+  const rows = await prisma.creatorProfile.findMany({
+    where: { isVerified: true, NOT: seedHolderWhere() },
+    orderBy: { updatedAt: 'desc' },
+    take: MAX_ROWS,
+    select: {
+      id: true,
+      handle: true,
+      updatedAt: true,
+      userId: true,
+      user: { select: { username: true, displayName: true } },
+      _count: { select: { mods: true } },
+    },
+  });
+  const liveRows = rows.filter((r) => isLiveHandle(r.handle));
+  const proofs = await listProofsForClaims(liveRows.map((r) => ({ userId: r.userId, slug: r.handle }))).catch(
+    (error) => {
+      console.error('creator-claims: live proofs lookup failed:', error);
+      return null;
+    }
+  );
+  return liveRows.map((r) => ({
+    id: r.id,
+    slug: r.handle,
+    updatedAt: r.updatedAt,
+    account: { username: r.user.username, displayName: r.user.displayName },
+    linkedMods: r._count.mods,
+    proofs: (proofs ? proofs.get(`${r.userId}\n${r.handle}`) ?? [] : null) as ProofView[] | null,
+  }));
 }

@@ -56,6 +56,7 @@ model User {
   downloadClicks DownloadClick[]
   submissions    ModSubmission[]
   modUploads     ModUpload[]
+  creatorProofs  CreatorProof[]
   notificationPreferences NotificationPreferences?
   notificationLogs NotificationLog[]
 
@@ -81,6 +82,54 @@ model CreatorProfile {
   mods Mod[]
 
   @@map("creator_profiles")
+}
+
+// Evidence that an account controls a creator's off-site identity (2026-11-22).
+// One row per (account, creator slug, proven account). `target` is the page's
+// normalized official-link href (lib/creatorOfficialLinks.ts), or "admin" for a
+// badge an admin granted by hand. Never holds a token, a code or an email.
+// See lib/creatorProof.ts for the rules.
+model CreatorProof {
+  id        String   @id @default(cuid())
+  userId    String
+  slug      String // creator page slug the proof is for
+  method    String // "patreon-oauth" | "profile-code" | "admin"
+  platform  String // "patreon" | "tumblr" | "tsr" | "site" | "admin"
+  target    String
+  status    String // "matched" | "not-matched" | "unknown"
+  detail    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, slug, target])
+  @@index([slug])
+  @@map("creator_proofs")
+}
+
+// A visitor's report that a creator page is wrong or was claimed by someone
+// else (2026-11-29). Written only by POST /api/creator/report/; read and
+// resolved only by admins. `contactEmail` is the one personal field: it is
+// how an admin answers the real creator, and it is never sent to a non-admin.
+// No IP address is stored. See lib/creatorPageReport.ts for the rules.
+model CreatorPageReport {
+  id             String    @id @default(cuid())
+  slug           String // creator page the report is about
+  reason         String // "not-me" | "impersonation" | "wrong-info" | "other"
+  details        String    @db.Text
+  contactEmail   String
+  evidenceUrl    String?
+  reporterUserId String? // signed-in reporter, if any (no relation: a report outlives the account)
+  status         String    @default("open") // "open" | "resolved" | "dismissed"
+  resolution     String?
+  resolvedBy     String?
+  resolvedAt     DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([slug])
+  @@map("creator_page_reports")
 }
 
 model Category {

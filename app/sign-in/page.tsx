@@ -39,7 +39,7 @@ export default function SignInPage() {
     (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag?.(
       'event',
       SIGNUP_INTENT_VIEW_EVENT,
-      { source: intent.source, intent: intent.kind }
+      { content_type: intent.source, intent: intent.kind }
     );
   }, [intent.source, intent.kind]);
 
@@ -50,14 +50,12 @@ export default function SignInPage() {
   // Weekly-email opt-in on the sign-up form (Cass, E86). MUST start false —
   // consent is an explicit tick, never a pre-checked box.
   const [wantsNewsletter, setWantsNewsletter] = useState(false);
-  // Opt-in copy arm (Cass, E327). Resolved after mount (localStorage), so the
-  // server render and first client render match; until then the label is
-  // laid out but invisible, so neither arm's copy flashes before the other.
-  const [optInArm, setOptInArm] = useState<SignupOptInArm | null>(null);
-  useEffect(() => {
-    setOptInArm(resolveSignupOptInArm());
-  }, []);
-  const optInCopy = SIGNUP_OPTIN_COPY[optInArm ?? 'a'];
+  // Opt-in copy (Cass, E334 → E446). The split ended: arm b won (50.0% vs
+  // 38.8% ticked), so every sign-up sees it. It is the same on the server and
+  // the client, so there is no post-mount swap and the label renders on first
+  // paint. Exposure/tick still fire on the arm label so the series continues.
+  const optInArm: SignupOptInArm = resolveSignupOptInArm();
+  const optInCopy = SIGNUP_OPTIN_COPY[optInArm];
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [selectedTier, setSelectedTier] = useState('ANNUAL');
@@ -158,26 +156,27 @@ export default function SignInPage() {
 
       // GA4 conversion event — the account was created (Cass, E73). Analytics
       // only; `ref` names the surface that sent the visitor (e.g. home-hero).
-      // `source` carries the same value on the registered dimension
-      // (`customEvent:source` is registered, `customEvent:ref` is not — E173).
+      // `content_type` carries the same value on the standard `contentType`
+      // dimension (E426: never `source`, which gtag reads as the campaign
+      // source and restarts the session; see GA4_SURFACE_PARAM).
       (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag?.(
         'event',
         'sign_up',
         {
           method: 'credentials',
           ref: searchParams?.get('ref') || 'direct',
-          source: intent.source,
+          content_type: intent.source,
           intent: intent.kind,
         }
       );
 
       // E327 denominator: this visitor submitted the form, so read the box.
-      const armLabel = optInArm ? SIGNUP_OPTIN_ARM_LABEL[optInArm] : null;
+      const armLabel = SIGNUP_OPTIN_ARM_LABEL[optInArm];
       if (armLabel) {
         (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag?.(
           'event',
           SIGNUP_OPTIN_EVENTS.exposure,
-          { source: armLabel }
+          { content_type: armLabel }
         );
       }
 
@@ -198,13 +197,13 @@ export default function SignInPage() {
             (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag?.(
               'event',
               'newsletter_signup',
-              { source: SIGNUP_OPTIN_SOURCE }
+              { content_type: SIGNUP_OPTIN_SOURCE }
             );
             if (armLabel) {
               (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag?.(
                 'event',
                 SIGNUP_OPTIN_EVENTS.tick,
-                { source: armLabel }
+                { content_type: armLabel }
               );
             }
           }
@@ -434,8 +433,8 @@ export default function SignInPage() {
                         className="mt-0.5 w-5 h-5 rounded border-white/20 bg-white/5 text-sims-pink focus:ring-2 focus:ring-sims-pink focus:ring-offset-0 cursor-pointer"
                       />
                       <span
-                        className={`text-sm text-slate-300 leading-snug ${optInArm ? '' : 'invisible'}`}
-                        data-optin-arm={optInArm ?? 'pending'}
+                        className="text-sm text-slate-300 leading-snug"
+                        data-optin-arm={optInArm}
                       >
                         {optInCopy.label}{' '}
                         <span className="text-slate-500">{optInCopy.note}</span>

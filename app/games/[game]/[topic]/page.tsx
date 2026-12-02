@@ -34,6 +34,7 @@ import { getGameFromSlug } from '../../../../lib/gameRoutes';
 import { collectionBreadcrumbJsonLd, collectionMetadata } from '../../../../lib/seo/collectionMetadata';
 import { getCollectionCreators } from '../../../../lib/collectionCreators';
 import { collectionLastmod } from '../../../../lib/sitemapLastmod';
+import { seasonalGuideLinks } from '../../../../lib/seasonalGuideLinks';
 import CollectionPageClient from './CollectionPageClient';
 import type { Mod } from '../../../../lib/api';
 // INITIAL_PAGE_SIZE (48) fills the viewport and exceeds the Pinterest
@@ -274,6 +275,10 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
 
   const jsonLd = buildJsonLd(collection, mods, totalCount, dateModified);
 
+  // E441: in-season hub + guides strip (null outside the window and on the
+  // season's own hub). Computed here so it is in the served HTML.
+  const seasonalLinks = seasonalGuideLinks(collection.slug);
+
   return (
     <>
       {/* JSON-LD for AI search surfaces (Perplexity, Bing Copilot, ChatGPT) */}
@@ -290,6 +295,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
         relatedCollections={relatedCollections}
         categoryLinks={categoryLinks}
         creators={creators}
+        seasonalLinks={seasonalLinks}
       />
     </>
   );

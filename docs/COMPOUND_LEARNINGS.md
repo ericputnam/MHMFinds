@@ -3269,6 +3269,333 @@ Subsystem details are in the archive (11-10).
   slug produced a 404 link in a published caption); liveness grades operator off-days as
   OFF-DAY, not MISSED (#505, `funnel-cadence-lib.ts`, every-other-day since 11-07).
 
+### 2026-11-11 — rotated from CLAUDE.md
+
+An operator audit (#514–#532) and the creator-hosted mod files feature (#533–#535) landed, along
+with 7 funnel PRs (#503–#510, #512). 0 rollbacks. Subsystem details are in the archive (11-11).
+
+- **A fix to a safety gate needs an end-to-end test before it merges.** #516 made the
+  `functions.php` push scripts match markers in code only, using `code_only FILE | grep -q PAT`
+  under `set -o pipefail`. `grep -q` exits at the first match, the upstream command dies of
+  SIGPIPE, and the pipeline fails. So every marker that *was* present read as missing. Both
+  scripts refused to push, and that included `deploy-verify.sh`'s automatic restore. #528 fixed
+  it with `grep -c` and added `push-script-failsafe.test.ts`, which runs both scripts against
+  stubbed ssh/scp/php. Under pipefail, never pipe into `grep -q` or `head`.
+- **A swallowed failure in a safety comparison turns into a pass.** The staging push did
+  `pull … || true`. A failed pull left an empty file, and the wipe check compared against it and
+  passed. A failed server-side `php -l` exited under `set -e` and left the broken file live. Now a
+  failed pull stops the push, and a failed lint restores the backup first (#528). When an input
+  to a check is missing, stop. Don't compare against an empty default.
+- **Role claims in a JWT must expire sooner than the token.** `isAdmin`/`isPremium`/`isCreator`
+  were frozen for the session's 30-day life, so a revoked admin stayed admin. The jwt callback
+  now re-reads them at most every 5 minutes (#515). Compare secrets in constant time, never `!==` (#522).
+- **Never link a verified identity to an account whose address is unproven.** Credentials signup
+  stamped `emailVerified` with no proof. A Patreon sign-in to that address would link to the
+  account, and the squatter's password kept working. Signup no longer auto-verifies. Linking
+  discards the unproven password (#515).
+- **A helper that swallows errors must still return whether it worked.**
+  `updateSearchIndex` swallows its errors by design, so `/api/admin/reindex-search` answered
+  success for every mod with `OPENAI_API_KEY` unset. It now returns a boolean (#526).
+- **Never pass a value through a shell.** `env:push` ran `echo "${value}" | vercel env add`,
+  which mangled any secret containing `$`, a backtick, a quote or a backslash. Use
+  `execFileSync` with stdin (#529). A remove-then-add replace must also report the
+  half-done state ("removed and not re-added"), not count it as an ordinary failure.
+- **Pin the bytes you verified to the bytes you publish.** Hosted mod files record the R2 ETag
+  at verify, and approval copies with `CopySourceIfMatch` on it. A claim that two requests can
+  race for is a conditional write that returns `false`, never a read followed by a write (#533,
+  #534).
+- **Still open:** the `monetization-agent` cron slash (Tier 2, above).
+
+
+### 2026-11-12 — subsystem entries (written directly to the archive)
+
+- **#498 (operator) — Search Console 404/403/401 reasons (GSC mail 2026-11-09).** robots.txt now
+  disallows `/wp-admin/` (keeps `admin-ajax.php`), `/wp-json/`, `/patreon-flow/` and the
+  video-player asset paths (`/resource/video_files/`, `/assets/content/`, `/public/video/`,
+  `/player?`) in **every** user-agent group via one `NON_CONTENT_RULES` constant. Middleware 308s
+  `/home/` → `/`, `/category/` → `/blog/`, `/creator/gorillax3/` → `/creator/gorilla-gorilla-gorilla/`
+  (the redirect lives in middleware, not `MOVED_CREATOR_KEYS`, because that constant also drives the
+  author-rewrite scripts and would force a `CREATOR_TEMPLATE_LASTMOD` bump). `rewriteHtml` turns
+  scheme-less post links (`href="gtracing.sjv.io/…"`) into `https://` URLs; script-file names
+  (`index.php/…`) are excluded. Guard: `__tests__/unit/search-console-indexing-2026-11-09.test.ts`.
+  Verified live 2026-11-12: all three 308s fire, robots.txt carries the rules.
+- **Ledger gap:** #498 was merged by the operator at 07:14 and has no `after-merge` row in
+  `reports/funnel/changelog.md` (the 11-11 digest listed it as open). `deploy-verify.sh --check`
+  on the next morning run covers the deploy; the row itself is still missing.
+
+### 2026-11-13 — subsystem entries (written directly to the archive)
+
+- **#540 (Rowan, E404) — `nursery` moved to title-only `lib/nurseryThemeRules.ts`.** The old
+  `ROOM_THEME_RULES` entry tagged 100 rows, 45.0% title-supported (LittleMsSam's Pregnancy
+  Overhaul at card #5). Kept: nursery/nurseries 46, crib(s) 4, changing table(s) 2; `invisible`
+  excluded. Rejected with counts: toddler room 6, newborn 3, playmat 3, bassinet 1, bare `baby` 79,
+  mobile 2. Applied add 4 / strip 53 → 51 rows, 51/51 supported. The strip list was larger than
+  the page. Read it for real items whose title does not say so; those become `--ids` pins, not
+  rule words. The unscheduled WeWantMods scraper's `detectThemes` now runs `applyNurseryTheme`, but
+  it still writes bathroom/kitchen/bedroom/kids-room from URL slugs. Close those if it is ever
+  scheduled. The PR body called nursery "the last room theme still in ROOM_THEME_RULES". That is
+  false: living-room, dining-room, outdoor, office and kids-room are still description-fed (see
+  the CLAUDE.md 11-13 entry). The new guard was not run against pre-fix `main` (Quinn noted it as a slip).
+- **#541 / #544 (Sage, E399/E400) — off-type rates differ by category.** All 1,083 SFW `tops`
+  rows were read by hand, and 228 were wrong (21.1%). For lot-family rows it was 277/983 (28.2%), and
+  `residential` alone was 251/547 (45.9%, mostly walls/windows/furniture). Gameplay was 85/557
+  (15.3%). All were pinned in `hand-audited-content-types.ts` with rollback files. The gameplay-mods hub
+  failed its pre-set eligibility gate on 2 adult rows still marked SFW (Wonderful Whims, Cuddle
+  and Bath Together), so it was not shipped. Shipped as `houses-lots` (706). The 07:09 and 07:13
+  apply rows used the *planned* names ("gameplay-mods hub", "lots-cc hub"). Write the shipped name in
+  the apply row. 131 walls/windows/doors rows are now uncategorised. A `walls` type could give
+  them a page. The eligibility off-type check matches "Bed" in "Bed Cuddle" (false positive).
+- **#542 / #543 (Nova, E401) — Simsfinds author from the page's JSON-LD.** Simsfinds puts a
+  single `Person` author in JSON-LD only on pages flagged `data-bycreator="1"`. On re-uploads
+  (`bycreator=0`) the page names nobody, even when the URL says `-by-pralinesims-`.
+  `lib/services/simsfindsAuthor.ts` checks for an exact host, by-creator only, exactly one Person,
+  and a usable name, and it never reads the URL. 91 targets → 70 applied, 20 re-uploads skipped. The
+  "Modcollective" author was dropped by hand: every row under that key links modcollective.gg, a
+  marketplace (it probably belongs in `NON_CREATOR_SLUGS`). Before you grow a creator page, check
+  what the rows under that key already link to. #543 landed the applied-id list on `main` so
+  `--rollback` from `main` finds it (the E379 gap). `curseforgeProjectSlug` rejects slugs with `_`.
+- **#539 (Rio, E403) — non-ad headline uses the Patreon Members API.** The public tier counter
+  read 69 paid / $179. The Members API read 54–56 / $138.50–$144.50. The headline now names its
+  source (`members-api` / `public-page`) and writes null when neither is measured. Non-ad now
+  reads below the $155 floor without any revenue change, because the old number was wrong. E332(b)
+  PASS and closed: the RPM rise (+15.5%) was all pageviews/session (+18.5%). Impressions/pageview
+  fell 6.0% and $/1k impressions rose 3.7%. Decompose RPM into those three factors before calling a rise "rate".
+- **#537 (Ops, E405) — template lastmod hand bump #3 in 9 days** (E329 11-04, E364 11-06). The
+  `template-lastmod-git-guard` was red on `main` after 97ee5083 (operator audit), #502 and #519.
+  Two of those were operator commits outside the ship protocol. The class fix (a pre-merge check)
+  is due on the 4th occurrence.
+- **#511 (Pip, E386)** — `/christmas-cc` and `/christmas-cc/` both 308 to the hub. This is the 11-12
+  slash-twin rule applied by hand, and curl confirmed it. There is still no guard test over `vercel.json`.
+- **#538 (Cass, E391)** — newsletter-08 run 2: 100 sent, 30 deferred. A deferred tail grows by
+  every opt-in between runs (117 → 130). Schedule the last run before `computeIssueNumber`
+  steps (11-17), or the tail gets the next issue. The run-2 ledger row stated "200 of 247 eligible".
+  The correct figure is 200 of 230, fixed by a correcting row, not an edit.
+- **Process notes.** `deploy-verify.sh` leaves its ledger row as an uncommitted `M changelog.md` in
+  the agent's worktree after `ledger-commit.sh` has already landed it on `main`. This blocked
+  `git checkout` for 3 agents. Three agents chained `; gh pr view` instead of `&&`. Rio labelled
+  #539 Tier 1 and merged it the same day. A label and its action must agree: call it Tier 0 and say why.
+  The video-queue reviewer email failed on 2/2 runs (`wp_mail`). Pip found ≥1,548 sessions/14d of
+  Yahoo country-domain and cn.bing search traffic counted as referral.
+
+### 2026-11-12 — rotated from CLAUDE.md
+
+One operator PR (#498, Search Console indexing errors), no funnel merges, 0 rollbacks. The
+morning check passed. Subsystem details are in the archive (11-12).
+
+- **A `vercel.json` redirect whose `source` has no trailing slash never fires.** Next's
+  `trailingSlash` 308 runs first. `/home` → `/` existed from the start, but `/home` went to
+  `/home/`, which was proxied to WordPress and returned a 404 that Search Console reported (#498). Every
+  other entry has a slash twin. `/home` was the one without, and no test checks for that.
+  Write the slash form (or both), and confirm with `curl -sI` that the *slash* URL redirects.
+- **The app's `robots.txt` replaces WordPress's, so WordPress's rules are lost.** The route
+  never reaches the WP file in production, so its `Disallow: /wp-admin/` never applied on the
+  apex. Crawlers fetched `wp-admin` edit URLs (403), `/wp-json/` (401) and Patreon-plugin action
+  URLs (403). When you proxy a host, copy its crawler rules into the proxying route, and add them
+  to **every** user-agent group. A bot that matches a named group ignores `*`.
+- **Proxied post HTML can contain links with no scheme** (`href="host.tld/x"`). Browsers resolve
+  these under the post's own path, which gives a 404. `rewriteHtml` now adds `https://`.
+- **Still open:** the `monetization-agent` cron slash (Tier 2), a `vercel.json` slash-twin guard
+  test, and the missing #498 ledger row.
+
+### 2026-11-13 — rotated from CLAUDE.md
+
+11 funnel merges, 7 production DB applies, 0 rollbacks. The morning check passed. Subsystem
+details are in the archive (11-13).
+
+- **A completeness claim in docs is a hypothesis. Read the constant before you repeat it.** This
+  file said "every room theme is now title-only" while `nursery` was still in `ROOM_THEME_RULES`.
+  #540 then called nursery "the last" one, and five more are still there. Before you write
+  "all", "every" or "the last", grep the list and paste the count.
+- **A guard that is not in the merge path only reports after the merge.** The ship protocol runs
+  one test file. `template-lastmod-git-guard` was red on `main` through three merges, two of them
+  operator commits outside the protocol. #537 is the third hand bump in 9 days (E405). A fourth
+  means the class fix: a pre-merge check, not another bump. When you merge, run the full unit suite. A red file on
+  `main` that nobody owns hides the next regression.
+- **A busy merge day switches off the revenue breaker.** Auto-rollback only fires for ≤24
+  in-window production deploys (`ROLLBACK_BOUNDS`). Every merge *and* every ledger commit to `main`
+  is a deploy. The window holding the operator's #514→#535 batch has 59, so a red day there gets
+  no automatic rollback. When the count passes the bound, bisect by page RPM by hand (Rio's
+  playbook).
+- **Prefer what a source says about itself, under its own trust flag, to text parsed from its
+  URL.** Simsfinds names the creator in JSON-LD only when `data-bycreator="1"`. On a re-upload
+  the `-by-x-` slug names someone who did not upload it (#542). This is the same class as the
+  original "Title"/"ShRef" author garbage taken from URL path segments.
+- **A public counter is not a measurement.** Patreon's public tier count read 69 paid / $179. The
+  Members API read 54–56 / ~$140. A headline metric names its source and reads null when nothing
+  was measured (#539). The corrected number fell below the floor with no revenue change.
+- **State a move's ceiling against the gap before you dispatch it.** The baselines graded for all
+  11 merges add up to ≈3,000 sessions/28d against a ~115k gap. Even if every one doubles, that is
+  ≈2.6%. Every AUDIENCE move now states its 28d session ceiling, and each run includes at least
+  one move sized at ≥1% of the gap.
+- **Still open:** `deploy-verify.sh` leaves an uncommitted ledger edit that blocks `git checkout`
+  (3 agents on 11-13), the `vercel.json` slash-twin guard test, the `monetization-agent` cron
+  slash (Tier 2), and the missing #498 ledger row.
+
+### 2026-11-14 — rotated from CLAUDE.md
+
+0 funnel merges, 0 production DB applies, 0 rollbacks. Only the 11-13 compound commit and a PASS
+morning-check row reached `main`.
+
+- **An operator-watch block is only real once it is on `main`.** Funnel runs read
+  `ideas-inbox.md` from a clean worktree of `origin/main`. The launcher opens a PR for each new
+  "## Operator watch" block and does not merge it. #500 (11-09), #513 (11-11) and #546 (11-13) are
+  all still open, so `main` still carries the **11-06** block (77.9% of the sessions line). The live
+  ratio is 75.4%. Quinn re-derived the gap from `history.json` on 11-13, so that run was not misled. Any
+  agent that trusts the block is reading numbers 8 days old. Merge the newest watch PR (Tier 0,
+  docs only) and close the ones it supersedes. Do not open another PR on top of them.
+- **Still open:** carried from 11-13 — `deploy-verify.sh` leaves an uncommitted ledger edit that
+  blocks `git checkout`, the `vercel.json` slash-twin guard test, the `monetization-agent` cron
+  slash (Tier 2), and the missing #498 ledger row.
+
+### 2026-11-15 — rotated from CLAUDE.md
+
+10 merges, 3 production DB applies, 1 IndexNow push, 0 rollbacks, 5xx = 0 on every verify.
+
+- **Never classify by substring on a short token.** The scoreboard tested
+  `medium.includes('ai')`, and `email` contains `ai`, so every newsletter session was counted as
+  AI referral and the table never had an email row. Yahoo country front doors, `cn.bing.com` and
+  `ntp.msn.com` (≈3,700/28d) landed in "other" because only `medium=organic` counted as
+  search (#554, E409). Match whole tokens or exact hosts, in a tested pure lib
+  (`scripts/agents/scoreboard-channel-lib.ts`).
+- **Title-only is for *inclusion*. A safety *exclusion* reads every field.** Title-only tagging keeps
+  wrong mods out of a facet. It also kept "Teen Romance Mod" and Wonderful Whims SFW, and the first
+  of these became the gameplay hub's homepage cover (#552, E418/E419). Judge `isNSFW` from the
+  row's full text, and pin each ruling by id with a frozen rollback file. A false SFW is a policy
+  breach. A false NSFW only hides one mod.
+- **An incremental job never backfills what existed before its first run.** The daily IndexNow
+  push sends only mods created inside its `--days` window. 15,838 of the 17,365 sitemap mods were
+  never submitted (#550, E411). When you add a windowed job, ask where the older rows are covered.
+  Backfill them as a hash-split holdout (`sha256('E411:'+id)`), and run the gate on an A/A split
+  of the pre-period first. E411's DiD gate read KILL (rel −6.9%) with no treatment, so that is the
+  noise floor a real result has to clear.
+- **The revenue breaker's auto-rollback has been unarmed since at least 10-30.** In-window deploys
+  exceeded `ROLLBACK_BOUNDS.maxInWindowDeploys` (24) on all 12 guardrail files from 10-30 to 11-15,
+  with counts of 34–128. It is not a busy-day effect (11-13). It is the steady state, so rule 2's
+  auto-rollback is paper. A red day is a manual Tier 1 rollback, read on the Mediavine side
+  first, until Ops changes the bound (Tier 2).
+- **Fixed:** `deploy-verify.sh` no longer writes the ledger row into a per-agent worktree, and it
+  removes a landed incident file there (#548, E420, test `deploy-verify-agent-tree-clean`). #546
+  merged and #500/#513 are closed. **Still open:** watch PR #557 is already unmerged (the
+  launcher still never merges them), the `vercel.json` slash-twin
+  guard test, the `monetization-agent` cron slash (Tier 2), and the missing #498 ledger row. Six
+  days of `quinn-pending-*.md` edits to `.claude/agents/` are off `main` because headless runs
+  cannot write there (Q43). One interactive session must apply them.
+
+### 2026-11-17 — rotated from CLAUDE.md
+
+(8 funnel merges #558–#565; 11-16 had none)
+
+8 merges, 4 production DB/external applies (living-room retag 1,365 rows, 1 NSFW pin, 2 IndexNow
+pushes), 0 rollbacks, 5xx = 0 on every verify.
+
+- **Never name a gtag event parameter `source`, `medium` or `campaign`.** gtag.js reads them as
+  the session's traffic source. Every capture event sent its surface as `source`, so the first
+  `newsletter_form_view` restarted a Pinterest/Google visit as `home-hero / (not set)`. That made
+  ≈1,265 sessions/wk Unassigned. GA4 now reads ≈1.4% lower, a measurement fix, not lost traffic
+  (#560, E426). Use `content_type`; `ga4-no-traffic-source-params.test.ts` scans every call.
+- **"Already red on `main`" is a finding, not a footnote.** #560 listed four unrelated red tests.
+  One was this file at 60,067 B, which the 11-15 compound commit itself had pushed over budget.
+  Run `funnel-context-budget.test.ts` before committing here. It fails above 60,000 B.
+- **A check that times out on a working page teaches agents to ignore INCONCLUSIVE.** `/go/[id]`
+  took 944 s in smoke-render against a 600 s deploy-verify limit, so 3 of 8 merges needed a hand
+  verify. Separately, `vercel inspect` hung ≈17 min with stdin left open, so give it `</dev/null`.
+  Fix the probe, not the grade.
+- **Overlapping experiments must assert disjoint arms in a test.** E429 rewrites only the first
+  `<head>` `<title>` at the proxy and leaves `og:title` alone, because Pinterest pin titles are
+  frozen under SD-10. Its test recomputes the salted arms and fails if they overlap E412 or E311
+  (#564).
+- **The 11-15 rollback-bound finding is now quantified.** 45 of 63 in-window deploys were
+  paper-only (51.8–72.6% on the last 20 files). Counting only build-relevant deploys would arm the
+  bound again (18 ≤ 24). The guardrail prints the split (#559), but the arming change is Tier 2
+  (Q50). Until then a red day still means a manual rollback.
+- **A digest saying something was "applied" does not put it on `main`.** The 11-17 digest closes
+  Q43 ("Clerk applied the pending files"), but `origin/main` has no `.claude/agents/` commit since
+  #546, and E413/E420 are absent from `experiments.md`. **Still open:** Q43, the unmerged watch
+  PRs #557 and #566, the `vercel.json` slash-twin guard test, the `monetization-agent` cron slash
+  (Tier 2), and the missing #498 ledger row.
+
+### 2026-11-18 — rotated from CLAUDE.md
+
+(off day: 0 merges; morning check PASS, breaker green)
+
+
+- **No off day since the cadence began has put anything on `main`.** The `mhm-funnel-daily`
+  task says off days "land a guard-only digest". Its off-day command relies on a
+  `# >>> off-day` block that exists in no runner on any branch. The env falls through to
+  `FUNNEL_DRY_RUN=1`, the runner stops after the breaker (`run-funnel-daily.sh:504`), and the
+  scoreboard survives only as an untracked file in the operator's tree. `origin/main` has no
+  digest or scoreboard for 11-08, 10, 12, 14, 16 or 18. The guard itself ran (ledger row
+  `check: morning-check` PASS). **A task description is a claim about the code. Grep for the
+  block it names before you trust it.** Fixing it is Ops work: add the block, or have the
+  off-day path call `ledger-commit.sh` for the scoreboard.
+- **Still open (from 11-17):** Q43 (`.claude/agents/` edits off `main`), the unmerged watch PRs
+  #557 and #566, the `vercel.json` slash-twin guard test, the `monetization-agent` cron slash
+  (Tier 2), the missing #498 ledger row, and the Q50 rollback-bound arming change (Tier 2).
+
+### 2026-11-19 — rotated from CLAUDE.md
+
+(8 merges #567–#575, 3 production DB applies, 0 rollbacks)
+
+
+- **Prisma Accelerate caps one response at 5 MB (P6009), and a prerendered route hits it at
+  build time.** `/sitemap-mods.xml` grew a six-column select over the catalog (5.61 MB) and the
+  first `next build` failed. `lib/seo/sitemapMods.ts` now pages at 2,000 rows (#573). Page any
+  full-catalog read; never assume one `findMany` fits.
+- **Filter after a wide fetch, not after a narrow one.** The newsletter took the top 30 rows,
+  then dropped rows without an allowed-host image, so 7 survived and 5 of 6 picks came from one
+  post. 226 eligible rows sat in the window. It now fetches 200 and keeps one pick per source
+  post. It also lacked a `gameVersion` filter (Minecraft rows got in, #567).
+- **Give every await in a probe a wall-clock budget, and keep the run budget under its parent's
+  cap.** Playwright puts no timeout on `newPage`, `evaluate` or `close`. One spinning page held
+  smoke-render past deploy-verify's 600 s kill, so no JSON landed and 3 good pages were thrown
+  away. Now: 90 s per page, 420 s per run, ad pages first, unreached pages INCONCLUSIVE. Count
+  **awake** seconds: the 11-17 "killed at 600 s" merges spanned host sleep. Every `vercel` CLI
+  call reads `</dev/null` (#572).
+- **When one feature lives in two places, a test must parse both.** E433 adds the hub crosslink
+  box to 95 WordPress guides through `middleware.ts`, because the `functions.php` route is Tier 2.
+  Its test parses `mhm_collection_crosslink_map()` from `functions.php` and fails on any overlap,
+  so no guide gets two boxes (#574).
+- **`career` is now title-only** (`lib/careerContentTypeRules.ts`, 45 rows retagged, #571). It
+  was the same description-contamination class as the room themes: "Bakery Career" was `decor`.
+  The rule runs before the keyword rules, because `gameplay-mod` was winning. Registry order
+  decides breadcrumbs: a narrower hub goes first.
+- **Still open:** the off-day path still has no `# >>> off-day` block, so off days land nothing
+  on `main` (#575 backfilled history.json by hand). `direct-bot-read.test.ts` is red on `main`
+  (#573). Also open: Q43 (`.claude/agents/` edits stay in `quinn-pending-*.md` files), the
+  `vercel.json` slash-twin guard test, the `monetization-agent` cron slash (Tier 2), the missing
+  #498 ledger row, and Q50 (Tier 2). #569 merged, so #557 and #566 are superseded.
+
+### 2026-11-29 — rotated from CLAUDE.md
+
+(5 merges #588–#592, 2 production DB applies, 0 rollbacks)
+
+
+- **A UI promise and its validator must come from one place.** The reject prompt said "reason
+  (optional)" while `SubmissionRejectSchema` required 10+ characters, and both submissions pages
+  ignored the response, so a blank reject was a silent 400 and the row stayed `pending` (#588).
+  A mutating `fetch` must check `.ok` and show the error (`submission-action-errors.test.ts`).
+- **`Response.redirected` is not a reliable signal in the Edge runtime.** Under `next dev` the
+  fetch follows the redirect and leaves `redirected` false, so the first #590 passed its unit test
+  and never fired on a real server. Compare the requested URL with `Response.url`. A mocked fetch
+  cannot catch this; sweep a running server.
+- **`redirect: 'follow'` in a proxy turns every upstream rename into a duplicate 200.** Bing
+  dropped 8 renamed posts (~1,500 visits/28d): the old address served new HTML, foreign canonical.
+  `lib/seo/renamedPostRedirect.ts` now 301s single-slug → single-slug on exact own hosts. Addresses WordPress 404s or sends to `/?p=` go in its hand-picked
+  map (3 entries, test caps it at 20, no chains) (#590, #592).
+- **A self-declared flag must never be write authority.** Sign-up's `isCreator` checkbox let any
+  account `POST /api/mods` straight into the catalog; it is now admin-only (#589). A "Verified"
+  badge needs proof of control of an account the page *already* links to (Patreon `campaigns`
+  vanity match or a one-time code), and proof only orders the review queue. It never auto-promotes.
+  Ship the undo with the grant: #591 added report + revoke (audited). No undo-revoke yet.
+- **A red guard on `main` hides the next red.** #589 merged with `template-lastmod-git-guard` red
+  (`CREATOR_TEMPLATE_LASTMOD` not bumped); #590 then shrugged it off as "fails without my change
+  too". Bump `lib/sitemapLastmod.ts` in the PR that changes a template (fixed in #591).
+- **Still open:** the funnel has not run since 11-20. Its OAuth refresh token expired that day
+  (`preflight=AUTH`, MISSED 11-21/27/29, `refresh_days=-10`), and only the operator can re-auth.
+  #577–#585 (11-22 → 11-26) got no compound review. `direct-bot-read` and
+  `guide-collection-crosslinks` are red on `main`. Also open: a live Patreon proof (callback URI
+  unregistered), and the 11-19 carry-overs (off-day block, Q43, cron slash, #498 row, Q50).
+
 ## Recent UI/UX Enhancements
 
 *(relocated verbatim from CLAUDE.md 2026-10-17, E229 — the search-page redesign notes)*

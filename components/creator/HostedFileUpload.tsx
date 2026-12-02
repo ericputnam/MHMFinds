@@ -152,7 +152,7 @@ export function HostedFileUpload({
 
   if (!game) {
     return (
-      <div className="rounded-lg border border-slate-700 bg-slate-800/50 p-4 text-sm text-slate-400">
+      <div className="hfu-panel rounded-lg border border-slate-700 bg-slate-800/50 p-4 text-sm text-slate-400">
         Files can only be hosted for Sims 4 and Minecraft mods. Choose one of those games, or link to the file
         instead.
       </div>
@@ -212,7 +212,7 @@ export function HostedFileUpload({
   };
 
   return (
-    <div className="rounded-lg border border-slate-700 bg-slate-800/50 p-4">
+    <div className="hfu-panel rounded-lg border border-slate-700 bg-slate-800/50 p-4">
       <div className="flex items-start gap-3">
         <FileArchive className="mt-0.5 h-5 w-5 flex-shrink-0 text-sims-pink" />
         <div className="min-w-0 flex-1">
@@ -235,7 +235,7 @@ export function HostedFileUpload({
               type="button"
               disabled={disabled}
               onClick={() => inputRef.current?.click()}
-              className="mt-3 inline-flex items-center gap-2 rounded-lg bg-slate-700 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-600 disabled:opacity-50"
+              className="hfu-btn mt-3 inline-flex items-center gap-2 rounded-lg bg-slate-700 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-600 disabled:opacity-50"
             >
               <Upload className="h-4 w-4" /> Choose file
             </button>
@@ -246,8 +246,8 @@ export function HostedFileUpload({
               <p className="flex items-center gap-2 text-sm text-slate-300">
                 <Loader2 className="h-4 w-4 animate-spin" /> Uploading {phase.name}… {phase.percent}%
               </p>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded bg-slate-700">
-                <div className="h-full bg-sims-pink transition-all" style={{ width: `${phase.percent}%` }} />
+              <div className="hfu-track mt-2 h-2 w-full overflow-hidden rounded bg-slate-700">
+                <div className="hfu-bar h-full bg-sims-pink transition-all" style={{ width: `${phase.percent}%` }} />
               </div>
             </div>
           )}

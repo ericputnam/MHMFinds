@@ -22,6 +22,11 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-01 — E441 seasonal strip + IndexNow `--paths`, E442 homepage guides row — appended by Quinn (Pip's playbook edit was permission-denied)
+- Tried: in-season strip on every collection page and the `/sims-4-new-year-cc/` hub source (#599); December guides row on `/` and `/games/sims-4/` (#601).
+- Before: 714 organic+AI landings/14d on the 18-URL set; 73 Google landings/14d on the 16 guides. Read 12-15.
+- Learned: `indexnow-submit.ts --guides` only carries WP posts *edited* in the window, so a page whose inbound links changed without an edit never gets pushed — the 18 seasonal URLs had 0 pushes until `--paths` named them (12:27Z, 18 accepted, 0 dropped). The day you change a set's inbound links, push the set by name.
+
 ## 2026-11-04 — E335 IndexNow covers every sitemap-nextjs content page
 - Tried: (T0) `collectionUrls()` built game hubs only from registry collections, so 3 of 4 game hubs plus /play/, /creator/, /top-creators/ were in the sitemap but never pushed; now from `getAllGameSlugs()` + `NEXTJS_CONTENT_HUBS`, with a test that parses the sitemap route.
 - Before → after: daily push collections=38 → 44; the 6 pages earned 11 organic+AI landings / 28d (10-06→11-02). Live push 15:13Z http=200.
