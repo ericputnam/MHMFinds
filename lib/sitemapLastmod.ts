@@ -65,7 +65,8 @@ export const COLLECTION_TEMPLATE_LASTMOD = '2026-11-17';
 // with this guard red) and the "Report this page" link in the hero.
 // Bumped 2026-11-30 for the creator-portal restyle (#593, operator session,
 // merged with this guard red; bumped by Sage 2026-12-01 with an IndexNow push).
-export const CREATOR_TEMPLATE_LASTMOD = '2026-11-30';
+// Bumped 2026-12-01 for creator image uploads in the hosted-file form.
+export const CREATOR_TEMPLATE_LASTMOD = '2026-12-01';
 
 /**
  * Which source files each template constant stands for (E303, Sage,

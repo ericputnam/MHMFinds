@@ -32,8 +32,10 @@ import {
 
 const ROOT = join(__dirname, '..', '..');
 const ORIGIN = 'https://musthavemods.com';
+// Whole-line `//` comments go first: one that mentions `/api/*` would
+// otherwise open a block comment and swallow the code up to the next `*/`.
 const stripComments = (src: string) =>
-  src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  src.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
 const signIn = stripComments(readFileSync(join(ROOT, 'app/sign-in/page.tsx'), 'utf8'));
 const dashboard = stripComments(readFileSync(join(ROOT, 'app/creators/page.tsx'), 'utf8'));
 

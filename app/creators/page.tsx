@@ -81,7 +81,7 @@ export default function CreatorDashboard() {
 
   const fetchDashboardData = async () => {
     try {
-      // Per-user GET: next.config.js stamps every /api/* response
+      // Per-user GET: next.config.js stamps every /api/ response
       // `public, s-maxage=60`, so a per-request nonce keeps one creator's
       // submissions and badge out of another's dashboard (E286).
       const response = await fetch(`/api/creator/submissions/?_=${Date.now()}`, {
