@@ -19,6 +19,12 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-03 — E461 homepage strip copy split (T0)
+- Tried: found which surface carries the 23,171 form views before touching copy. Read on `contentType`, because `customEvent:source` has been empty since E426. home-hero is 17,399 of them (5,003 users, 0.22%), collection-page 4,086 (2,259 users, 0 signups in 7d). Split the strip: b names what and how often, and the button says yes.
+- Before → after: home-hero 11/5,003 users 7d (14d desktop 19/9,173, mobile 4/593); DB 14 + 13 rows/wk → read 12-17.
+- Verdict: PENDING. Low power: ~11 signups/arm in 14d, so only ≥1.5× is readable. Extend to 12-31 if it is in between.
+- Next time: read surfaces on `contentType`. `customEvent:source` returns (not set) for 20k of 23k view events after E426.
+
 ## 2026-12-01 — E334 graded KEEP b, E446 b to 100% (T0, #595) — appended by Quinn (Cass's playbook edit was permission-denied)
 - Before → after: opt-in tick rate a 38.8% (52/134) → b 50.0% (67/134), +11.2 pp, z ≈ 1.8; DB human tick 39/86 = 45.3% (7d to 12-01). Issue 08 (242 sent) drew 3 sessions, 0 engaged (11-11→11-30): E391 FAIL.
 - Verdict: KEEP b (re-read 12-15; keep if ≥44.4% on ≥100 exposures). Copy that says what the email is and how often it comes won.
