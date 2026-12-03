@@ -3,7 +3,13 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/authOptions';
 import { prisma } from '@/lib/prisma';
 import { CLAIM_SOURCE, PENDING_HANDLE_PREFIX } from '@/lib/creatorClaim';
-import { isLiveHandle, seedHolderWhere, slugFromPendingHandle } from '@/lib/creatorClaimReview';
+import {
+  isLiveHandle,
+  REVOKED_HANDLE_PREFIX,
+  seedHolderWhere,
+  slugFromPendingHandle,
+  slugFromRevokedHandle,
+} from '@/lib/creatorClaimReview';
 import { listOpenReports, type ReportView } from '@/lib/creatorPageReportStore';
 import { listCreators } from '@/lib/creators';
 import { lookalikeSlugs, type ProofTarget, type ProofView } from '@/lib/creatorProof';
@@ -30,8 +36,9 @@ const MAX_ROWS = 200;
  * 2026-11-29: also `reports` (open "Report this page" reports, each with the
  * contact address the reporter typed so an admin can reply) and `live`
  * (claimed pages: a verified profile on a live handle held by a real
- * account, which is what the revoke action applies to). Both are null when
- * the read could not run, never an empty list.
+ * account, which is what the revoke action applies to) and `revoked`
+ * (profiles a revoke moved off their page, which is what restore applies
+ * to). Each is null when the read could not run, never an empty list.
  */
 export async function GET() {
   try {
@@ -154,7 +161,7 @@ export async function GET() {
       };
     });
 
-    const [reports, live] = await Promise.all([
+    const [reports, live, revoked] = await Promise.all([
       listOpenReports(MAX_ROWS).catch((error): ReportView[] | null => {
         console.error('creator-claims: reports lookup failed:', error);
         return null;
@@ -163,9 +170,13 @@ export async function GET() {
         console.error('creator-claims: live claims lookup failed:', error);
         return null;
       }),
+      loadRevokedClaims().catch((error) => {
+        console.error('creator-claims: revoked claims lookup failed:', error);
+        return null;
+      }),
     ]);
 
-    return NextResponse.json({ claims, anonymous, reports, live });
+    return NextResponse.json({ claims, anonymous, reports, live, revoked });
   } catch (error) {
     console.error('Error fetching creator claims:', error);
     return NextResponse.json({ error: 'Failed to fetch creator claims' }, { status: 500 });
@@ -205,5 +216,47 @@ async function loadLiveClaims() {
     account: { username: r.user.username, displayName: r.user.displayName },
     linkedMods: r._count.mods,
     proofs: (proofs ? proofs.get(`${r.userId}\n${r.handle}`) ?? [] : null) as ProofView[] | null,
+  }));
+}
+
+/**
+ * Revoked claims: profiles on a `revoked-` handle. `slug` is the page the
+ * profile came from (null when the handle cannot be read back, which the
+ * restore action refuses) and `slugHeldBy` says what holds that page now.
+ */
+async function loadRevokedClaims() {
+  const rows = await prisma.creatorProfile.findMany({
+    where: { handle: { startsWith: REVOKED_HANDLE_PREFIX } },
+    orderBy: { updatedAt: 'desc' },
+    take: MAX_ROWS,
+    select: {
+      id: true,
+      handle: true,
+      updatedAt: true,
+      user: { select: { username: true, displayName: true } },
+      _count: { select: { mods: true } },
+    },
+  });
+  const withSlug = rows.map((r) => ({ row: r, slug: slugFromRevokedHandle(r.handle, r.id) }));
+  const slugs = withSlug.map((r) => r.slug).filter((s): s is string => Boolean(s));
+  const [holders, seedHolders] = slugs.length
+    ? await Promise.all([
+        prisma.creatorProfile.findMany({ where: { handle: { in: slugs } }, select: { handle: true } }),
+        prisma.creatorProfile.findMany({ where: { handle: { in: slugs }, ...seedHolderWhere() }, select: { handle: true } }),
+      ])
+    : [[], []];
+  const held = new Set(holders.map((h) => h.handle));
+  const seedHeld = new Set(seedHolders.map((h) => h.handle));
+  return withSlug.map(({ row, slug }) => ({
+    id: row.id,
+    handle: row.handle,
+    slug,
+    revokedAt: row.updatedAt,
+    account: { username: row.user.username, displayName: row.user.displayName },
+    linkedMods: row._count.mods,
+    slugHeldBy: (!slug || !held.has(slug) ? 'nobody' : seedHeld.has(slug) ? 'seed' : 'account') as
+      | 'nobody'
+      | 'seed'
+      | 'account',
   }));
 }

@@ -10,7 +10,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, BadgeCheck, ExternalLink, Flag, Loader2, ShieldOff, UserCheck, XCircle } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, ExternalLink, Flag, Loader2, RotateCcw, ShieldOff, UserCheck, XCircle } from 'lucide-react';
 import type { ProofTarget, ProofView } from '@/lib/creatorProof';
 import { isIdentityReason, isReportReason, REPORT_REASONS } from '@/lib/creatorPageReport';
 import type { ReportView } from '@/lib/creatorPageReportStore';
@@ -23,6 +23,18 @@ interface LiveClaim {
   account: { username: string; displayName: string | null };
   linkedMods: number;
   proofs: ProofView[] | null;
+}
+
+/** A revoked claim: a profile a revoke moved off its page. Restore applies to these. */
+interface RevokedClaim {
+  id: string;
+  handle: string;
+  /** The page it came from; null when the handle cannot be read back. */
+  slug: string | null;
+  revokedAt: string;
+  account: { username: string; displayName: string | null };
+  linkedMods: number;
+  slugHeldBy: 'nobody' | 'seed' | 'account';
 }
 
 interface ClaimSubmission {
@@ -82,6 +94,8 @@ export default function CreatorClaimsPage() {
   // null = the read could not run (e.g. the reports migration is not applied yet).
   const [reports, setReports] = useState<ReportView[] | null>(null);
   const [live, setLive] = useState<LiveClaim[] | null>(null);
+  const [revoked, setRevoked] = useState<RevokedClaim[] | null>(null);
+  const [restoreBadge, setRestoreBadge] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [processing, setProcessing] = useState<string | null>(null);
@@ -100,6 +114,7 @@ export default function CreatorClaimsPage() {
       setAnonymous(data.anonymous || []);
       setReports(Array.isArray(data.reports) ? data.reports : null);
       setLive(Array.isArray(data.live) ? data.live : null);
+      setRevoked(Array.isArray(data.revoked) ? data.revoked : null);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load claims');
     } finally {
@@ -172,6 +187,46 @@ export default function CreatorClaimsPage() {
       await load();
     } catch (e) {
       setNotice(e instanceof Error ? e.message : 'Revoke failed');
+    } finally {
+      setProcessing(null);
+    }
+  };
+
+  const restore = async (claim: RevokedClaim) => {
+    if (!claim.slug) return;
+    const withBadge = Boolean(restoreBadge[claim.id]);
+    const reason = prompt(
+      `Restore the claim on /creator/${claim.slug}/ ?\n\n@${claim.account.username} gets the page back and it shows as claimed again.` +
+        (claim.slugHeldBy === 'seed' ? ' The original (unclaimed) profile is moved aside again.' : '') +
+        (withBadge
+          ? ' You are also granting the Verified creator badge.'
+          : ' The identity proofs removed by the revoke do not come back, so the page has no Verified creator badge until they prove a link again.') +
+        '\n\nReason (required, kept in the audit log):'
+    );
+    if (reason === null) return;
+    if (!reason.trim()) {
+      setNotice('Restore needs a reason; nothing was changed.');
+      return;
+    }
+    try {
+      setProcessing(claim.id);
+      setNotice(null);
+      const res = await fetch(`/api/admin/creator-claims/${claim.id}/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(withBadge ? { action: 'restore', reason, grantBadge: true } : { action: 'restore', reason }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Restore failed');
+      setNotice(
+        `Restored the claim on ${data.page}.` +
+          (data.badgeGranted ? ' Verified creator badge granted.' : ' No Verified creator badge (proofs were not restored).') +
+          (data.displacedSeedHandle ? ' The original profile was moved aside.' : '')
+      );
+      setRevoked((prev) => (prev ? prev.filter((c) => c.id !== claim.id) : prev));
+      await load();
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : 'Restore failed');
     } finally {
       setProcessing(null);
     }
@@ -475,6 +530,67 @@ export default function CreatorClaimsPage() {
                       className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 disabled:opacity-40 text-white text-sm font-medium inline-flex items-center justify-center gap-2"
                     >
                       <ShieldOff className="h-4 w-4" /> Revoke
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {!loading && !error && (
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6" data-testid="admin-revoked-claims">
+          <h2 className="text-lg font-semibold text-white mb-2">Revoked claims{revoked ? ` (${revoked.length})` : ''}</h2>
+          <p className="text-sm text-slate-400 mb-4">
+            Claims an admin took away. Restore undoes the revoke: the account gets its page back. Identity
+            proofs and reports that the revoke removed or closed do not come back.
+          </p>
+          {revoked === null ? (
+            <p className="text-sm text-amber-400">Revoked claims could not be loaded — treat as not checked.</p>
+          ) : revoked.length === 0 ? (
+            <p className="text-sm text-slate-500">No revoked claims</p>
+          ) : (
+            <ul className="divide-y divide-slate-800">
+              {revoked.map((c) => {
+                const blocked = !c.slug || c.slugHeldBy === 'account';
+                return (
+                  <li key={c.id} className="py-3 flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-white">
+                        {c.slug ? `/creator/${c.slug}/` : c.handle}
+                        <span className="ml-2 text-xs text-slate-500">
+                          revoked {new Date(c.revokedAt).toLocaleDateString()}
+                        </span>
+                      </p>
+                      <p className="text-xs text-slate-500 break-all">
+                        @{c.account.username} · {c.linkedMods} linked mod(s) ·{' '}
+                        {!c.slug
+                          ? 'cannot tell which page this came from; resolve by hand'
+                          : c.slugHeldBy === 'account'
+                            ? 'another account has claimed this page since; revoke that claim first'
+                            : c.slugHeldBy === 'seed'
+                              ? 'page is unclaimed (original profile will be moved aside)'
+                              : 'page is free'}
+                      </p>
+                    </div>
+                    {!blocked && (
+                      <label className="flex items-center gap-2 text-xs text-slate-400">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(restoreBadge[c.id])}
+                          onChange={(e) => setRestoreBadge((prev) => ({ ...prev, [c.id]: e.target.checked }))}
+                        />
+                        Grant Verified badge
+                      </label>
+                    )}
+                    <button
+                      type="button"
+                      disabled={processing !== null || blocked}
+                      onClick={() => restore(c)}
+                      className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white text-sm font-medium inline-flex items-center justify-center gap-2"
+                    >
+                      <RotateCcw className="h-4 w-4" /> Restore
                     </button>
                   </li>
                 );

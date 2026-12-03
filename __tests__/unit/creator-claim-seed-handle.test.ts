@@ -175,10 +175,12 @@ describe('action route wiring (E166)', () => {
     // Revoke (7, 2026-11-29): the profile's select { email: true }, the
     // helper's parameter type, the seed row's select, and two more
     // isPlaceholderAccountEmail(x.user?.email) reductions (2 each).
+    // Restore (6, 2026-11-29): the helper's parameter type, the conflict
+    // row's select, and two more reductions (2 each).
     // A new reference must be another reduction to a boolean, never a value
     // that leaves the route: the two not.toMatch lines below are the gate.
-    expect(emailRefs.length).toBe(11);
-    expect((src.match(/isPlaceholderAccountEmail\(/g) ?? []).length).toBe(3);
+    expect(emailRefs.length).toBe(17);
+    expect((src.match(/isPlaceholderAccountEmail\(/g) ?? []).length).toBe(5);
     expect(src).not.toMatch(/NextResponse\.json\([^)]*email/i);
     expect(src).not.toMatch(/audit\([^)]*email/i);
   });

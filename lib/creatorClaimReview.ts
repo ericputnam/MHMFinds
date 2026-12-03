@@ -49,7 +49,8 @@ export function slugFromPendingHandle(handle: string): string | null {
 export type ReviewAction =
   | { action: 'promote'; slug: string | null; grantBadge?: true }
   | { action: 'reject'; reason: string }
-  | { action: 'revoke'; reason: string };
+  | { action: 'revoke'; reason: string }
+  | { action: 'restore'; reason: string; grantBadge?: true };
 
 /**
  * Parse the admin's POST body. Unknown shapes are null (→ 400), never
@@ -79,6 +80,13 @@ export function parseReviewAction(body: unknown): ReviewAction | null {
     const reason = typeof b.reason === 'string' ? b.reason.trim().slice(0, MAX_REJECT_REASON) : '';
     if (!reason) return null;
     return { action: 'revoke', reason };
+  }
+  if (b.action === 'restore') {
+    // Undoing a revoke also says why: it hands a public page back to an account.
+    const reason = typeof b.reason === 'string' ? b.reason.trim().slice(0, MAX_REJECT_REASON) : '';
+    if (!reason) return null;
+    const grant = b.grantBadge === true ? { grantBadge: true as const } : {};
+    return { action: 'restore', reason, ...grant };
   }
   return null;
 }
@@ -325,4 +333,81 @@ export function planRevocation(input: {
 /** The write a revocation performs on the profile. */
 export function revocationData(toHandle: string): { handle: string; isVerified: false } {
   return { handle: toHandle, isVerified: false };
+}
+
+/**
+ * Restoring a revoked claim (2026-11-29).
+ *
+ * A revoke can be a mistake: the report was wrong, or the creator proved who
+ * they are afterwards. Until now the only way back was a hand-written SQL
+ * update, because a revoked account cannot file a new claim. Restore puts
+ * the profile back on its page:
+ *
+ *   - the handle moves from `revoked-<slug>-<id8>` back to `<slug>` and
+ *     isVerified is set again (the same write as a promotion);
+ *   - a seed profile that took the slug back at revoke time is moved aside to
+ *     seed-<slug> again, in the same transaction (E166);
+ *   - a real account that has claimed the page since is never displaced: 409.
+ *
+ * What does not come back: the identity proofs revoke deleted (the account
+ * can prove a link again, or the admin grants the badge with `grantBadge`),
+ * and the reports revoke closed (they were about the claim as it then was).
+ */
+
+/**
+ * The creator slug a revoked handle came from, or null. The final segment
+ * must be this profile's own id suffix: a handle that merely starts with
+ * `revoked-` is not evidence of where it used to live.
+ */
+export function slugFromRevokedHandle(handle: string, profileId: string): string | null {
+  if (typeof handle !== 'string' || typeof profileId !== 'string' || !isRevokedHandle(handle)) return null;
+  const suffix = `-${profileId.slice(-8).toLowerCase()}`;
+  if (suffix.length < 2 || !handle.endsWith(suffix)) return null;
+  const slug = handle.slice(REVOKED_HANDLE_PREFIX.length, handle.length - suffix.length);
+  if (!isLiveHandle(slug)) return null;
+  // Round trip: only a handle revokedHandleFor() would have written is accepted.
+  return revokedHandleFor(slug, profileId) === handle ? slug : null;
+}
+
+/**
+ * Decide a restoration. Same conflict rules as planPromotion: a seed holder
+ * of the slug is moved aside, a real holder is a 409, and so is a taken
+ * seed-<slug>. `holder` is the revoked profile's own account.
+ */
+export function planRestoration(input: {
+  profileId: string;
+  currentHandle: string;
+  holder: HandleHolder;
+  conflictingProfileId: string | null;
+  conflictingIsSeed?: boolean;
+  seedHandleTaken?: boolean;
+}): ReviewDecision {
+  if (!isRevokedHandle(input.currentHandle)) {
+    return { ok: false, status: 409, error: 'Profile is not a revoked claim' };
+  }
+  const slug = slugFromRevokedHandle(input.currentHandle, input.profileId);
+  if (!slug) {
+    return { ok: false, status: 409, error: 'Cannot tell which page this revoked profile came from; resolve by hand' };
+  }
+  if (input.holder.placeholderAccount) {
+    return { ok: false, status: 409, error: 'This is a seed profile, not a claim; there is nothing to restore' };
+  }
+  if (input.conflictingProfileId && input.conflictingProfileId !== input.profileId) {
+    if (input.conflictingIsSeed !== true) {
+      return { ok: false, status: 409, error: `/creator/${slug}/ has been claimed by another account since; revoke that claim first` };
+    }
+    if (input.seedHandleTaken !== false) {
+      return {
+        ok: false,
+        status: 409,
+        error: `Handle "${slug}" is held by a seed profile and "${seedHandleFor(slug)}" is taken; resolve by hand`,
+      };
+    }
+    return {
+      ok: true,
+      handle: slug,
+      displaceSeed: { profileId: input.conflictingProfileId, toHandle: seedHandleFor(slug) },
+    };
+  }
+  return { ok: true, handle: slug, displaceSeed: null };
 }
