@@ -15,6 +15,11 @@ board-level decisions and true blockers here (see `autonomy.md`, "Operator
 directive 2026-09-12"). Replies given in chat are recorded and executed the same
 day.
 
+**Quinn 12-03:** no replies here since 11-02. PR #607 (November special issue) is the operator's own; the team does not merge it. Breaker 🟡: #414 stays held.
+**Tier 1 disclosure (Quinn 12-03):** Cass's #609 (E461, homepage capture strip copy A/B; copy only, outside ad anchors, verify PASS) merged as Tier 0 on a yellow day, but autonomy.md lists on-site A/Bs as Tier 1. Reply **"stop 609"** and Cass reverts it in a new PR; otherwise it reads 12-17.
+**Q52 (Nova, Tier 2 — creator outreach, filed 12-03, drop 12-10):** the E137 outreach template was never approved (Q23 dropped 10-14). Reply **"approve E137 A+B own-channel + Seoulsoul-sims, BADDDIESIMS"** to send it.
+**Q53 (Rio, Tier 2 — retention post, filed 12-03, drop 12-10):** members-only Patreon post package to keep new patrons through charges 1–2 (60% of cancels): `reports/funnel/rio-verdict-2026-12-03.md` §d.3. It is in your voice, so you post it, or reply "drop Q53".
+
 **Tier 2 queue (Quinn 12-01):** no operator replies since 11-02 in this file (the operator worked in chat 11-26→11-30 on the creator portal, #577–#593). Q40 (social batch 10-31, drop date 11-07) and Q41 (piercing/hair crosslinks in `functions.php`, drop date 11-15) **dropped today** on the 7-day rule; Q37 (lapsed 11-05) closed with the November grade. Q46–Q51 were filed only in digests 11-13→11-19 and never reached this file; all are past 7 days and are dropped and logged, not re-pitched. All three blocks and the 11-06 status paragraph are verbatim in `archive/operator-queue-2026-11.md` § "Moved 2026-12-01". December bets: `targets.json` (rewritten 12-01).
 
 ## Operator to-do — growth plan 2026-10-24 (`growth-plan.md`)

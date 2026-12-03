@@ -21,6 +21,11 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-03 — E459 pajamas-cc (new title-only theme, 93 cards, PR #614 a6f7011d)
+Tried: new `pajamas` theme, title-only from its first row (`lib/pajamasThemeRules.ts`): accepted pajama/pyjama/pj 67, nightgown/nightdress/nightie 7, sleepwear/nightwear 15, loungewear 8; rejected onesie 13, robe 5, slipper 22, sleep 21, cozy 147, gown 54. 95 rows tagged, add 95 / strip 0 (ledger f9b2c1ab).
+Before → after: theme 0 → 95 rows (93 SFW Sims 4); top 30 hand-read 30/30; guide 1,054 landings/28d (84% Pinterest); page 0 → read 12-10 / 12-17. Verdict: MORE DATA.
+Next time: when a set of mods exists only under a contentType, a brand-new title-only theme is a 0-strip retag — cheaper than repairing a polluted theme. deploy-verify INCONCLUSIVE from a sleeping host is not a verdict: re-run smoke-render.ts by hand and report its line.
+
 ## 2026-12-01 — E448 winter-cc (title-only theme, 168 cards) — appended by Quinn (Rowan's playbook edit was permission-denied)
 - Tried: `winter` moved to title-only (`lib/winterThemeRules.ts`; 8 words accepted, 6 phrases vetoed). Retag 317 rows (add 104 / strip 213, ledger b7763fa3). The page links in from christmas-cc, clothes-cc and both winter guides' E433 box.
 - Before → after: `winter` 278 rows / 20.9% title-supported ("Teen Lifestyle Gamepack Mod" at #2) → 168 / 100%; top 30 hand-read 30/30. The guide gets 1,076 landings/28d, 83% from Pinterest.
@@ -78,10 +83,3 @@ because collection pages are now Rowan's, not Nova's. Full originals in
 - Before → after: post disagreement 7/24 → 0/17; catalog 274/4,885 → 267/4,878; 6 earlier pin sets all still at value (E235 32/32 … E186 80/80). E200 share 70.9% → 67.7% because 15 hand-verified untitled pins (E207/E235/E228) entered the denominator — a miss on the rule, not on junk (untitled unpinned 3/266, all real).
 - Verdict: KEEP (read E249 2026-10-27).
 - Next time: a "title-supported share" rule must exclude hand-pinned rows from its denominator, or every verified pin lowers the score it was meant to raise; and join `gh pr view` to the merge with `&&`, not `;` (`--delete-branch` exits 1 while `main` is held elsewhere — `state` was MERGED).
-
-## 2026-10-19
-- Tried: E242 (T0): isNSFW pins for Sage's 8 adult titles in the gameplay/script top 25, decided from title + franchise: 6 → true (MC WooHoo, Wicked Whims, Prostitution, Ho* It Up, Breast Slider, Basemental), 2 pinned SFW (Wonderful Whims, Cuddle and Bath). `HAND_AUDITED_NSFW` + `pinnedIsNSFW`; 3 scraper update paths now honour it (the test found the third). Graded E193 KEEP, E228 KEEP.
-- Before → after: 8/8 isNSFW=false and 8/8 in sitemap-mods → 6 true; 0 of 8 in any live collection grid (31 pages curled), but /pregnancy-mods/ copy names MC WooHoo + Wonderful Whims. Cost: the 6 leave sitemap/feeds/`/mods`, ~42 GSC clicks/28d on their pages. Test 10/13 red pre-fix.
-- Verdict: MORE DATA (read 2026-10-20).
-- Next time: the gameplay top 25 opens with Teen Romance and Teen Pregnancy (#1, #2). Sage should rule on those before the hub ships. Do not widen E242 to cover them.
-

@@ -22,6 +22,12 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-03 — E455 seasonal strip on the 66 top guides (proxy), E456 IndexNow push of the 24 override guides
+- Tried: (T0, #613) `lib/seo/guideSeasonalStrip.ts` wired in `middleware.ts` after E433: 10 Christmas/winter links at the end of every Sims 4 guide with ≥529 sessions/14d (66 paths, ≈66,650 sessions/14d). E456: `indexnow-submit.ts --apply --no-collections --cap 24 --paths=…` for the 24 E443/E444 URLs (12:59Z, 24 accepted) and the 66 treated guides (13:20Z, 66 accepted).
+- Before: seasonal targets 624 search landings/14d (bing 483, google 89, yahoo 52; 11-18→12-01) vs 922 on the same days of 2025. The 24 override guides: bing 609/14d. Read 12-17.
+- Learned: the E433 proxy slot is reusable with a static list and the E441 window helper, so a December link change on 66 WP guides is a Tier 0 PR, not a WordPress edit. `--days 0` falls back to 7; `--no-collections --cap N` with N = number of paths pushes a named set. deploy-verify graded SUPERSEDED/INCONCLUSIVE because the host slept 517 s mid-smoke; the hand smoke-render passed 15/15.
+- Next time: if the strip reads fine, add the two untreated adult guides (adult-mods 1,030/14d) in January's window, not December's.
+
 ## 2026-12-01 — E441 seasonal strip + IndexNow `--paths`, E442 homepage guides row — appended by Quinn (Pip's playbook edit was permission-denied)
 - Tried: in-season strip on every collection page and the `/sims-4-new-year-cc/` hub source (#599); December guides row on `/` and `/games/sims-4/` (#601).
 - Before: 714 organic+AI landings/14d on the 18-URL set; 73 Google landings/14d on the 16 guides. Read 12-15.

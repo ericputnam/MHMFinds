@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T12:01:40.334Z",
+  "generatedAt": "2026-12-03T12:02:16.647Z",
   "expectation": {
     "startDate": "2026-08-31",
     "endDate": "2026-12-31",
@@ -5222,6 +5222,70 @@
         "operator": 8,
         "audit": 1
       }
+    },
+    {
+      "date": "2026-12-02",
+      "revenue": null,
+      "sessions": null,
+      "rpm": null,
+      "expectedRevenue": 229.62,
+      "expectedSessions": 12030,
+      "nonAdMonthly": 171.5,
+      "ownedAdds7d": null,
+      "pinterestSessions7d": null,
+      "returningShare7d": null,
+      "nonPinterestShare7d": null,
+      "pagesPerSession7d": null,
+      "engagementRate7d": null,
+      "favorites7d": null,
+      "downloadClicks7d": null,
+      "newMods7d": null,
+      "catalogTotal": null,
+      "captureRatePer1k": null,
+      "creatorsOnboarded": null,
+      "creatorSubmissions7d": null,
+      "runSuccess14d": null,
+      "opsMergeShare7d": null,
+      "paperOnlyMerges7d": null,
+      "mergesByOwner7d": null
+    },
+    {
+      "date": "2026-12-03",
+      "revenue": null,
+      "sessions": null,
+      "rpm": null,
+      "expectedRevenue": 230.27,
+      "expectedSessions": 11660,
+      "nonAdMonthly": 168.5,
+      "ownedAdds7d": 262,
+      "pinterestSessions7d": 55670,
+      "returningShare7d": 0.5083950036360525,
+      "nonPinterestShare7d": 0.22556861654030747,
+      "pagesPerSession7d": 1.9567485911418714,
+      "engagementRate7d": 0.7115537080288843,
+      "favorites7d": 1663,
+      "downloadClicks7d": 306,
+      "newMods7d": 492,
+      "catalogTotal": 18028,
+      "captureRatePer1k": 2.83571266221467,
+      "creatorsOnboarded": 3,
+      "creatorSubmissions7d": 2,
+      "runSuccess14d": 0.7142857142857143,
+      "opsMergeShare7d": 0.043478260869565216,
+      "paperOnlyMerges7d": 1,
+      "mergesByOwner7d": {
+        "operator": 11,
+        "Ops": 1,
+        "Cass": 1,
+        "Rio": 1,
+        "Rowan": 1,
+        "Nova": 1,
+        "Sage": 1,
+        "Pip": 2,
+        "audit": 1,
+        "Quinn": 1,
+        "manual": 2
+      }
     }
   ],
   "events": [
@@ -9107,6 +9171,115 @@
       "label": "Ops: PR #594 funnel(ops): history.json refetches its own gaps (E449)",
       "commit": "fa77153",
       "result": "PASS"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "merge",
+      "label": "Cass: PR #595 E446 sign-up opt-in arm b to 100% (E334 KEEP)",
+      "commit": "3c1a252",
+      "result": "PASS"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "merge",
+      "label": "Rio: PR #598 E447 November non-ad close + December B2 line (paper)",
+      "commit": "b59e643",
+      "result": "PAPER PASS"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "merge",
+      "label": "Rowan: PR #597 winter-cc title-only hub (E448)",
+      "commit": "5670b17",
+      "result": "PASS"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "merge",
+      "label": "Nova: PR #596 funnel(nova): demand-gated creator pages for 3–4-mod creators (E445)",
+      "commit": "8b50c9a",
+      "result": "PASS"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "merge",
+      "label": "Sage: PR #600 E443 seasonal + E444 cohort-2 guide title overrides; E412 read; creator lastmod",
+      "commit": "e67da06",
+      "result": "PASS"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "merge",
+      "label": "Pip: PR #599 funnel(pip): E441 December seasonal pack — seasonal strip on every collection page, New Year hub source, IndexNow --paths",
+      "commit": "6138a0a",
+      "result": "PASS"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "merge",
+      "label": "Pip: PR #601 funnel(pip): E442 in-season guides row on the homepage and /games/sims-4/",
+      "commit": "1c55432",
+      "result": "PASS"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "merge",
+      "label": "Quinn: PR #602 funnel: daily run 2026-12-01 (Tier 0 docs)",
+      "commit": "f421507",
+      "result": "PASS"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "merge",
+      "label": "manual",
+      "commit": "7cf0846",
+      "result": "INCONCLUSIVE"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "merge",
+      "label": "operator session / PR #604",
+      "commit": "4798d88",
+      "result": "SUPERSEDED via 4798d88 · PASS"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "merge",
+      "label": "operator / PR #536",
+      "commit": "3bb28c3",
+      "result": "SUPERSEDED via 3bb28c3 · ROLLED BACK, STILL FAILING"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "incident",
+      "label": "Incident: still failing after rollback",
+      "commit": "3bb28c3"
+    },
+    {
+      "date": "2026-12-02",
+      "kind": "check",
+      "label": "morning-check",
+      "result": "INCONCLUSIVE"
+    },
+    {
+      "date": "2026-12-02",
+      "kind": "merge",
+      "label": "manual: PR #605 Haiku categorizer for scraped mods",
+      "commit": "65bf4d8",
+      "result": "PASS"
+    },
+    {
+      "date": "2026-12-02",
+      "kind": "merge",
+      "label": "operator session / PR #606",
+      "commit": "2b85c9a",
+      "result": "PASS"
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "check",
+      "label": "morning-check",
+      "result": "INCONCLUSIVE"
     }
   ]
 }
