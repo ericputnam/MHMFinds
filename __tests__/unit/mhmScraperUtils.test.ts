@@ -5,6 +5,8 @@ import {
   detectGame,
   detectContentTypeFromUrl,
   ensureAuthor,
+  isAdOrChromeImage,
+  stripTrackingParams,
   type AuthorExtractionContext,
 } from '@/lib/services/mhmScraperUtils';
 
@@ -927,5 +929,34 @@ describe('postLastIngest / buildKnownSourceLastIngest (E239)', () => {
     expect(src).toMatch(/normalizePostUrl\(existing\.sourceUrl\)\s*===\s*normalizePostUrl\(mod\.sourceUrl\)/);
     // The skip path stamps lastScraped on the rows it matched.
     expect(src).toMatch(/updateMany\(\{\s*where:\s*\{\s*id:\s*\{\s*in:\s*matchedExistingIds\s*\}\s*\},\s*data:\s*\{\s*lastScraped:/);
+  });
+});
+
+describe('isAdOrChromeImage (2026-10-28)', () => {
+  it('keeps a mod screenshot whose filename merely contains "logo" (Monstrous World)', () => {
+    expect(isAdOrChromeImage('https://blog.musthavemods.com/wp-content/uploads/2026/10/intro-modlogo-1024x575.jpg')).toBe(false);
+    expect(isAdOrChromeImage('https://blog.musthavemods.com/wp-content/uploads/2026/10/gingerbread-house-1024x575.jpg')).toBe(false);
+  });
+
+  it('still rejects logos, banners, ads, ad hosts and SVG placeholders', () => {
+    expect(isAdOrChromeImage('https://blog.musthavemods.com/wp-content/uploads/2026/10/site-logo.png')).toBe(true);
+    expect(isAdOrChromeImage('https://blog.musthavemods.com/wp-content/uploads/2026/10/halloween-banner-1024x200.jpg')).toBe(true);
+    expect(isAdOrChromeImage('https://blog.musthavemods.com/wp-content/uploads/2026/10/ad-300x250.jpg')).toBe(true);
+    expect(isAdOrChromeImage('https://tpc.googlesyndication.com/simgad/123456789.jpg')).toBe(true);
+    expect(isAdOrChromeImage("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%3E%3C/svg%3E")).toBe(true);
+    expect(isAdOrChromeImage(undefined)).toBe(true);
+  });
+});
+
+describe('stripTrackingParams (2026-10-28)', () => {
+  it('drops utm_* params and keeps the rest', () => {
+    expect(stripTrackingParams('https://modrinth.com/mod/x?utm_source=chatgpt.com')).toBe('https://modrinth.com/mod/x');
+    expect(stripTrackingParams('https://example.com/d?id=7&utm_medium=a&UTM_Campaign=b')).toBe('https://example.com/d?id=7');
+  });
+
+  it('returns other URLs unchanged', () => {
+    expect(stripTrackingParams('https://www.patreon.com/posts/123?ref=abc')).toBe('https://www.patreon.com/posts/123?ref=abc');
+    expect(stripTrackingParams('not a url')).toBe('not a url');
+    expect(stripTrackingParams(undefined)).toBeUndefined();
   });
 });

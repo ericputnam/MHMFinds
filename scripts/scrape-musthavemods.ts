@@ -17,6 +17,7 @@ async function main() {
     let since: Date | undefined;
     let refreshed = false;
     let dryRun = false;
+    let useClaude = true;
 
     // Check for flags
     for (let i = 0; i < args.length; i++) {
@@ -29,6 +30,9 @@ async function main() {
       } else if (args[i] === '--dry-run') {
         dryRun = true;
         console.log(`🧪 Dry run: nothing will be written`);
+      } else if (args[i] === '--no-claude') {
+        useClaude = false;
+        console.log(`🏷️  --no-claude: new mods typed by the rule-based detector only`);
       } else if (args[i].startsWith('--since')) {
         const raw = args[i].includes('=') ? args[i].split('=')[1] : args[++i];
         const parsed = raw ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T00:00:00Z` : raw) : new Date(NaN);
@@ -75,10 +79,13 @@ Options:
   --refreshed               With --new-only: also re-scrape a known post whose sitemap <lastmod> is newer
                             than the newest mod row it produced (E161: the writer refreshes old posts)
   --dry-run                 Fetch + parse and report would-create/would-update; write nothing
+                            (still calls Claude Haiku so the preview shows the types it would write)
+  --no-claude               Type new mods with the rule-based detector only (default: Claude Haiku
+                            when ANTHROPIC_API_KEY is set, rules as the fallback)
   --help, -h                Show this help message
 
 Features:
-  ✅ Content type detection - Automatically detects mod type (hair, furniture, etc.)
+  ✅ Content type detection - Claude Haiku types NEW mods from a per-game allowlist; rule-based fallback
   ✅ Room theme detection - Detects room themes (bathroom, kitchen, etc.)
   ✅ URL freshness tracking - Skips URLs scraped within last 3 months
 
@@ -95,7 +102,7 @@ Examples:
       console.error(`❌ --refreshed only means something with --new-only (it re-selects *known* posts)`);
       process.exit(1);
     }
-    await mhmScraper.runFullScrape({ startUrl, startIndex, forceRescrape, limit, newOnly, since, refreshed, dryRun });
+    await mhmScraper.runFullScrape({ startUrl, startIndex, forceRescrape, limit, newOnly, since, refreshed, dryRun, useClaude });
   } catch (error) {
     console.error('Fatal error:', error);
     process.exit(1);

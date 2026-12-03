@@ -70,6 +70,7 @@
     "funnel:verify": "./scripts/agents/deploy-verify.sh"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.137.0",
     "@auth/prisma-adapter": "^1.0.12",
     "@aws-sdk/client-s3": "^3.1164.0",
     "@aws-sdk/s3-request-presigner": "^3.1164.0",
