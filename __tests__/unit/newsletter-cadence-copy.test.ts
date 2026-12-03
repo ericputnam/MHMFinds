@@ -31,6 +31,8 @@ const CAPTURE_MARKERS = [
   // above, so the source of 245 of 299 subscribers was outside this guard.
   /\/api\/waitlist/,
   /\bSIGNUP_OPTIN_COPY\b/,
+  // E461 (12-03): the homepage strip's copy moved to lib/capture/homeCaptureCopy.ts.
+  /\bHOME_CAPTURE_COPY\b/,
 ];
 
 /** Email templates that state the cadence but have no form. */
@@ -114,6 +116,7 @@ describe('newsletter cadence copy says every two weeks, never weekly (E314)', ()
       'lib/services/newsletterWeekly.ts',
       'app/sign-in/page.tsx',
       'lib/capture/signupOptInCopy.ts',
+      'lib/capture/homeCaptureCopy.ts',
     ]) {
       expect(surfaces).toContain(must);
     }

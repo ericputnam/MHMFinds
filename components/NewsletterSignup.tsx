@@ -12,6 +12,12 @@ interface NewsletterSignupProps {
   source?: string;
   /** 'strip' = the one-line homepage form (styled by components/launcher/launcher.css). */
   variant?: 'default' | 'strip';
+  /** Button text override (E461 homepage copy split). Defaults per variant. */
+  submitLabel?: string;
+  /** Called once, right after this form's `newsletter_form_view` fires. */
+  onViewed?: () => void;
+  /** Called after a successful submit, right after `newsletter_signup` fires. */
+  onSubscribed?: () => void;
 }
 
 /**
@@ -21,7 +27,13 @@ interface NewsletterSignupProps {
  * Capturing emails builds an owned audience we can bring back directly
  * if that referral source ever dips.
  */
-export function NewsletterSignup({ source = 'footer', variant = 'default' }: NewsletterSignupProps) {
+export function NewsletterSignup({
+  source = 'footer',
+  variant = 'default',
+  submitLabel,
+  onViewed,
+  onSubscribed,
+}: NewsletterSignupProps) {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
@@ -30,6 +42,12 @@ export function NewsletterSignup({ source = 'footer', variant = 'default' }: New
   // the waitlist row will. Observes the <form> only, never an ad anchor.
   const formRef = useRef<HTMLFormElement | null>(null);
   const viewFired = useRef(false);
+  // Latest callbacks in refs, so the observer effect does not re-subscribe
+  // when a parent passes a new closure on each render.
+  const onViewedRef = useRef(onViewed);
+  const onSubscribedRef = useRef(onSubscribed);
+  onViewedRef.current = onViewed;
+  onSubscribedRef.current = onSubscribed;
 
   useEffect(() => {
     const el = formRef.current;
@@ -44,6 +62,7 @@ export function NewsletterSignup({ source = 'footer', variant = 'default' }: New
           NEWSLETTER_FORM_VIEW_EVENT,
           { content_type: source }
         );
+        onViewedRef.current?.();
       },
       { threshold: NEWSLETTER_FORM_VIEW_THRESHOLD }
     );
@@ -76,6 +95,7 @@ export function NewsletterSignup({ source = 'footer', variant = 'default' }: New
           'newsletter_signup',
           { content_type: source }
         );
+        onSubscribedRef.current?.();
       } else {
         setStatus('error');
         setErrorMessage(data.message || 'Something went wrong. Please try again.');
@@ -108,7 +128,7 @@ export function NewsletterSignup({ source = 'footer', variant = 'default' }: New
           title={status === 'error' ? errorMessage : undefined}
         />
         <button type="submit" disabled={status === 'submitting'}>
-          {status === 'submitting' ? 'Joining…' : 'Notify me'}
+          {status === 'submitting' ? 'Joining…' : submitLabel ?? 'Notify me'}
         </button>
         {status === 'error' && <span className="ef-error" role="alert">{errorMessage}</span>}
       </form>
@@ -153,7 +173,7 @@ export function NewsletterSignup({ source = 'footer', variant = 'default' }: New
               Joining...
             </>
           ) : (
-            'Get the best finds'
+            submitLabel ?? 'Get the best finds'
           )}
         </button>
       </div>
