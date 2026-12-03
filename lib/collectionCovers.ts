@@ -3,7 +3,7 @@
  *
  * Cover thumbnails for the homepage "Browse Sims 4 CC by collection" cards.
  * Regenerate with:  npx tsx scripts/generate-collection-covers.ts
- * Generated on:     2026-12-01
+ * Generated on:     2026-12-03
  *
  * Each list is the top mods (by the collection page's own sort: downloads,
  * then newest; SFW only) that have an https thumbnail, preferring distinct
@@ -18,7 +18,7 @@ export const COLLECTION_COVERS: Record<string, string[]> = {
   "bedroom-cc": [
     "https://h9zcspxlg2hrrozh.public.blob.vercel-storage.com/mods/1-robin-bedroom-set-1769368650934-0.jpg",
     "https://blog.musthavemods.com/wp-content/uploads/2024/11/00fb542c-b769-4fb1-8fbe-ea2bbf35299a.jpg",
-    "https://images.surferseo.art/78a794c1-d46b-4547-8843-a0d42bc255de.jpeg",
+    "https://blog.musthavemods.com/wp-content/uploads/2025/02/72f33e9c-5506-4012-8c11-b75ca8e339a2-1.png",
   ],
   "body-presets": [
     "https://blog.musthavemods.com/wp-content/uploads/2024/08/2de88c8a-a62e-485a-9eab-b35136f7bdbe.jpeg",
@@ -108,7 +108,7 @@ export const COLLECTION_COVERS: Record<string, string[]> = {
   "gallery-poses": [
     "https://blog.musthavemods.com/wp-content/uploads/2022/03/female-secondary-sims-4-gallery-poses.jpg",
     "https://blog.musthavemods.com/wp-content/uploads/2022/03/family-portrait-gallery-pose-sims-4.jpg",
-    "https://blog.musthavemods.com/wp-content/uploads/2022/03/male-sims-4-gallery-poses.jpg",
+    "https://blog.musthavemods.com/wp-content/uploads/2022/03/male-and-female-close-up-gallery-poses-sims-4.jpg",
   ],
   "gameplay-mods": [
     "https://blog.musthavemods.com/wp-content/uploads/2024/11/image-247.png",
@@ -204,6 +204,11 @@ export const COLLECTION_COVERS: Record<string, string[]> = {
     "https://musthavemods.com/wp-content/uploads/2024/10/image-6.jpeg",
     "https://images.surferseo.art/4133d066-f89d-4ef1-98d4-56f5efe8d1a3.png",
     "https://musthavemods.com/wp-content/uploads/2025/05/d95db4b7-f0e1-40ea-a3e2-18751a8516d7.jpg",
+  ],
+  "pajamas-cc": [
+    "https://musthavemods.com/wp-content/uploads/2025/02/de1f7b04-defb-4ac4-98bd-8d9748a41f25.jpg",
+    "https://blog.musthavemods.com/wp-content/uploads/2025/02/ad71e879-61f6-42dd-b125-a85656ea69df-1.png",
+    "https://blog.musthavemods.com/wp-content/uploads/2025/01/b7c82f38-c195-4628-b810-7bff2e34294d-1.png",
   ],
   "piercings-cc": [
     "https://blog.musthavemods.com/wp-content/uploads/2026/01/bodygems2preview-1024x1024.webp",

@@ -28,6 +28,7 @@ import { NURSERY_THEME, isNurseryTitle } from '../nurseryThemeRules';
 import { LIVING_ROOM_THEME, isLivingRoomTitle } from '../livingRoomThemeRules';
 import { CHRISTMAS_THEME, isChristmasTitle } from '../christmasThemeRules';
 import { WINTER_THEME, isWinterTitle } from '../winterThemeRules';
+import { PAJAMAS_THEME, isPajamasTitle } from '../pajamasThemeRules';
 import { PIERCING_THEME, isPiercingTitle } from '../piercingThemeRules';
 import { HOLIDAYS_CONTENT_TYPE, isHolidaysTitle } from '../holidaysContentTypeRules';
 import { LOT_CONTENT_TYPE, LOT_TITLE_KEYWORDS } from '../lotContentTypeRules';
@@ -1245,6 +1246,13 @@ export function detectRoomThemesWithConfidence(
     hasHighConfidenceMatch = true;
   }
 
+  // Pajamas theme — title only, whole words (E459; see lib/pajamasThemeRules.ts).
+  if (isPajamasTitle(title) && !detectedThemes.includes(PAJAMAS_THEME)) {
+    detectedThemes.push(PAJAMAS_THEME);
+    allMatchedKeywords.push(PAJAMAS_THEME);
+    hasHighConfidenceMatch = true;
+  }
+
   // Determine overall confidence
   let confidence: ConfidenceLevel = 'low';
   if (detectedThemes.length > 0) {
@@ -1265,5 +1273,5 @@ export function getSupportedRoomThemes(): string[] {
   // Title-only themes live outside ROOM_THEME_RULES; list them too, or moving
   // a theme to its own rule file silently drops it from this list (bedroom
   // was missing here from #170 until 2026-09-25).
-  return [...ROOM_THEME_RULES.map(rule => rule.theme), BEDROOM_THEME, KITCHEN_THEME, BATHROOM_THEME, WEDDING_THEME, GALLERY_POSE_THEME, PIERCING_THEME, PLUMBOB_THEME, HEELS_THEME, SANRIO_THEME, HEADWEAR_THEME, VICTORIAN_THEME, NURSERY_THEME, LIVING_ROOM_THEME].sort();
+  return [...ROOM_THEME_RULES.map(rule => rule.theme), BEDROOM_THEME, KITCHEN_THEME, BATHROOM_THEME, WEDDING_THEME, GALLERY_POSE_THEME, PIERCING_THEME, PLUMBOB_THEME, HEELS_THEME, SANRIO_THEME, HEADWEAR_THEME, VICTORIAN_THEME, NURSERY_THEME, LIVING_ROOM_THEME, PAJAMAS_THEME].sort();
 }
