@@ -173,6 +173,7 @@ export const GUIDE_COLLECTION_CROSSLINKS: Readonly<Record<string, GuideCollectio
   '/sims-4-teen-jobs/': { topic: 'career-mods', title: 'Career Mods' },
   '/sims-4-teen-mods/': { topic: 'gameplay-mods', title: 'Gameplay Mods' },
   '/sims-4-new-year-cc/': { topic: 'holidays-cc', title: 'Holiday & Seasonal CC' },
+  '/sims-4-pajamas-cc/': { topic: 'pajamas-cc', title: 'Pajamas CC' },
   '/sims-4-thanksgiving-cc/': { topic: 'holidays-cc', title: 'Holiday & Seasonal CC' },
   '/sims-4-tops-cc/': { topic: 'tops-cc', title: 'Tops, Shirts, Sweaters & Jackets CC' },
   '/sims-4-trait-mods/': { topic: 'gameplay-mods', title: 'Gameplay Mods' },

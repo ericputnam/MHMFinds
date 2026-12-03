@@ -560,7 +560,10 @@ export const SIMS4_COLLECTIONS: CollectionDefinition[] = [
     // 2026-11-06 (E362): 'clothes-cc' → 'heels-cc' so the new heels page is
     // linked from the busiest collection page (clothes-cc keeps male-clothes + cc).
     // 2026-11-11 (E388): 'male-clothes' → 'dresses-cc' (male-clothes keeps 5).
-    related: ['dresses-cc', 'shoes-cc', 'heels-cc'],
+    // 2026-12-03 (E459): 'shoes-cc' → 'pajamas-cc' (shoes-cc keeps winter-cc
+    // and heels-cc, 2). The composite filter already includes full-body and
+    // tops, so most of the pajamas page is a subset of this one.
+    related: ['dresses-cc', 'pajamas-cc', 'heels-cc'],
     // No blogUrl: /sims-4-female-clothes-cc/ 301s here (2026-07-03).
   },
   {
@@ -1520,7 +1523,9 @@ export const SIMS4_COLLECTIONS: CollectionDefinition[] = [
     expectedCount: 250,
     // 2026-10-04 (E171): 'decor-cc' → 'build-cc' (the room page links up to
     // the build hub, which contains every decor-cc mod anyway).
-    related: ['furniture-cc', 'build-cc', 'kids-cc'],
+    // 2026-12-03 (E459): 'furniture-cc' → 'pajamas-cc' (furniture-cc keeps 6;
+    // build-cc contains every furniture-cc mod anyway, same logic as E171).
+    related: ['pajamas-cc', 'build-cc', 'kids-cc'],
     // Differentiated pair: /sims-4-beds/ keeps the editorial "best beds"
     // intent, this page owns browse/filter intent. It is live (HTTP 200,
     // no redirect, verified 2026-09-24) and not in vercel.json; 204
@@ -1889,7 +1894,10 @@ export const SIMS4_COLLECTIONS: CollectionDefinition[] = [
     expectedCount: 262,
     // 2026-12-01 (E448): 'decor-cc' → 'winter-cc' (decor-cc keeps 3 inbound).
     // The December sibling: Christmas readers browsing coats and snowy lots.
-    related: ['holidays-cc', 'halloween-cc', 'winter-cc'],
+    // 2026-12-03 (E459): 'holidays-cc' → 'pajamas-cc' (holidays-cc keeps 3).
+    // Christmas-morning PJs are on both pages; the parent holidays hub is
+    // still one click away via winter-cc.
+    related: ['pajamas-cc', 'halloween-cc', 'winter-cc'],
     // Differentiated pair: the legacy listicle keeps the editorial "best
     // christmas cc" intent (130 organic-search landing sessions in Oct 2026,
     // GSC 38 impressions at position 28.3 over 10-03→10-30), this page owns
@@ -1946,6 +1954,46 @@ export const SIMS4_COLLECTIONS: CollectionDefinition[] = [
     // is not in vercel.json.
     blogUrl: '/sims-4-winter-clothes-cc/',
     guides: [{ href: '/sims-4-winter-loading-screens/', label: 'Sims 4 winter loading screens' }],
+  },
+  {
+    // Rowan, 2026-12-03 (E459, Tier 0 — registry entry in the existing
+    // pattern). December demand with no browse page: GA4 landing sessions on
+    // the legacy guide /sims-4-pajamas-cc/ were 1,640 in Dec 2025 and 1,054
+    // over 11-05→12-02 2026 (Pinterest 881, Bing 125, Google 11, Yahoo 8).
+    // The sets were spread across full-body, tops, bottoms, dresses, holidays
+    // and null contentType — `pajamas` / `sleepwear` were contentType
+    // keywords only. The `pajamas` theme is NEW and TITLE-ONLY from its first
+    // row (lib/pajamasThemeRules.ts, keyword counts and rejections in its
+    // comment; not in FACET_VALUES.themes, so the AI facet extractor cannot
+    // emit it): 95 rows tagged on 2026-12-03 (ledger row the same hour),
+    // every ADD row read, top 30 by downloads hand-read 30/30.
+    // Inbound: christmas-cc (from holidays-cc, keeps 3), female-clothes
+    // (from shoes-cc, keeps 2) and bedroom-cc (from furniture-cc, keeps 6).
+    slug: 'pajamas-cc',
+    game: 'Sims 4',
+    gameSlug: 'sims-4',
+    title: 'Pajamas CC',
+    heading: 'Sims 4 Pajamas CC',
+    metaTitle: 'Sims 4 Pajamas CC Finder — Browse 90+ Pajama Sets, Nightgowns & Sleepwear | MustHaveMods',
+    metaDescription:
+      'Browse 90+ Sims 4 pajamas CC finds in one grid: pajama sets for adults, kids, toddlers and infants, silk nightgowns, Christmas PJs, sleepwear and loungewear, sorted by downloads.',
+    tagline: 'Pajama sets, nightgowns, sleepwear and loungewear',
+    intro:
+      "Every Sim sleeps, and the base game dresses all of them in the same six pajama sets. The sleepwear outfit slot is the one most players never open in Create a Sim, which is exactly why the pajamas CC scene is bigger than it looks: matching family sets for the Winterfest morning, silk nightgowns for a story screenshot, and two-piece cotton sets that are nicer than anything your Sim wears in daylight.\n\nThis collection is every pajamas find in our catalog in one grid: 90-odd mods, sorted by downloads, and every one of them says so in its own title — pajamas, PJs, pyjamas, nightgown, nightdress, sleepwear or loungewear. That rule is deliberate. A slipper is a shoe, a robe is as often a graduation gown as a bathrobe, and a toddler onesie is daywear, so none of those are tagged pajamas unless the creator called them that. If the title does not say sleepwear, it is not in this grid.\n\nThe shelf splits three ways. Adult sets lead: Camuflaje's Victoria's Secret sleepwear collection is the most downloaded item on the page, and Rimings' romantic, ruffle, cotton-poplin and two-piece pajama sets fill much of the top 30. Then kids and family: toddler and infant pajamas, matching family and mom-and-baby sets, slumber-party packs, and the Christmas, gingerbread and New Year PJs that also live on the holiday pages. And the nightgowns: silk nightdresses, vintage granny nightgowns and a few princess sleepwear sets, with loungewear sets at the end for Sims who work from home.\n\nTwo practical notes. Most of these are made for the sleepwear outfit category, so assign them there in Create a Sim and your Sims will change into them at bedtime on their own; a few of the sets are tagged everyday too, which is how the loungewear is meant to be worn. And many pajama sets are split into a top and a bottom in the catalog, so check the creator page for the matching half before you install one piece.\n\nEverything in this grid is Sims 4 only, filtered to SFW, and checked for a working download link. Sort by downloads for the sets people already run, or scroll for the single-item finds the big roundups never reach.",
+    filter: {
+      // 93 SFW Sims 4 mods on the `pajamas` theme, verified against
+      // production 2026-12-03 *after* the same-PR title-only tagging.
+      themesAny: ['pajamas'],
+    },
+    expectedCount: 93,
+    // female-clothes 3 → 4, kids-cc 4 → 5, winter-cc 2 → 3 inbound.
+    related: ['female-clothes', 'kids-cc', 'winter-cc'],
+    // Differentiated pair: the legacy listicle keeps the editorial "best
+    // pajamas cc" intent (1,054 landing sessions 11-05→12-02, mostly
+    // Pinterest), this page owns browse/filter intent.
+    // /sims-4-pajamas-cc/ is live (HTTP 200, verified 2026-12-03) and is not
+    // in vercel.json.
+    blogUrl: '/sims-4-pajamas-cc/',
   },
   {
     // Rowan, 2026-11-01 (E316, Tier 0 — registry entry in the existing
