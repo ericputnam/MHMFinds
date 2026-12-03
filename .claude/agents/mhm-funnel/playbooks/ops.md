@@ -20,6 +20,12 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-03 — E463 smoke probe target must exist
+- Tried: smoke-render's detail/interstitial target = first of ≤5 `/sitemap-mods.xml` ids that `GET /api/mods/<id>/?smoke=<nonce>` confirms exists; a 404 on it is re-checked at grading and is FAIL only if the mod is confirmed to exist — gone/unknown → inconclusive (T0).
+- Before → after: 12-01 false rollback (57 min, cached sitemap named deleted mod cmx5gl7…) → that id now grades `gone` live; 5/5 current ids `exists`. Test 9/11 red pre-fix.
+- Verdict: MORE DATA (read 2026-12-17: 0 rollbacks on a probe-target 404).
+- Next time: any target picked from cached data needs an uncached existence check before its failure can be a verdict.
+
 ## 2026-12-01 — E449 history self-healing fetch window
 - Tried: `funnel-history.ts` refetches from the oldest null day ≤60 d back (was fixed `daysAgo(9)`), 0-row vacuity guard, exit 4 naming finalized-age days still null (T0).
 - Before → after: 4 days (11-18→21) null for 11 d; 28d verdict frozen on 11-17 (sess 72.5%, rev 82.7%) → read-only backfill to 11-29: sess 73.8%, rev 94.0% (red). Test 6/6 red pre-fix.
@@ -68,20 +74,8 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 - Verdict: pending, read 10-26 (0 marker lines on main, 0 false positives).
 - Next time: a gate that never reads a file type cannot protect it — list which suffixes each gate opens before trusting it.
 
-## 2026-10-18 — E236
-- Tried: scoreboard `direct_ex_sg_bot` Audience row + 28d "headline ex segment" bullet; segment = E216's rule via `segmentDimensionFilter` (imported), pure `scoreboard-segment-lib.ts`, GA4 fail → "unavailable" (T0). Graded E148/E187/E229 KEEP.
-- Before → after: Direct 10,839 vs 5,904 (+83.6%) → ex segment 3,109 vs 3,202 (−2.9%); 28d 101.3% of line → 96.6% ex segment (09-18→10-15, segment 4.6% of GA4). Wiring test 3/3 red pre-fix.
-- Verdict: MORE DATA (read 2026-10-25).
-- Next time: in the runner the scoreboard reads yesterday's history.json (funnel-history runs after it), so its 28d window ends a day before the digest's — label the window, never silently mix.
-
-## 2026-10-17 — E229
-- Tried: moved the 10-15/16 dated compound block + the stale "Recent UI/UX Enhancements" narrative verbatim to docs/COMPOUND_LEARNINGS.md (T0, #321 e62e08d, verify PASS 07:03).
-- Before → after: CLAUDE.md 60,372 → 55,878 B; context-budget exit 2 → 0; budget test red → 8/8. Dated block alone would have left 57,623 B (≈1 day of headroom).
-- Verdict: MORE DATA (read 2026-10-18).
-- Next time: dated blocks are now ~2.7 KB per two days, so one rotation buys about one day. The nightly compound script should rotate before it writes, with `wc -c` as its own exit gate.
-
 _Seeded 2026-09-22 from Quinn's playbook: ledger/runner/monitor learnings
 moved here because plumbing is now Ops's, not Quinn's. Full originals in
 `archive/playbooks/quinn-2026-09.md` and the live `playbooks/quinn.md`._
 
-_Older entries live verbatim in `archive/playbooks/ops-2026-09.md` (up to 09-29) and `archive/playbooks/ops-2026-10.md` (09-30→10-02 moved 10-18; 10-03/10-04 moved 10-21; 10-07/10-13 moved 10-23; 10-16 E222 moved 12-01); nothing deleted._
+_Older entries live verbatim in `archive/playbooks/ops-2026-09.md` (up to 09-29) and `archive/playbooks/ops-2026-10.md` (09-30→10-02 moved 10-18; 10-03/10-04 moved 10-21; 10-07/10-13 moved 10-23; 10-16 E222 moved 12-01; 10-17 E229/10-18 E236 moved 12-03); nothing deleted._

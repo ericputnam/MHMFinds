@@ -85,7 +85,7 @@ describe('smoke-render.ts wires the control and the verdict (the lib is not deco
     expect(src.indexOf('const netAfter = await networkControl()')).toBeGreaterThan(src.indexOf('browser.close()'));
   });
   it('classifies every failure, keeps `failed` empty when the control is degraded, and exits 2 on INCONCLUSIVE', () => {
-    expect(src).toMatch(/classifyRender\(facts\(r\), \{ networkOk, probe: r\.probe \}\)/);
+    expect(src).toMatch(/classifyRender\(facts\(r\), \{ networkOk, probe: r\.probe, targetExists: r\.targetExists \}\)/); // E463 adds targetExists
     expect(src).toMatch(/failed: networkOk \? failed\.map/);
     expect(src).toMatch(/suspect: networkOk \? \[\] : failed\.map/);
     expect(src).toMatch(/process\.exit\(verdict === 'FAIL' \? 1 : verdict === 'INCONCLUSIVE' \? 2 : 0\)/);
