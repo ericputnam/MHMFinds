@@ -28,6 +28,7 @@ if (process.env.DIRECT_DATABASE_URL && /^prisma(\+postgres)?:\/\//.test(process.
 import { PrismaClient } from '@prisma/client';
 import { authorSlug, creatorKey } from '../../lib/creatorSlug';
 import { MIN_MODS_FOR_PAGE } from '../../lib/creators';
+import { PATREON_LOOKUP_GAP_MS, lookupPatreonPost } from '../../lib/services/patreonIngestAuthor';
 import {
   MAX_PATREON_BACKFILL_ROWS,
   type BackfillRow,
@@ -47,9 +48,7 @@ import {
 } from './patreon-author-backfill-lib';
 
 const TRIAGE_DIR = resolve(process.cwd(), 'reports/funnel/triage');
-const LOOKUP_TIMEOUT_MS = 15_000;
-const LOOKUP_GAP_MS = 400;
-const USER_AGENT = 'MHMFinds-catalog/1.0 (+https://musthavemods.com; creator attribution)';
+const LOOKUP_GAP_MS = PATREON_LOOKUP_GAP_MS;
 
 interface PlanFile {
   experiment: 'E370';
@@ -62,39 +61,9 @@ interface PlanFile {
   rolledBack?: string[];
 }
 
-type Lookup = PostLookup & { status?: number };
-
-async function lookupPost(postId: string): Promise<Lookup> {
-  const url =
-    `https://www.patreon.com/api/posts/${postId}?include=campaign` +
-    '&fields%5Bcampaign%5D=name,vanity,is_nsfw&fields%5Bpost%5D=title';
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), LOOKUP_TIMEOUT_MS);
-  try {
-    const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' }, signal: ctl.signal });
-    if (res.status === 404 || res.status === 410) return { kind: 'not-found', status: res.status };
-    if (res.status === 401 || res.status === 403) return { kind: 'forbidden', status: res.status };
-    if (!res.ok) return { kind: 'unreachable', detail: `HTTP ${res.status}`, status: res.status };
-    const body = (await res.json()) as {
-      data?: { relationships?: { campaign?: { data?: { id: string } | null } } };
-      included?: Array<{ id: string; type: string; attributes?: { name?: string; vanity?: string; is_nsfw?: boolean } }>;
-    };
-    const cid = body.data?.relationships?.campaign?.data?.id ?? null;
-    const camp = (body.included ?? []).find((i) => i.type === 'campaign' && (!cid || i.id === cid));
-    if (!camp) return { kind: 'found', campaignId: cid, name: null, vanity: null, isNsfw: false };
-    return {
-      kind: 'found',
-      campaignId: camp.id,
-      name: camp.attributes?.name ?? null,
-      vanity: camp.attributes?.vanity ?? null,
-      isNsfw: camp.attributes?.is_nsfw === true,
-    };
-  } catch (error) {
-    return { kind: 'unreachable', detail: String((error as Error)?.message ?? error).slice(0, 80) };
-  } finally {
-    clearTimeout(timer);
-  }
-}
+// E460: the lookup lives in lib/services/patreonIngestAuthor.ts so the scraper's
+// at-ingest resolution and this backfill share one copy.
+const lookupPost = (postId: string) => lookupPatreonPost(postId);
 
 async function readSfw(prisma: PrismaClient): Promise<BackfillRow[]> {
   return prisma.mod.findMany({

@@ -31,6 +31,7 @@ import {
   resolveCurseForgeIngestAuthor,
   type SpellingRow,
 } from './curseforgeIngestAuthor';
+import { createPatreonIngestResolver, lookupPatreonPost } from './patreonIngestAuthor';
 import { SIMSFINDS_HOSTS, simsfindsAuthorFromHtml } from './simsfindsAuthor';
 
 // CSV file path for tracking scraped URLs
@@ -72,7 +73,23 @@ export class MustHaveModsScraper {
     errors: 0,
     curseforgeAuthors: 0,
     curseforgeAuthorSkips: 0,
+    patreonAuthors: 0,
+    patreonAuthorSkips: 0,
   };
+
+  /**
+   * E460 (2026-12-03): one Patreon author resolver per scraper instance, so the
+   * first 401/403/429 switches the lookup off for the rest of the run.
+   */
+  private patreonAuthorResolver = createPatreonIngestResolver({
+    lookup: (postId) => lookupPatreonPost(postId),
+    spellings: (keys) => prisma.$queryRaw<SpellingRow[]>`
+      SELECT regexp_replace(lower(author), '[^a-z0-9]+', '', 'g') AS ckey, author, COUNT(*)::int AS n
+      FROM mods
+      WHERE author IS NOT NULL AND "isNSFW" = false
+        AND regexp_replace(lower(author), '[^a-z0-9]+', '', 'g') = ANY(${keys})
+      GROUP BY 1, 2`,
+  });
 
   constructor() {
     this.loadScrapedUrlsFromCsv();
@@ -186,6 +203,8 @@ export class MustHaveModsScraper {
       errors: 0,
       curseforgeAuthors: 0,
       curseforgeAuthorSkips: 0,
+      patreonAuthors: 0,
+      patreonAuthorSkips: 0,
     };
   }
 
@@ -1498,6 +1517,22 @@ export class MustHaveModsScraper {
           }
         }
 
+        // E460 (2026-12-03): the same at-ingest lookup for Patreon, under E370's rules
+        // (public post endpoint → campaign name/vanity; NSFW campaigns, unusable names
+        // and an unrelated vanity page skip). One run on 12-03 created 102 SFW
+        // Patreon-linked rows with author NULL — none reached a creator page.
+        if (!mod.isNSFW) {
+          const pt = await this.patreonAuthorResolver.resolve({ ...mod, author });
+          if (pt.kind === 'set') {
+            author = pt.author;
+            this.stats.patreonAuthors++;
+            console.log(`      ✅ Patreon author (post ${pt.postId}): ${pt.author}${pt.folded ? ' (existing page spelling)' : ''}`);
+          } else if (pt.reason !== 'has-author' && pt.reason !== 'no-patreon-post') {
+            this.stats.patreonAuthorSkips++;
+            console.log(`      ⏭️  Patreon author skipped (${pt.reason})`);
+          }
+        }
+
         // New rows only (2026-10-28): Claude Haiku picks the content type from a per-game
         // allowlist; the rule-based answer above is the fallback when Haiku is unavailable,
         // errors, or says nothing fits. Sims answers still pass the room/holidays guards
@@ -1766,6 +1801,12 @@ export class MustHaveModsScraper {
     console.log(
       `👤 CurseForge authors at ingest: set ${this.stats.curseforgeAuthors}, skipped ${this.stats.curseforgeAuthorSkips}` +
         (process.env.CURSEFORGE_API_KEY ? '' : ' (CURSEFORGE_API_KEY unset — lookup off)'),
+    );
+    // E460: same visibility for the Patreon lookup, including a run-wide refusal.
+    const patreonOff = this.patreonAuthorResolver.disabledReason();
+    console.log(
+      `👤 Patreon authors at ingest: set ${this.stats.patreonAuthors}, skipped ${this.stats.patreonAuthorSkips}` +
+        (patreonOff ? ` (Patreon refused: ${patreonOff} — lookup off for the rest of the run)` : ''),
     );
     if (this.stats.errors > 0) {
       console.log(`❌ Errors: ${this.stats.errors}`);
