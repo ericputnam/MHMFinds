@@ -19,6 +19,12 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-03 (Thursday, breaker 🟡)
+- Tried: 7 specialists in parallel, Tier 0 only; 8 PRs merged (#608, #609, #611–#616), 0 rollbacks.
+- Before → after: after-merge verifies 4 PASS · 1 PAPER PASS · 4 INCONCLUSIVE/SUPERSEDED; every INCONCLUSIVE came from the host sleeping 408–958 s mid-smoke (hand smoke-render 15/15 each time). Rio: the yellow is CPM $1.096 → $0.998 with imp/session flat at 18.24 — the post-Cyber-Monday reset (−10.1% vs −9.4% in 2025).
+- Learned: Cass's #609 (on-site CTA copy A/B, Tier 1 per autonomy.md) merged as T0 on a yellow, non-AUDIENCE day. The specialist's self-assigned tier was taken at face value.
+- Next time: before the merge window, check each PR's tier against autonomy.md's Tier 1 list myself; on a yellow day an on-site A/B waits for green.
+
 ## 2026-12-01 (Tuesday, 1st of month)
 - Ran: first completed run since 11-19. 7/7 specialists shipped: 9 PRs (#594–#601), 14 ledger rows, 0 rollbacks. Ramp 73.8% sessions / 94.0% revenue (to 11-29).
 - Learned: the digest flagged the Mediavine token for 12-03 from an 11-02 note; the JWT decoded to exp 12-29 12:21Z. **Decode an expiry from its source every run; never copy the note.** The 11-20 Claude login expiry was known on 10-23 and still cost 5 of 7 mornings. A known expiry needs a dated operator row with a renew-by date, not a risk bullet.
@@ -47,12 +53,6 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 - Before → after: two paper merges (#425, #426) graded PAPER INCONCLUSIVE because `smoke-render` hit E308's 600 s cap; by hand the same 15 pages passed in 1,021 s of serial page renders (decor-cc 36 s, / 10 s) while seven agents were running `npm run build` on this host. `merge-gate` broke my own lock 4,009 s after the #425 merge landed and yesterday's at 89,222 s — the lock is released by TTL, not by the merge. Three of seven agents (opus ×2, fable ×1) hit the 600 s stream watchdog and resumed by SendMessage with context intact. experiments.md 23,616 → 10,114 B after 14 rows + 3 index paragraphs parked verbatim, then rows added.
 - Verdict: KEEP holding non-AUDIENCE Tier 1 under the watch block (the rule is the operator's, the veto is not mine to spend); KEEP hand-running `smoke-render` after an INCONCLUSIVE paper merge — it is the only thing that turns "not judged" into a verdict.
 - Next time: file the smoke cap as a function of host load, not a constant (600 s < 1,021 s whenever ≥5 agents build at once) — run Quinn's paper merges first, before the agents' builds start, or last, after they finish; and treat a merge-gate "stale lock" older than 240 s as the normal case after any merge, not a fault.
-
-## 2026-10-29 (evening re-run)
-- Tried: morning run MISSED (preflight HANG), re-run at 21:44 EDT; breaker green, watch BELOW LINE by directive (96.6% ex-crawler) though history.json read 100.4% — honoured the directive and sent Pip/Sage two AUDIENCE moves each. 7 specialists in parallel (Pip/Sage/Rio/Ops fable, Nova/Cass/Rowan opus); stranded 10-27/10-28 digests, scoreboards and the operator queue (Q34) recovered into #398.
-- Before → after: the host slept 03:03Z→06:01Z mid-run — 4 of 7 agents hit the 600 s stream watchdog and all 4 resumed by SendMessage with context intact (0 lost work, ~3 h wall). Two deploy-verifies hung in smoke-render (#392 3 h, #394 >40 min after READY) and neither wrote a row until killed/re-run. 10 team PRs merged (#375, #381, #394, #397, #399, #400, #403 + #401/#402/#404 in flight); experiments.md 18,260 → 20,598 B after 4 rows archived and 6 added. 0 of the ~16 rows for the 10-27/10-28 moves (E265–E280) exist anywhere — unlanded runs log nothing.
-- Verdict: KEEP the re-run (it recovered two days of paper) and SendMessage-resume over respawn. The evening slot overlapping the operator's sleep window is the cost: every stall and both hung verifies happened while the lid was closed.
-- Next time: wrap every background `deploy-verify.sh` in `timeout 1500` (CORRECTED 10-31: macOS has no `timeout`, exit 127 — use `perl -e 'alarm(shift); exec(@ARGV)' 1500 …`; E308 caps smoke at 600 s internally) (a hung verify is a silent lock on the ledger); have each owner land their experiments.md row in their own PR, never Quinn's end-of-day PR, so an unlanded daily run cannot strand 16 rows again; file `[ops]` for a smoke-render wall clock.
 
 ## 2026-11-05
 - Tried: pre-assigned E336–E344 in each spawn prompt (after 11-04's E327 ×4 / E329 ×3 collisions); all 7 on opus (Fable credits out, §7 fallback); breaker 🟡 so Tier 0 only.

@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-03",
+  "generatedAt": "2026-12-03T11:41:13.268Z",
+  "env": {
+    "status": "ok",
+    "present": [
+      "SMTP_HOST",
+      "SMTP_PORT",
+      "SMTP_USER",
+      "SMTP_PASS",
+      "EMAIL_FROM",
+      "EMAIL_POSTAL_ADDRESS",
+      "UNSUBSCRIBE_SECRET",
+      "NEXT_PUBLIC_SITE_URL",
+      "PATREON_CLIENT_ID",
+      "PATREON_CLIENT_SECRET",
+      "PATREON_CAMPAIGN_ID",
+      "PATREON_MEMBER_MIN_CENTS",
+      "NEXT_PUBLIC_MEMBERSHIP_ENABLED"
+    ],
+    "missing": [],
+    "optionalPresent": [],
+    "optionalMissing": [
+      "UNSUBSCRIBE_MAILBOX",
+      "SMTP_HOURLY_LIMIT",
+      "SMTP_MAX_CONNECTIONS",
+      "SMTP_MAX_MESSAGES"
+    ]
+  },
+  "patreon": {
+    "status": "could-not-run",
+    "note": "Patreon API: The operation was aborted due to timeout",
+    "tiers": [],
+    "welcomeNoteObservable": false,
+    "welcomeNoteCheckedFields": [
+      "campaign.thanks_msg",
+      "tier.description"
+    ]
+  },
+  "blog": {
+    "status": "ok",
+    "exitCode": 0
+  }
+}

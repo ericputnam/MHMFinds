@@ -1,121 +1,120 @@
-# Funnel scoreboard — 2026-12-01
+# Funnel scoreboard — 2026-12-03
 
-**Headline:** owned-audience adds 7d **269** (target 400/wk) · non-ad revenue **$171.50/mo gross** (Patreon Members API 65 paid; public counter $219.00 not used, E392) (target $1,000.00) · Mediavine 28d **$7,516.20** (+27.2% vs prior)
+**Headline:** owned-audience adds 7d **262** (target 400/wk) · non-ad revenue **$168.50/mo gross** (Patreon Members API 64 paid; public counter $219.00 not used, E392) (target $1,000.00) · Mediavine 28d **$7,541.18** (+26.7% vs prior)
 
 ## Flags
 
-- 🟡 Pinner: queue empty — 0 unposted rows dated within the poster's window or the next 14 days (pinterest-14d 13.1/day); cadence now depends entirely on new rows landing — 2097 unposted rows are stranded before the poster's 14d window
-- 🔴 Loop MISSED 5 of the last 7 mornings: 2026-11-29, 2026-11-27, 2026-11-26, 2026-11-25, 2026-11-24 — see Team health (E187)
+- 🟡 Pinner: queue empty — 0 unposted rows dated within the poster's window or the next 14 days (pinterest-14d 14.6/day); cadence now depends entirely on new rows landing — 2117 unposted rows are stranded before the poster's 14d window
+- 🔴 Loop MISSED 3 of the last 7 mornings: 2026-11-29, 2026-11-27, 2026-11-26 — see Team health (E187)
 
-## Audience (GA4 2026-11-23→2026-11-29 vs 2026-11-16→2026-11-22)
+## Audience (GA4 2026-11-25→2026-12-01 vs 2026-11-18→2026-11-24)
 
 | Channel | 7d | prev 7d | Δ |
 |---|--:|--:|--:|
-| **All sessions** | 97,541 | 91,317 | +6.8% |
-| pinterest | 59,245 | 55,026 | +7.7% |
-| bing_organic | 17,263 | 15,920 | +8.4% |
-| direct | 7,142 | 7,724 | -7.5% |
-| direct_ex_sg_bot | 4,040 | 4,251 | -5.0% |
-| other_search | 4,527 | 4,133 | +9.5% |
-| google_organic | 4,387 | 3,605 | +21.7% |
-| tumblr | 1,892 | 1,625 | +16.4% |
-| ai_referral | 1,548 | 1,303 | +18.8% |
-| other | 1,341 | 1,808 | -25.8% |
-| reddit | 195 | 173 | +12.7% |
-| email | 1 | 0 | n/a |
+| **All sessions** | 92,393 | 95,232 | -3.0% |
+| pinterest | 55,670 | 57,611 | -3.4% |
+| bing_organic | 16,561 | 16,773 | -1.3% |
+| direct | 7,140 | 7,459 | -4.3% |
+| direct_ex_sg_bot | 4,224 | 4,375 | -3.5% |
+| other_search | 4,379 | 4,368 | +0.3% |
+| google_organic | 3,840 | 4,037 | -4.9% |
+| tumblr | 1,832 | 1,786 | +2.6% |
+| ai_referral | 1,489 | 1,421 | +4.8% |
+| other | 1,299 | 1,596 | -18.6% |
+| reddit | 177 | 181 | -2.2% |
+| email | 6 | 0 | n/a |
 
-- 28d headline ex Singapore (direct) (E236 · rule E216): sessions 346,032 vs line 358,186 = 96.6% → ex segment 335,801 = 93.8% of line (2026-10-21→2026-11-17; segment 3.0% of GA4 sessions, applied per day; the line still carries the segment, so this read is conservative)
+- 28d headline ex Singapore (direct) (E236 · rule E216): sessions 365,329 vs line 352,194 = 103.7% → ex segment 352,891 = 100.2% of line (2026-11-02→2026-11-29; segment 3.4% of GA4 sessions, applied per day; the line still carries the segment, so this read is conservative)
 
-- (not set) landing sessions 7d: 4,098 (suspected bot/tag noise)
-- Capture events 7d: newsletter_form_view=23793, favorite=236, patreon_click=230, sign_up=85, affiliate_click=82, patreon_click_after_wait=69, newsletter_signup=49, favorite_signin_redirect=40, favorite_after_signin=12, member_skip_countdown=2
+- (not set) landing sessions 7d: 3,947 (suspected bot/tag noise)
+- Capture events 7d: newsletter_form_view=23171, favorite=218, patreon_click=207, sign_up=80, affiliate_click=77, patreon_click_after_wait=54, newsletter_signup=52, favorite_signin_redirect=44, favorite_after_signin=12, member_skip_countdown=9
 
-## Search (GSC 2026-11-01→2026-11-28)
+## Search (GSC 2026-11-03→2026-11-30)
 
-- Clicks 28d: **4,152** (+33.0% vs prior 28d) · impressions 118,863
+- Clicks 28d: **4,289** (+36.5% vs prior 28d) · impressions 132,800
 
-## Ad revenue (Mediavine, anchored 2026-11-29)
+## Ad revenue (Mediavine, anchored 2026-12-01)
 
 | Window | Revenue | Δ | Session RPM | Sessions |
 |---|--:|--:|--:|--:|
-| 7d | $2,328.12 | +25.5% | $23.83 (prev $20.13) | 97,691 |
-| 28d | $7,516.20 | +27.2% | $20.57 | |
+| 7d | $2,180.76 | +8.7% | $23.44 (prev $20.84) | 93,024 |
+| 28d | $7,541.18 | +26.7% | $20.69 | |
 
-- Health: date=2026/12/01 · ads_txt=ok · privacy_policy=ok
-- RPM legs 7d vs prev 7d (E424): session RPM $23.83 (+18.4%) = imp/session 20.83 (+8.0%) × CPM $1.144 (+9.6%) · imp/session = mon-pv/session 1.97 (+8.4%) × imp/mon-pv 10.58 (-0.4%) · pv/session 1.95 (+2.9%) · monetizable-pv share 101.1% (prev 95.9%, daily min 97.0%) · 🟢 E416 falsifier ok: share 101.1% ≥ 85%
+- Health: date=2026/12/03 · ads_txt=ok · privacy_policy=ok
+- RPM legs 7d vs prev 7d (E424): session RPM $23.44 (+12.5%) = imp/session 20.80 (+5.1%) × CPM $1.127 (+7.1%) · imp/session = mon-pv/session 2.00 (+7.1%) × imp/mon-pv 10.39 (-1.8%) · pv/session 1.96 (+2.3%) · monetizable-pv share 102.0% (prev 97.5%, daily min 98.8%) · 🟢 E416 falsifier ok: share 102.0% ≥ 85%
 
 ## Owned audience & engagement (production DB)
 
 | Metric | Total | 7d | 30d |
 |---|--:|--:|--:|
-| Registered accounts | 3,114 | +213 | +750 |
-| Email subscribers | 495 | +56 | +210 |
-| Favorites | 31,982 | +1656 | |
-| Download clicks | | 205 | 1,468 |
-| Affiliate clicks | | 19 | 82 |
+| Registered accounts | 3,168 | +214 | +760 |
+| Email subscribers | 503 | +48 | +207 |
+| Favorites | 32,356 | +1663 | |
+| Download clicks | | 306 | 1,626 |
+| Affiliate clicks | | 17 | 80 |
 | Affiliate earnings | | | $0.00 |
 
-- Subscribers by source: collection-page=10, footer=21, go-interstitial=6, home-hero=53, sign-in=1, creator-page=2, signup-optin=382, re-permission=2, mod-detail-optin=6, patreon-connect-optin=12
-- ⚠️ Scripted-shaped sign-ups 7d: 1 of 87 form accounts (1 ticked "I'm a creator", 0 ticked the newsletter) · signup-optin rows 7d 39 → 39 net of them — diagnostic (lib/funnel/signupQuality.ts, E260); a sign-up gate is Tier 2
-- Catalog: 17,687 mods · 3,369 user collections · 23 creator profiles · 17 submissions
+- Subscribers by source: collection-page=10, footer=21, go-interstitial=6, home-hero=56, sign-in=1, creator-page=2, signup-optin=387, re-permission=2, mod-detail-optin=6, patreon-connect-optin=12
+- ⚠️ Scripted-shaped sign-ups 7d: 1 of 83 form accounts (1 ticked "I'm a creator", 0 ticked the newsletter) · signup-optin rows 7d 32 → 32 net of them — diagnostic (lib/funnel/signupQuality.ts, E260); a sign-up gate is Tier 2
+- Catalog: 18,028 mods · 3,453 user collections · 23 creator profiles · 17 submissions
 
 ## Patreon (public page)
 
-- Paid patrons: **83** · free members: **7152** · gross ≈ $219.00/mo
+- Paid patrons: **83** · free members: **7202** · gross ≈ $219.00/mo
 - Tiers: Espresso Shot $1×20, Cappuccino $3×58, Large Latte $5×5
 
 ## Patreon (Members API + site accounts) — E40 read 2026-09-19 · Q4 gate 2026-09-22
 
 | Metric | Value |
 |---|--:|
-| Paid patrons (API) | 65 (17×$1, 44×$3, 3×$5, 1×$8) ≈ $171.50/mo |
-| Paid-and-connected | **7** of 770 linked accounts (11% of paid; gate needs ≥ 1/3) · by Patreon id 7, by email 7 (email-only was the pre-09-14 join) · 770 linked accounts carry a Patreon id, 65 of 65 paid rows carry one · premium-flagged users 5 |
-| $3-tier joins since 2026-09-08 | **23** (all tiers 39) |
-| $3-tier joins 7d (2026-11-24→2026-12-01) | 5 → 0.71/day |
+| Paid patrons (API) | 64 (17×$1, 43×$3, 3×$5, 1×$8) ≈ $168.50/mo |
+| Paid-and-connected | **7** of 804 linked accounts (11% of paid; gate needs ≥ 1/3) · by Patreon id 7, by email 7 (email-only was the pre-09-14 join) · 804 linked accounts carry a Patreon id, 64 of 64 paid rows carry one · premium-flagged users 5 |
+| $3-tier joins since 2026-09-08 | **24** (all tiers 40) |
+| $3-tier joins 7d (2026-11-26→2026-12-03) | 4 → 0.57/day |
 | Paid joins / cancels 7d | 7 / 2 (Aug 2026 pace: 17 / 16 per month) |
-| patreon_click users/day (GA4, mean of daily distinct users, 2026-11-23→2026-11-29) | 23.86 (167 users / 7 days) vs E40 baseline 8.75 (35 users / 4 days, 2026-09-08→2026-09-11, frozen 09-12; GA4 re-reads that window today as 8.75) |
+| patreon_click users/day (GA4, mean of daily distinct users, 2026-11-25→2026-12-01) | 21.57 (151 users / 7 days) vs E40 baseline 8.75 (35 users / 4 days, 2026-09-08→2026-09-11, frozen 09-12; GA4 re-reads that window today as 8.75) |
 
-- E40 keep if: paid-and-connected ≥ 3 OR $3-tier joins 09-13→09-19 ≥ 11, with session RPM within ±5% of $17.55; revert if paid-and-connected still 0 AND joins < 8 AND patreon_click users/day (mean of daily distinct users over 2026-11-23→2026-11-29) < 4.375 (50% of the 8.75 baseline, mean of daily distinct users 2026-09-08→2026-09-11). Paid-and-connected is the id join (fallback email); the E40 BEFORE of 0 was email-only.
+- E40 keep if: paid-and-connected ≥ 3 OR $3-tier joins 09-13→09-19 ≥ 11, with session RPM within ±5% of $17.55; revert if paid-and-connected still 0 AND joins < 8 AND patreon_click users/day (mean of daily distinct users over 2026-11-25→2026-12-01) < 4.375 (50% of the 8.75 baseline, mean of daily distinct users 2026-09-08→2026-09-11). Paid-and-connected is the id join (fallback email); the E40 BEFORE of 0 was email-only.
 - Q4 gate (2026-09-22): proceed to renames + $10 tier only if joins ≥ 17/mo pace AND ≥ 1/3 of paid patrons connected (id join); revert copy if cancels > 16/mo pace.
 
 ## Content & distribution pipelines
 
-- Blog posts: 5 in 7d, 20 in 30d · latest: 2026-12-01 sims-4-stained-glass-windows
-- Pinner: last pin created 2026-11-30 05:42Z (30.1 h ago, Pinterest API) · **0 pins in 24h**, 68 in 7d, 183 in 14d (Pinterest API) · **queue empty — 0 unposted rows dated within the poster's window or the next 14 days (pinterest-14d 13.1/day); cadence now depends entirely on new rows landing** · 2097 stranded before the poster's 14d window, 2097 unposted total, 9,633 posted rows all-time
-  - queue `Post Date` is the scheduled date, not a posting timestamp — newest posted row is dated 2026-11-29; do not read it as staleness. "Schedulable today" is the residue of a drip-dated allotment, not a buffer — the runway above is.
-- 🟢 Pinner writer (Q11): newest writer-attributed row queued 2026-12-01 11:30Z (0.3 h ago) · 24 inserted in 24h, 166 in 7d · runway 0d — "sims-4-stained-glass-windows"
+- Blog posts: 6 in 7d, 21 in 30d · latest: 2026-12-03 stardew-valley-furniture-mods
+- Pinner: last pin created 2026-12-02 07:11Z (28.8 h ago, Pinterest API) · **0 pins in 24h**, 66 in 7d, 204 in 14d (Pinterest API) · **queue empty — 0 unposted rows dated within the poster's window or the next 14 days (pinterest-14d 14.6/day); cadence now depends entirely on new rows landing** · 2117 stranded before the poster's 14d window, 2117 unposted total, 9,657 posted rows all-time
+  - queue `Post Date` is the scheduled date, not a posting timestamp — newest posted row is dated 2026-12-01; do not read it as staleness. "Schedulable today" is the residue of a drip-dated allotment, not a buffer — the runway above is.
+- 🟢 Pinner writer (Q11): newest writer-attributed row queued 2026-12-03 11:30Z (0.4 h ago) · 23 inserted in 24h, 176 in 7d · runway 0d — "stardew-valley-furniture-mods"
 ## Long-range health
 
 | Metric | Value | Owner |
 |---|--:|---|
-| Returning-visitor share 7d | 51.0% | Pip |
-| Non-Pinterest share 7d (adjusted) | 22.2% (raw 39.3%) | Pip |
-| Pages/session 7d | 1.95 | Sage |
-| Engagement rate 7d | 72.7% | Sage |
-| Favorites 7d | +1656 | Cass |
-| Download clicks 7d | 205 | Nova |
-| New mods 7d (prior 7d) | 170 from 7 posts + 27 other, 20.4/post (64 from 2 + 20 other, 22.0/post) | Nova |
-| Catalog total | 17,687 | Nova |
-| Capture rate /1k sessions 7d | 2.76 | Cass |
+| Returning-visitor share 7d | 50.8% | Pip |
+| Non-Pinterest share 7d (adjusted) | 22.6% (raw 39.7%) | Pip |
+| Pages/session 7d | 1.96 | Sage |
+| Engagement rate 7d | 71.2% | Sage |
+| Favorites 7d | +1663 | Cass |
+| Download clicks 7d | 306 | Nova |
+| New mods 7d (prior 7d) | 492 from 36 posts + 15 other, 13.3/post (47 from 1 + 28 other, 19.0/post) | Nova |
+| Catalog total | 18,028 | Nova |
+| Capture rate /1k sessions 7d | 2.84 | Cass |
 | Creators onboarded (>=1 submission) | 3 (3 with >=1 approved; 1 house account excluded) | Nova |
 | Submissions pending review | 0 | Nova |
-| Creator submissions 7d | 1 | Nova |
-| Creator-flagged sign-ups 7d | 5 (1 scripted-shaped, 4 human-shaped) | Nova |
-| Sessions to creator pages 7d (/creator/*) | 685 organic+AI of 975 (Direct 277) · guard 362.9% site-relative vs 2026-09-23→2026-09-29 PASS (≥95%) · source-matched 230.2% (diagnostic; google 143/81.3, bing 201/79.1, chatgpt 303/129.7, other 38/7.5) | Nova |
+| Creator submissions 7d | 2 | Nova |
+| Creator-flagged sign-ups 7d | 6 (1 scripted-shaped, 5 human-shaped) | Nova |
+| Sessions to creator pages 7d (/creator/*) | 661 organic+AI of 956 (Direct 282) · guard 369.7% site-relative vs 2026-09-23→2026-09-29 PASS (≥95%) · source-matched 237.8% (diagnostic; google 129/71.2, bing 199/75.9, chatgpt 289/123.7, other 44/7.2) | Nova |
 
 ## Team health
 
-- Run success 14d: **57.1%** (owner: Ops)
-- Run liveness 7d (2026-11-24 → 2026-11-30): **0/5 agent days ran** · 2 off-day (guard ran) · 5 MISSED · 0 unknown
+- Run success 14d: **71.4%** (owner: Ops)
+- Run liveness 7d (2026-11-26 → 2026-12-02): **1/4 agent days ran** · 3 off-day (guard ran) · 3 MISSED · 0 unknown
+  - OFF-DAY 2026-12-02: off day (guard only) — guard ran, circuit breaker 07:04; specialists not scheduled
   - OFF-DAY 2026-11-30: off day (guard only) — guard ran, circuit breaker 07:36; specialists not scheduled
   - MISSED 2026-11-29: preflight failed · digest on main is DEGRADED (Quinn did not run)
   - OFF-DAY 2026-11-28: off day (guard only) — guard ran, circuit breaker 07:42; specialists not scheduled
   - MISSED 2026-11-27: preflight failed · digest on main is DEGRADED (Quinn did not run)
   - MISSED 2026-11-26: off day: guard did not run (no circuit-breaker line) · no runner start in funnel-daily.log
-  - MISSED 2026-11-25: no runner start in funnel-daily.log · no preflight file · no digest on main
-  - MISSED 2026-11-24: off day: guard did not run (no circuit-breaker line) · no runner start in funnel-daily.log
-- Merges 7d by owner: operator=8, audit=1 (9 total)
-- Ops merge share 7d: 0.0% (cap 20%, owner: Ops)
-- Paper-only merges 7d: 0 (owner: Ops)
+- Merges 7d by owner: operator=11, Ops=1, Cass=1, Rio=1, Rowan=1, Nova=1, Sage=1, Pip=2, audit=1, Quinn=1, manual=2 (23 total)
+- Ops merge share 7d: 4.3% (cap 20%, owner: Ops)
+- Paper-only merges 7d: 1 (owner: Ops)
 
 
 _Generated by scripts/agents/funnel-scoreboard.ts. Sections fail independently; "unavailable" means the source, not the site._

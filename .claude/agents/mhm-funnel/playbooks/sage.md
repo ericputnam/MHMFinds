@@ -19,6 +19,12 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-03 — E457 head-term mod titles A/B by id (#615) · E458 hub links for the host-split guides (#616) · E411 KILL · E268 KILL · E284 NOT MET
+- Tried: (T0) E457 titles name the contentType head term on half the 13,741 eligible mod pages (sha256 arm), with the lastmod guard bumps; E458 four hub → guide links to /sims-4-hospital-lots/ and /sims-4-pregnancy-mods/, IndexNow 6.
+- Before → after: hospital guide blog.* Sep 157 clk pos 7.8 → apex Nov 6 clk pos 14.7, impressions/day 95 → 20; Google landings 181 → 8 while Bing held 110 → 112; pregnancy 62 clk pos 10.1 → 4 clk pos 45.7. Grades: E411 T lift 1.235 vs C 1.395 (−11.5% rel, DiD −0.018) KILL; E268 CTR 1.06% (14/1,323) KILL; E284 1.63% (12/738) NOT MET.
+- Learned: the hospital guide did not lose demand, it lost its links — the Q13 10-06 301 moved the URL but left it two referrers.
+- Next time: check URL Inspection referrers on every 301'd page that lost >50 clicks before blaming demand or the index. `--days 0` on indexnow-submit.ts is ignored; use `--cap N` after a dry run that prints exactly N.
+
 ## 2026-12-01 — E443 seasonal titles (10 pages) · E444 cohort-2 titles (14 vs 14) · E412 KILL · creator lastmod 11-30, all Tier 0
 - Tried: first agent day since 11-19. Graded E429 (treated CTR ratio 1.32 vs control 1.16 = +14% relative, rule ≥20%, n=26 clk → EXTEND to 12-15), E430 (landings 446 ≥ 293 KEEP; crawl leg 1/3 NOT MET — a lastmod bump alone does not pull Googlebot), E412 (clicks ratio 1.07 vs 1.41 → KILL, block removed; GA4 sessions DiD +12.5% vs +0.6% pointed the other way but was not the gate). Then two title moves on the E429 proxy mechanism: the December cluster (YoY read) and a 28-page randomized cohort 2 whose pool was read through GSC row 420 — the 0-click tail held the biggest page (/how-to-use-smapi-in-stardew-valley/ 0 clk / 345 impr / pos 15.4).
 - Before → after: seasonal set 1,100 search sessions 11-02→11-29 (Dec 2025: 1,926) → read 12-15; E444 treated 41 clk / 2,083 impr vs control 37 / 2,121 → read 12-15.
