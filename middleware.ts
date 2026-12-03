@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 import { getToken } from 'next-auth/jwt';
 import { applyGuideTitleOverride } from '@/lib/seo/guideTitleOverrides';
 import { applyGuideCollectionCrosslink } from '@/lib/seo/guideCollectionCrosslinks';
+import { applyGuideSeasonalStrip } from '@/lib/seo/guideSeasonalStrip';
 import {
   renamedPostRedirectTarget,
   staticRenamedPostTarget,
@@ -273,6 +274,10 @@ async function proxyAndRewriteWordPress(
     // for every other path and when the box is already present. Ad anchors are
     // outside .entry-content and untouched. See lib/seo/guideCollectionCrosslinks.ts.
     rewritten = applyGuideCollectionCrosslink(pathname, rewritten);
+    // E455 (Pip, 2026-12-03): in-season Christmas/winter link strip at the end
+    // of the entry content on the 66 top Sims 4 guides; byte-for-byte no-op
+    // outside lib/seasonalHub.ts windows. See lib/seo/guideSeasonalStrip.ts.
+    rewritten = applyGuideSeasonalStrip(pathname, rewritten);
     // The /blog/ landing proxies WP's /homepage/ page, whose canonical and
     // og:url point at /homepage/ — a URL that 301s to /. Point them at
     // /blog/, the URL actually being served, so the page self-canonicalizes.
