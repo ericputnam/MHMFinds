@@ -3623,6 +3623,33 @@ pushes), 0 rollbacks, 5xx = 0 on every verify.
   unregistered), no undo-revoke for creator verification, and the 11-19 carry-overs (off-day
   block, Q43, cron slash, #498 row, Q50).
 
+### 2026-12-01 — rotated from CLAUDE.md
+
+(11 merges #594–#604, 1 production DB apply, 0 rollbacks)
+
+- **A writer that refetches a fixed trailing window cannot heal an outage longer than it.**
+  `funnel-history.ts` refetched 9 days, so the 11-20 → 11-30 outage left 11-18..21 null and froze
+  `/admin/funnel/` at 11-17. Start at the oldest null day in a bounded lookback, and exit non-zero
+  naming any day ≥3 d old that is still null (#594).
+- **A nullable FK leaves a status pointing at nothing.** Deleting a mod nulls
+  `ModSubmission.approvedModId` (`SetNull`) but keeps `status = 'approved'`, so `/creators` still
+  counted it (#604). A reader of a status that implies a relation must require the relation too.
+- **A default must depend on the state it serves.** The grids sorted by "Most downloaded" during a
+  search, which turns off relevance, so an exact-title match was buried (`lib/searchSort.ts`).
+  `/go` told a Minecraft `.jar` to go in `The Sims 4/Mods` (`lib/installSteps.ts`) (#536).
+- **Gate a page with one predicate shared by sitemap, hub, IndexNow and the link helper**
+  (`clearsCreatorPageBar`, #596), so no sitemap URL 404s and no link points at a noindex page.
+- **`template-lastmod-git-guard` is red on `main` again**: #599 changed collection templates
+  without bumping `COLLECTION_TEMPLATE_LASTMOD` (still red at `72658266`), after #593 did the same to
+  the creator constant. The 11-29 "bump it in the PR" rule did not stop it, because the ship
+  protocol runs one test file. Run the whole `npx vitest run` before a merge.
+- **Still open:** #536 (`3bb28c3`) has no ledger row. Smoke-render was INCONCLUSIVE on #593 and #603
+  (Chromium `ERR_ADDRESS_UNREACHABLE`, direct fetch 200), while every funnel merge PASSED, so suspect
+  the operator machine first. Nothing tracks the Claude CLI login expiry (the 11-20 lapse cost 5 of
+  7 mornings). The Mediavine token expires 12-29. Sends wait on DKIM (Tier 2), and there is still
+  no undo-revoke. Also open: Q43 and the 11-19 carry-overs.
+
+
 ## Recent UI/UX Enhancements
 
 *(relocated verbatim from CLAUDE.md 2026-10-17, E229 — the search-page redesign notes)*

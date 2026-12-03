@@ -929,38 +929,38 @@ run died with `Prompt is too long`.
   IMAP commands it can send and fails if a reader opens the mailbox without it. The next mailbox
   consumer must use the wrapper. Do not copy the two lines again.
 
-### 2026-10-15 → 11-30 — rotated to the archive
+### 2026-10-15 → 12-01 — rotated to the archive
 
 Rotated verbatim to [`docs/COMPOUND_LEARNINGS.md`](docs/COMPOUND_LEARNINGS.md): 10-15/16 on 2026-10-17
-(E229, CLAUDE.md was 60,372 B), 10-17 on 2026-10-19, 10-18 on 2026-10-20, 10-19 on 2026-10-21, 10-20 and 10-21 on 2026-10-25, 10-25 on 2026-10-26, 10-26 on 2026-10-29, 10-29 on 2026-10-30, 10-30 on 2026-10-31, 10-31 on 2026-11-01, 11-01 on 2026-11-02, 11-02 on 2026-11-03, 11-03 on 2026-11-06, 11-06 on 2026-11-07, 11-07 on 2026-11-08, 11-08 on 2026-11-09, 11-09 on 2026-11-10, 11-10 on 2026-11-11, 11-11 on 2026-11-12, 11-12 on 2026-11-13, 11-13 on 2026-11-14, 11-14 on 2026-11-15, 11-15 on 2026-11-17, 11-17 on 2026-11-18, 11-18 on 2026-11-19, 11-19 on 2026-11-29, 11-29 on 2026-11-30, 11-30 on 2026-12-01.
+(E229, CLAUDE.md was 60,372 B), 10-17 on 2026-10-19, 10-18 on 2026-10-20, 10-19 on 2026-10-21, 10-20 and 10-21 on 2026-10-25, 10-25 on 2026-10-26, 10-26 on 2026-10-29, 10-29 on 2026-10-30, 10-30 on 2026-10-31, 10-31 on 2026-11-01, 11-01 on 2026-11-02, 11-02 on 2026-11-03, 11-03 on 2026-11-06, 11-06 on 2026-11-07, 11-07 on 2026-11-08, 11-08 on 2026-11-09, 11-09 on 2026-11-10, 11-10 on 2026-11-11, 11-11 on 2026-11-12, 11-12 on 2026-11-13, 11-13 on 2026-11-14, 11-14 on 2026-11-15, 11-15 on 2026-11-17, 11-17 on 2026-11-18, 11-18 on 2026-11-19, 11-19 on 2026-11-29, 11-29 on 2026-11-30, 11-30 on 2026-12-01, 12-01 on 2026-12-02.
 
-### 2026-12-01 (11 merges #594–#604, 1 production DB apply, 0 rollbacks)
+### 2026-12-02 (2 merges #605–#606, 0 rollbacks; 1 false-alarm rollback on 12-01 found late)
 
-- **A writer that refetches a fixed trailing window cannot heal an outage longer than it.**
-  `funnel-history.ts` refetched 9 days, so the 11-20 → 11-30 outage left 11-18..21 null and froze
-  `/admin/funnel/` at 11-17. Start at the oldest null day in a bounded lookback, and exit non-zero
-  naming any day ≥3 d old that is still null (#594).
-- **A nullable FK leaves a status pointing at nothing.** Deleting a mod nulls
-  `ModSubmission.approvedModId` (`SetNull`) but keeps `status = 'approved'`, so `/creators` still
-  counted it (#604). A reader of a status that implies a relation must require the relation too.
-- **A default must depend on the state it serves.** The grids sorted by "Most downloaded" during a
-  search, which turns off relevance, so an exact-title match was buried (`lib/searchSort.ts`).
-  `/go` told a Minecraft `.jar` to go in `The Sims 4/Mods` (`lib/installSteps.ts`) (#536).
-- **Gate a page with one predicate shared by sitemap, hub, IndexNow and the link helper**
-  (`clearsCreatorPageBar`, #596), so no sitemap URL 404s and no link points at a noindex page.
-- **`template-lastmod-git-guard` is red on `main` again**: #599 changed collection templates
-  without bumping `COLLECTION_TEMPLATE_LASTMOD` (still red at `72658266`), after #593 did the same to
-  the creator constant. The 11-29 "bump it in the PR" rule did not stop it, because the ship
-  protocol runs one test file. Run the whole `npx vitest run` before a merge.
-- **Still open:** #536 (`3bb28c3`) has no ledger row. Smoke-render was INCONCLUSIVE on #593 and #603
-  (Chromium `ERR_ADDRESS_UNREACHABLE`, direct fetch 200), while every funnel merge PASSED, so suspect
-  the operator machine first. Nothing tracks the Claude CLI login expiry (the 11-20 lapse cost 5 of
-  7 mornings). The Mediavine token expires 12-29. Sends wait on DKIM (Tier 2), and there is still
-  no undo-revoke. Also open: Q43 and the 11-19 carry-overs.
+- **12-01 had a rollback that its review missed.** The row reached `main` only via the next
+  morning's `ledger-pending.jsonl` flush (`8c01b63`). Flush and read that file before counting a
+  day. After #536, smoke got HTTP 404 on `/mods/cmx5gl7…` and `deploy-verify` rolled production
+  back. #604 restored it 57 min later. The cause was not #536. `modIdFromSitemap()` takes the
+  first id in `/sitemap-mods.xml`, which is cached `s-maxage=3600, swr=86400`, so a mod deleted in
+  the last ~25 h can be the target. Confirm a probe target still exists from an uncached source
+  before its failure can roll back; otherwise grade it `unknown`. Not fixed yet (`[ops]`).
+- **An error that every request will hit disables the client for the run** (#605,
+  `claudeCategorizer.ts`): auth, permission, and the "key not scoped to a workspace" 400 (set
+  `ANTHROPIC_WORKSPACE_ID`). A model-id 404 is the same class and is not covered yet. LLM typing
+  uses a per-game enum allowlist and treats anything off the list as `null`, which falls back to
+  the rules. It types new rows only; the separate retag script is dry-run by default and skips
+  hand-audited rows.
+- **An undo names the state it undoes** (#606, restore a revoked creator claim). The write is
+  conditional on the exact `revoked-<slug>-<id8>` handle that was read, which must round-trip
+  through `revokedHandleFor`. A seed holder is moved aside in the same transaction, and a real
+  holder gets a 409. Proofs and reports deleted by the revoke stay deleted, and the docblock says
+  so. This closes "no undo-revoke".
+- **Still open:** the smoke-target fix. `template-lastmod-git-guard` (red on 12-01) was not
+  re-checked. The CLI login expiry is not tracked. The Mediavine token expires 12-29. DKIM is
+  Tier 2. Q43 and the 11-19 carry-overs remain.
 
 ---
 
-*Last compound review: 2026-12-01 (11 merges, 0 rollbacks)*
+*Last compound review: 2026-12-02 (2 merges, 0 rollbacks; 1 late-found 12-01 rollback)*
 
 ---
 
