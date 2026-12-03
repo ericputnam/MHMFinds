@@ -210,6 +210,45 @@ export function shouldRetryRender(kind: SmokeKind, failures: readonly string[], 
   return !!facts && isUnsettled({ kind, failures, pageErrors, ...facts });
 }
 
+/**
+ * E463 (incident 2026-12-01-204033.md): the detail/interstitial targets are a mod id taken from /sitemap-mods.xml,
+ * which is served `s-maxage=3600, stale-while-revalidate=86400` — so it can name a mod deleted up to ~25 h earlier.
+ * On 12-01 /mods/cmx5gl7gm1x6jxzehxq7xbnb4 answered 404 for exactly that reason and deploy-verify rolled production
+ * back for 57 min. A data-chosen target is confirmed against GET /api/mods/<id>/?smoke=<nonce> (nonce busts the CDN
+ * key; that route's Prisma cache is 60 s) before it is used, and re-confirmed before a 404 on it can count.
+ */
+export const PROBE_TARGET_KINDS: ReadonlySet<SmokeKind> = new Set<SmokeKind>(['detail', 'interstitial']);
+export type TargetExistence = 'exists' | 'gone' | 'unknown';
+/** How many sitemap ids to try before giving up on a confirmed target. */
+export const MOD_PROBE_CANDIDATES = 5;
+export function modIdsFromSitemapXml(xml: string, max: number = MOD_PROBE_CANDIDATES): string[] {
+  const ids: string[] = [];
+  const re = /\/mods\/([a-z0-9]+)\/?</gi;
+  for (let m = re.exec(xml); m; m = re.exec(xml)) {
+    if (!ids.includes(m[1])) ids.push(m[1]);
+    if (ids.length >= max) break;
+  }
+  return ids;
+}
+/**
+ * Positive evidence only: `exists` needs a 200 whose JSON `id` is the id asked for; `gone` needs a 404 carrying the
+ * route's own `{"error":"Mod not found"}` body (a bare 404 could be a missing route — that is `unknown`, not `gone`).
+ * Anything else (5xx, no response, HTML, a different id) is `unknown`.
+ */
+export function modExistence(id: string, status: number | null, body: string): TargetExistence {
+  let j: unknown;
+  try { j = JSON.parse(body); } catch { return 'unknown'; }
+  if (!j || typeof j !== 'object') return 'unknown';
+  const o = j as { id?: unknown; error?: unknown };
+  if (status === 200 && o.id === id) return 'exists';
+  if (status === 404 && o.error === 'Mod not found') return 'gone';
+  return 'unknown';
+}
+/** First candidate confirmed to exist; otherwise the first candidate (rendered, but a 404 on it can never fail). */
+export function pickProbeModId(candidates: readonly { id: string; existence: TargetExistence }[]): { id: string; existence: TargetExistence } | null {
+  return candidates.find((c) => c.existence === 'exists') ?? candidates[0] ?? null;
+}
+
 export type Verdict = 'pass' | 'fail' | 'inconclusive';
 export interface ProbeSample { status: number | null; ms: number; }
 export interface Classification { verdict: Verdict; why: string; }
@@ -221,8 +260,15 @@ export interface Classification { verdict: Verdict; why: string; }
  * 200 — is could-not-run (→ inconclusive) UNLESS the network control passed and a direct fetch of the same URL
  * also got no response / a non-200: then the site, not the network, is what is not answering.
  */
-export function classifyRender(f: RenderFacts, ctx: { networkOk: boolean; probe?: ProbeSample | null }): Classification {
+export function classifyRender(f: RenderFacts, ctx: { networkOk: boolean; probe?: ProbeSample | null; targetExists?: TargetExistence }): Classification {
   if (!f.failures.length) return { verdict: 'pass', why: '' };
+  // E463: a 404 on a DATA-CHOSEN target (a mod id read from the cached sitemap) is evidence about the site only
+  // if the mod is confirmed to still exist from an uncached source. Gone or unconfirmable → never a rollback.
+  if (PROBE_TARGET_KINDS.has(f.kind) && f.status === 404 && ctx.targetExists !== 'exists') {
+    return { verdict: 'inconclusive', why: ctx.targetExists === 'gone'
+      ? 'HTTP 404, but the API confirms this mod no longer exists (deleted after the cached sitemap was built) — stale probe target, not a site verdict'
+      : 'HTTP 404, and the mod could not be confirmed to exist from an uncached source — unknown, not a site verdict' };
+  }
   const positive: string[] = [];
   if (typeof f.status === 'number' && f.status !== 200) positive.push(`HTTP ${f.status}`);
   if (f.appError) positive.push('Next.js "Application error" boundary rendered');

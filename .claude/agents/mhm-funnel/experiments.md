@@ -7,6 +7,7 @@ Quinn grades on read dates. Cells cut (Move/Result 30, others 42); full and grad
 
 | ID | Shipped | Owner | Tier | Stage | Move | Metric | Before | Read on | Keep if | Result | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| E463 | 2026-12-03 | Ops | 0 | PLUMBING | smoke-render confirms the sitemap-chosen mod exists via uncached `/api/mods/<id>/?smoke=` (≤5 candidates); a detail/interstitial 404 is FAIL only if the mod is confirmed to exist, else inconclusive | false-alarm rollbacks on a probe-target 404 | 1 (12-01, 57 min) | 2026-12-17 | 0 in 14d AND no real /mods/[id] 404 graded inconclusive while API said exists | — | pending |
 | E441 | 2026-12-01 | Pip | 0 | AUDIENCE | In-season Christmas strip on every collection page + `/sims-4-new-year-cc/` hub source + IndexNow `--paths` (#599 6138a0a, PASS; 30 URLs http=200) | organic+AI landings on the 18-URL seasonal set | 714/14d (11-15→28); hub christmas-cc 143 | 12-15 | ≥950/14d and hub ≥143; kill <635. Ceiling ≈+3,900/28d (≈3% of gap) | — | pending |
 | E442 | 2026-12-01 | Pip | 0 | AUDIENCE | In-season guides row on `/` and `/games/sims-4/` (`HomeSeasonalGuides`, #601 1c55432, PASS); null out of season | Google landings on the 16 December guides | 73/14d (11-15→28; Bing 426) | 12-15 | ≥110/14d; kill <73. Ceiling ≈+700/28d | — | pending |
 | E448 | 2026-12-01 | Rowan | 0 | AUDIENCE | `/games/sims-4/winter-cc/` (168) on title-only `winter` (317 rows, b7763fa3); 2 winter guides box-link to it | landings | 0; guide 1,076/28d | 12-08, 12-15 | ≥75/14d, guide ≥85%; kill <30 | — | pending |

@@ -22,8 +22,8 @@ import { INDEXNOW_KEY } from './indexnow-lib';
 import { collectionHref, getCollectionsForGame } from '../../lib/collections';
 import {
   AD_KINDS, CONTROL_TIMEOUT_MS, PROBE_TAIL_MS, collectionPathsAddedInDiff, NETWORK_CONTROL_URLS, NOT_RENDERED_ERROR, PAGE_BUDGET_ERROR, PAGE_BUDGET_MS, PROBE_TIMEOUT_MS,
-  SECONDARY_KINDS, classifyRender, gradeNetwork, isNavError, isThirdPartyPageError, navigationFailed, nextRenderBudget, pickCollectionPath, runBudgetFromEnv,
-  shouldRetryRender, withDeadline, type ControlSample, type NetworkGrade, type ProbeSample, type SmokeKind, type Verdict,
+  SECONDARY_KINDS, classifyRender, modExistence, modIdsFromSitemapXml, pickProbeModId, PROBE_TARGET_KINDS, gradeNetwork, isNavError, isThirdPartyPageError, navigationFailed, nextRenderBudget, pickCollectionPath, runBudgetFromEnv,
+  shouldRetryRender, withDeadline, type ControlSample, type NetworkGrade, type ProbeSample, type SmokeKind, type TargetExistence, type Verdict,
 } from './smoke-render-lib';
 
 const args = process.argv.slice(2);
@@ -48,6 +48,8 @@ interface Result {
   retried?: boolean; verdict?: Verdict; why?: string; probe?: ProbeSample | null;
   /** E439: the render hit its page budget (ms) and was abandoned; `observedStatus` is what goto had answered by then. */
   budgetMs?: number; observedStatus?: number | null; notRendered?: boolean;
+  /** E463: uncached existence check of the probe mod, taken when its page answered 404. */
+  targetExists?: TargetExistence;
 }
 interface RenderOpts { gotoMs: number; idleMs: number; settleMs: number; }
 const FIRST_RENDER: RenderOpts = { gotoMs: 45000, idleMs: 20000, settleMs: SETTLE_MS };
@@ -90,11 +92,30 @@ const isHydration = (e: string) => /error #4(18|23|25)\b|Hydration failed|hydrat
  */
 const isThirdParty = (e: string) => isThirdPartyPageError(e, OUR_HOST);
 
-async function modIdFromSitemap(): Promise<string | null> {
+/** E463: is this mod still in the database? Uncached: a per-call nonce busts the CDN key (next.config stamps /api/* s-maxage=60). */
+async function modExists(id: string): Promise<TargetExistence> {
+  try {
+    const r = await fetch(`${BASE}/api/mods/${id}/?smoke=${Date.now()}`, { signal: AbortSignal.timeout(20_000), cache: 'no-store', headers: { 'user-agent': UA, 'cache-control': 'no-cache' } });
+    return modExistence(id, r.status, await r.text());
+  } catch { return 'unknown'; }
+}
+/**
+ * The detail/interstitial target. /sitemap-mods.xml is CDN-cached (s-maxage=3600, swr=86400), so its first id can be a
+ * mod deleted up to ~25 h ago (12-01 false rollback, E463): try the first MOD_PROBE_CANDIDATES ids and take the first one
+ * the API confirms exists. If none confirms, the first id is still rendered, but a 404 on it is graded unknown.
+ */
+async function probeModFromSitemap(): Promise<{ id: string; existence: TargetExistence } | null> {
   try {
     const xml = await (await fetch(`${BASE}/sitemap-mods.xml`, { signal: AbortSignal.timeout(20_000) })).text();  // E439: bounded
-    const m = xml.match(/\/mods\/([a-z0-9]+)\/?</i);
-    return m ? m[1] : null;
+    const tried: { id: string; existence: TargetExistence }[] = [];
+    for (const id of modIdsFromSitemapXml(xml)) {
+      const existence = await modExists(id);
+      tried.push({ id, existence });
+      if (existence === 'exists') break;
+    }
+    const pick = pickProbeModId(tried);
+    if (tried.length > 1 || pick?.existence !== 'exists') console.error(`[smoke] E463 probe target: ${tried.map((t) => `${t.id}=${t.existence}`).join(' ')} → ${pick ? `${pick.id} (${pick.existence})` : 'none'}`);
+    return pick;
   } catch { return null; }
 }
 
@@ -127,7 +148,8 @@ function expectations(r: Result): string[] {
 }
 
 async function main() {
-  const modId = await modIdFromSitemap();
+  const probeMod = await probeModFromSitemap();
+  const modId = probeMod?.id ?? null;
   // E133: one collection page per run, chosen from the live registry (see pickCollectionPath).
   const collectionPath = pickCollectionPath(getCollectionsForGame('sims-4').map(collectionHref));
   // E317: plus every collection the merged sha ADDED (deploy-verify writes `git show --unified=0 <sha> --
@@ -291,7 +313,9 @@ async function main() {
     if (r.notRendered) { r.verdict = 'inconclusive'; r.why = 'not rendered: the smoke run budget was spent before this target — could not run, not a site verdict'; console.log(`  ? ${r.path}: INCONCLUSIVE — ${r.why}`); continue; }
     // E439: probes share a bounded tail after the loop; past it a page stays unprobed (→ inconclusive, never fail).
     if (networkOk && navigationFailed(r) && Date.now() - loopT0 < RUN_BUDGET_MS + PROBE_TAIL_MS) r.probe = await directProbe(`${BASE}${r.path}`);
-    const c = classifyRender(facts(r), { networkOk, probe: r.probe });
+    // E463: re-confirm a data-chosen target at grading time (it may have been deleted mid-run) — never trust the pre-check alone.
+    if (PROBE_TARGET_KINDS.has(r.kind) && r.status === 404 && modId) r.targetExists = await modExists(modId);
+    const c = classifyRender(facts(r), { networkOk, probe: r.probe, targetExists: r.targetExists });
     r.verdict = c.verdict; r.why = c.why;
     if (c.verdict !== 'fail') console.log(`  ? ${r.path}: INCONCLUSIVE — ${c.why}`);
   }
