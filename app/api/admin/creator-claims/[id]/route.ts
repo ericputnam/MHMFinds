@@ -10,6 +10,7 @@ import {
   parseReviewAction,
   planPromotion,
   planRejection,
+  planRestoration,
   planRevocation,
   promotionData,
   revocationData,
@@ -47,6 +48,12 @@ export const dynamic = 'force-dynamic';
  *   the slug are deleted, a seed profile that promotion moved aside gets the
  *   slug back, and open reports about the page are closed. One transaction.
  *   Mods linked to the profile are left alone and counted in the response.
+ *
+ * body { action: 'restore', reason: string, grantBadge?: true } → undoes a
+ *   revoke: the profile's handle moves from revoked-<slug>-<id8> back to
+ *   <slug> and isVerified is set. A seed profile holding the slug is moved
+ *   aside again; a real account holding it is a 409. Deleted proofs and
+ *   closed reports do not come back; `grantBadge` works as it does on promote.
  *
  * No action touches User.isCreator or the claimant's submissions —
  * those stay in their existing admin screens. Every action writes an
@@ -86,6 +93,10 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
 
     if (action.action === 'revoke') {
       return revoke(session.user.id, profile, action.reason);
+    }
+
+    if (action.action === 'restore') {
+      return restore(session.user.id, profile, action.reason, action.grantBadge === true);
     }
 
     if (action.action === 'promote') {
@@ -303,9 +314,119 @@ async function revoke(
   });
 }
 
+/**
+ * Put a revoked profile back on its creator page. The profile write names
+ * the revoked handle it read, so a stale request matches nothing (P2025) and
+ * the whole transaction rolls back.
+ */
+async function restore(
+  adminUserId: string | undefined,
+  profile: {
+    id: string;
+    handle: string;
+    userId: string;
+    user: { email: string | null; _count: { accounts: number } } | null;
+    _count: { mods: number };
+  },
+  reason: string,
+  grantBadge: boolean
+): Promise<NextResponse> {
+  // Emails are reduced to a boolean here; none leaves this function.
+  const holder = {
+    id: profile.id,
+    placeholderAccount: isPlaceholderAccountEmail(profile.user?.email ?? null),
+    oauthAccounts: profile.user?._count.accounts ?? 0,
+  };
+  const base = { profileId: profile.id, currentHandle: profile.handle, holder };
+  // First pass without the DB probe: resolves the slug or refuses.
+  const probe = planRestoration({ ...base, conflictingProfileId: null });
+  if (!probe.ok) {
+    return NextResponse.json({ error: probe.error }, { status: probe.status });
+  }
+  const conflict = await prisma.creatorProfile.findFirst({
+    where: { handle: probe.handle, NOT: { id: profile.id } },
+    select: { id: true, user: { select: { email: true, _count: { select: { accounts: true } } } } },
+  });
+  const current = conflict
+    ? {
+        id: conflict.id,
+        placeholderAccount: isPlaceholderAccountEmail(conflict.user?.email ?? null),
+        oauthAccounts: conflict.user?._count.accounts ?? 0,
+      }
+    : null;
+  const conflictingIsSeed = isSeedHolder(current);
+  const seedHandleTaken = conflictingIsSeed
+    ? (await prisma.creatorProfile.count({ where: { handle: seedHandleFor(probe.handle) } })) > 0
+    : undefined;
+  const decision = planRestoration({
+    ...base,
+    conflictingProfileId: current?.id ?? null,
+    conflictingIsSeed,
+    seedHandleTaken,
+  });
+  if (!decision.ok) {
+    return NextResponse.json({ error: decision.error }, { status: decision.status });
+  }
+
+  const writes: Prisma.PrismaPromise<unknown>[] = [];
+  if (decision.displaceSeed) {
+    writes.push(
+      prisma.creatorProfile.updateMany({
+        where: { id: decision.displaceSeed.profileId, handle: decision.handle, ...seedHolderWhere() },
+        data: { handle: decision.displaceSeed.toHandle },
+      })
+    );
+  }
+  writes.push(
+    prisma.creatorProfile.update({
+      where: { id: profile.id, handle: profile.handle },
+      data: promotionData(decision.handle),
+    })
+  );
+  if (grantBadge) {
+    writes.push(adminProofUpsert(profile.userId, decision.handle, adminUserId));
+  }
+
+  try {
+    await prisma.$transaction(writes);
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === 'P2025') {
+        return NextResponse.json({ error: 'Claim changed while reviewing; reload' }, { status: 409 });
+      }
+      if (error.code === 'P2002') {
+        return NextResponse.json(
+          { error: `Handle "${decision.handle}" already belongs to another profile` },
+          { status: 409 }
+        );
+      }
+    }
+    throw error;
+  }
+
+  await audit(adminUserId, 'restore', profile.id, {
+    fromHandle: profile.handle,
+    toHandle: decision.handle,
+    reason,
+    isVerified: 'true',
+    badgeGrantedByAdmin: grantBadge ? 'true' : 'false',
+    displacedSeedProfileId: decision.displaceSeed?.profileId ?? null,
+    displacedSeedHandle: decision.displaceSeed?.toHandle ?? null,
+    linkedMods: String(profile._count.mods),
+  });
+  return NextResponse.json({
+    success: true,
+    slug: decision.handle,
+    page: `/creator/${decision.handle}/`,
+    badgeGranted: grantBadge,
+    displacedSeedHandle: decision.displaceSeed?.toHandle ?? null,
+    linkedMods: profile._count.mods,
+  });
+}
+
 async function audit(
   userId: string | undefined,
-  action: 'promote' | 'reject' | 'revoke',
+  action: 'promote' | 'reject' | 'revoke' | 'restore',
   resourceId: string,
   details: Record<string, string | null>
 ): Promise<void> {

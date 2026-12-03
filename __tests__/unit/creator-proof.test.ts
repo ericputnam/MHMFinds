@@ -375,7 +375,11 @@ describe('badge gate wiring (source guards)', () => {
   it('the promote route writes an admin proof only when the admin asked for the badge', () => {
     const src = read('app/api/admin/creator-claims/[id]/route.ts');
     const calls = src.match(/adminProofUpsert\(/g) ?? [];
-    expect(calls.length).toBe(1);
+    // Two callers since 2026-11-29: promote, and restore (undo of a revoke).
+    // Every call must sit directly inside a grantBadge check.
+    expect(calls.length).toBe(2);
+    const gated = src.match(/if \((?:action\.)?grantBadge\) \{\s*writes\.push\(adminProofUpsert\(/g) ?? [];
+    expect(gated.length).toBe(calls.length);
     expect(src).toMatch(/if \(action\.grantBadge\) \{\s*writes\.push\(adminProofUpsert\(/);
   });
 });
