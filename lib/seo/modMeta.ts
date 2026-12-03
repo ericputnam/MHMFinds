@@ -25,6 +25,7 @@
  */
 
 import { modMetaOverride } from './modMetaOverrides';
+import { e457Qualifier } from './modTitleExperiment';
 
 export const SITE_NAME = 'MustHaveMods';
 export const META_DESCRIPTION_MAX = 155;
@@ -45,7 +46,7 @@ export const GAMEPLAY_CATEGORIES: ReadonlySet<string> = new Set([
 ]);
 
 export interface ModTitleInput {
-  /** Catalog id; only consulted for the hand-written overrides (E268). */
+  /** Catalog id; consulted for the hand-written overrides (E268) and the E457 arm. */
   id?: string | null;
   title: string;
   gameVersion?: string | null;
@@ -88,7 +89,9 @@ export function modPageTitle(mod: ModTitleInput): string {
   } else if (isGameplayMod(mod)) {
     qualifier = ` for ${game}`;
   } else if (game === 'Sims 4') {
-    qualifier = ' - Sims 4 CC';
+    // E457: treatment-arm pages of a listed contentType name the head term
+    // ("- Sims 4 Hair CC"); control and unlisted types keep "- Sims 4 CC".
+    qualifier = e457Qualifier(mod.id, mod.contentType) ?? ' - Sims 4 CC';
   } else {
     qualifier = ` - ${game} Mod`;
   }

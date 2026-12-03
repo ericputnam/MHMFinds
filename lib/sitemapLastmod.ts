@@ -22,10 +22,12 @@ import { prisma } from './prisma';
 // CATALOG_FINDS 2026-11-06 (E364); JSON-LD via serializeJsonLd in app/page.tsx +
 // HomeJsonLd 2026-11-11 (operator audit 97ee5083, pushed with this guard red;
 // bumped by E405); GA4 surface param on the capture surfaces 2026-11-17 (E426,
-// #560 2b647e7f — merged with this guard red; bumped by E430). Bump when
-// app-level pages actually change — the git guard below fails if you forget.
+// #560 2b647e7f — merged with this guard red; bumped by E430); homepage
+// capture strip copy split 2026-12-03 (E461, #609 096b9e58 — merged with this
+// guard red; bumped by E457). Bump when app-level pages actually change — the
+// git guard below fails if you forget.
 // HOME_SHELL_LASTMOD in lib/seo/siteLastmod.ts restates this; bump both.
-export const APP_LASTMOD = '2026-11-17';
+export const APP_LASTMOD = '2026-12-03';
 
 // /games/[game]/[topic] template — trailing-slash canonical fix 2026-07-03;
 // og:image on every collection page 2026-10-30 (E298, #410); email-box
@@ -42,8 +44,9 @@ export const APP_LASTMOD = '2026-11-17';
 // three merged with this guard red; bumped by E405. GA4 surface param on the
 // collection capture surface 2026-11-17 (E426, #560 2b647e7f — merged with
 // this guard red; bumped by E430).
-// Bump when the template changes.
-export const COLLECTION_TEMPLATE_LASTMOD = '2026-11-17';
+// Hub template sources changed 2026-12-01 (#599) with this guard red; bumped
+// by E457 (Sage, 12-03). Bump when the template changes.
+export const COLLECTION_TEMPLATE_LASTMOD = '2026-12-01';
 
 // /creator/[slug]/ template (E299, Sage, 2026-10-30). Every creator page's
 // title + meta changed on 2026-10-27 (E267) and every page gained its
