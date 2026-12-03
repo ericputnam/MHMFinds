@@ -21,6 +21,12 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-03 — E460 Patreon authors at ingest (T0 code + 79-row data apply, AUDIENCE)
+- Tried: the ideas-inbox spelling-split item was already closed by E356/E413 (5 drift rows left), so I followed the bigger leak: one 12-03 scraper run created 102 SFW Patreon-post rows, all `author = NULL`. `lib/services/patreonIngestAuthor.ts` runs E370's rules at ingest (backfill's `shouldAbort` turns it off for the run) and the backfill now uses the same lookup.
+- Before → after: dry run of 733 rows / 709 posts: 79 set, 502 NSFW campaign, 77 not-found, 41 patron-only 403, 29 ambiguous. Applied 79/79 with read-back 79/79. That moved 54 mods onto 40 creator pages (2 new). Those 40 pages had 96 organic+AI landings 11-19→12-02.
+- Verdict: PENDING (read 2026-12-17).
+- Next time: a one-off backfill only covers rows that exist when it runs. If the scraper can create the same gap again, put the fix in the ingest code in the same PR.
+
 ## 2026-12-01 — E445 demand-gated creator pages (T0 code, AUDIENCE)
 - Tried: one predicate `clearsCreatorPageBar(mods, favorites, slug)` in `lib/creators.ts` shared by listCreators SQL (sitemap/hub/IndexNow), `creatorPageGate` and `creatorHrefFor`: ≥5 SFW mods as before, OR 3–4 mods with ≥5 favorites (aggregator slugs like mediafire excluded from the exception only). 18 tests, 11 red pre-fix.
 - Before → after: indexable creator URLs 752 → 812 (+60: 35 at 3 mods, 25 at 4; 0 dropped; page gate agrees 60/60). Evidence: Nov author backfills made 185 new pages, 177 landed, 861 sessions/28d (4.65/page). GA4 11-03→11-30 /creator/* 3,602 landings (direct 1,436, chatgpt 887, bing 534, google 427). Sized 60 × 1.8–3.7 ≈ 110–220 sessions/28d — small against the ~129K gap.
