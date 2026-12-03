@@ -1426,6 +1426,11 @@ export const SIMS4_COLLECTIONS: CollectionDefinition[] = [
       { href: '/sims-4-nursery-cc/', label: 'Sims 4 nursery CC' },
       { href: '/sims-4-school-uniforms-cc/', label: 'Sims 4 school uniforms CC' },
       { href: '/sims-4-school-mods/', label: 'Sims 4 school mods' },
+      // E458 (Sage, 2026-12-03): the second host-split casualty. The blog.*
+      // twin of /sims-4-pregnancy-mods/ took 62 Google clicks at pos 10.1 in
+      // Sep 2026; the apex URL took 4 clicks / 112 impr at pos 45.7 in Nov.
+      // Its only Next.js source was the pregnancy-mods hub's own twin link.
+      { href: '/sims-4-pregnancy-mods/', label: 'Sims 4 pregnancy mods' },
     ],
   },
   {
@@ -2245,6 +2250,8 @@ export const SIMS4_COLLECTIONS: CollectionDefinition[] = [
     // owns browse intent. /sims-4-nursery-cc/ is live (HTTP 200, verified
     // 2026-11-13) and is not in vercel.json.
     blogUrl: '/sims-4-nursery-cc/',
+    // E458 (Sage, 2026-12-03): host-split casualty, see the kids-cc comment.
+    guides: [{ href: '/sims-4-pregnancy-mods/', label: 'Sims 4 pregnancy mods' }],
   },
   {
     // Rowan, 2026-11-17 (E425, Tier 0 — registry entry in the existing
@@ -2332,6 +2339,13 @@ export const SIMS4_COLLECTIONS: CollectionDefinition[] = [
       { href: '/sims-4-modern-houses/', label: 'Sims 4 modern houses' },
       { href: '/sims-4-cottage-houses/', label: 'Sims 4 cottage houses' },
       { href: '/sims-4-hotel-lots/', label: 'Sims 4 hotel lots' },
+      // E458 (Sage, 2026-12-03): the host-split casualty. The blog.* twin of
+      // /sims-4-hospital-lots/ took 157 Google clicks / 4,517 impr at pos 7.8
+      // in Sep 2026; after the Q13 301 (2026-10-06) the apex URL took 6 clicks
+      // / 317 impr at pos 14.7 in Nov, and URL Inspection lists only the
+      // redirect and pregnancy-mods as referrers. A lot-shaped hub is its
+      // most on-topic source.
+      { href: '/sims-4-hospital-lots/', label: 'Sims 4 hospital lots and builds' },
     ],
   },
   {
@@ -2447,6 +2461,10 @@ export const SIMS4_COLLECTIONS: CollectionDefinition[] = [
       { href: '/sims-4-mods-for-realistic-relationships/', label: 'Sims 4 mods for realistic relationships' },
       { href: '/sims-4-trait-mods/', label: 'Sims 4 trait mods' },
       { href: '/sims-4-quality-of-life-mods/', label: 'Sims 4 quality of life mods' },
+      // E458 (Sage, 2026-12-03): host-split casualty, see the houses-lots
+      // comment. Hospital lots are where the health/doctor gameplay mods
+      // this hub's readers ask for are played.
+      { href: '/sims-4-hospital-lots/', label: 'Sims 4 hospital lots and builds' },
     ],
   },
   {

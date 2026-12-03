@@ -63,13 +63,27 @@ describe('collection guides (E203)', () => {
     }
   });
 
-  it('the host-split hospital-lots guide keeps at least two hub sources', () => {
+  // E458 (Sage, 2026-12-03): the two guides the Q13 host split cost the most
+  // Google clicks (hospital-lots 157 → 6/mo, pregnancy-mods 62 → 4/mo) each
+  // keep every hub source listed here; dropping one is a deliberate change.
+  it('the host-split hospital-lots guide keeps its four hub sources', () => {
     const sources = withGuides
       .filter((c) => c.guides!.some((g) => g.href === '/sims-4-hospital-lots/'))
       .map((c) => c.slug);
+    expect(sources.length, `sources: ${sources.join(', ')}`).toBeGreaterThanOrEqual(4);
+    for (const slug of ['pregnancy-mods', 'build-cc', 'houses-lots', 'gameplay-mods']) {
+      expect(sources, slug).toContain(slug);
+    }
+  });
+
+  it('the host-split pregnancy-mods guide keeps its two hub sources besides its own twin', () => {
+    const sources = withGuides
+      .filter((c) => c.guides!.some((g) => g.href === '/sims-4-pregnancy-mods/'))
+      .map((c) => c.slug);
     expect(sources.length, `sources: ${sources.join(', ')}`).toBeGreaterThanOrEqual(2);
-    expect(sources).toContain('pregnancy-mods');
-    expect(sources).toContain('build-cc');
+    for (const slug of ['kids-cc', 'nursery-cc']) {
+      expect(sources, slug).toContain(slug);
+    }
   });
 
   // E366 (Pip, 2026-11-07): the eight Bing-losing WordPress guides that had
