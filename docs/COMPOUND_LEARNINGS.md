@@ -3649,6 +3649,33 @@ pushes), 0 rollbacks, 5xx = 0 on every verify.
   7 mornings). The Mediavine token expires 12-29. Sends wait on DKIM (Tier 2), and there is still
   no undo-revoke. Also open: Q43 and the 11-19 carry-overs.
 
+### 2026-12-02 — rotated from CLAUDE.md
+
+(2 merges #605–#606, 0 rollbacks; 1 false-alarm rollback on 12-01 found late)
+
+- **12-01 had a rollback that its review missed.** The row reached `main` only via the next
+  morning's `ledger-pending.jsonl` flush (`8c01b63`). Flush and read that file before counting a
+  day. After #536, smoke got HTTP 404 on `/mods/cmx5gl7…` and `deploy-verify` rolled production
+  back. #604 restored it 57 min later. The cause was not #536. `modIdFromSitemap()` takes the
+  first id in `/sitemap-mods.xml`, which is cached `s-maxage=3600, swr=86400`, so a mod deleted in
+  the last ~25 h can be the target. Confirm a probe target still exists from an uncached source
+  before its failure can roll back; otherwise grade it `unknown`. Not fixed yet (`[ops]`).
+- **An error that every request will hit disables the client for the run** (#605,
+  `claudeCategorizer.ts`): auth, permission, and the "key not scoped to a workspace" 400 (set
+  `ANTHROPIC_WORKSPACE_ID`). A model-id 404 is the same class and is not covered yet. LLM typing
+  uses a per-game enum allowlist and treats anything off the list as `null`, which falls back to
+  the rules. It types new rows only; the separate retag script is dry-run by default and skips
+  hand-audited rows.
+- **An undo names the state it undoes** (#606, restore a revoked creator claim). The write is
+  conditional on the exact `revoked-<slug>-<id8>` handle that was read, which must round-trip
+  through `revokedHandleFor`. A seed holder is moved aside in the same transaction, and a real
+  holder gets a 409. Proofs and reports deleted by the revoke stay deleted, and the docblock says
+  so. This closes "no undo-revoke".
+- **Still open:** the smoke-target fix. `template-lastmod-git-guard` (red on 12-01) was not
+  re-checked. The CLI login expiry is not tracked. The Mediavine token expires 12-29. DKIM is
+  Tier 2. Q43 and the 11-19 carry-overs remain.
+
+
 
 ## Recent UI/UX Enhancements
 
