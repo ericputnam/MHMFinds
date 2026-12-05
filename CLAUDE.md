@@ -929,37 +929,10 @@ run died with `Prompt is too long`.
   IMAP commands it can send and fails if a reader opens the mailbox without it. The next mailbox
   consumer must use the wrapper. Do not copy the two lines again.
 
-### 2026-10-15 → 12-02 — rotated to the archive
+### 2026-10-15 → 12-03 — rotated to the archive
 
 Rotated verbatim to [`docs/COMPOUND_LEARNINGS.md`](docs/COMPOUND_LEARNINGS.md): 10-15/16 on 2026-10-17
-(E229, CLAUDE.md was 60,372 B), 10-17 on 2026-10-19, 10-18 on 2026-10-20, 10-19 on 2026-10-21, 10-20 and 10-21 on 2026-10-25, 10-25 on 2026-10-26, 10-26 on 2026-10-29, 10-29 on 2026-10-30, 10-30 on 2026-10-31, 10-31 on 2026-11-01, 11-01 on 2026-11-02, 11-02 on 2026-11-03, 11-03 on 2026-11-06, 11-06 on 2026-11-07, 11-07 on 2026-11-08, 11-08 on 2026-11-09, 11-09 on 2026-11-10, 11-10 on 2026-11-11, 11-11 on 2026-11-12, 11-12 on 2026-11-13, 11-13 on 2026-11-14, 11-14 on 2026-11-15, 11-15 on 2026-11-17, 11-17 on 2026-11-18, 11-18 on 2026-11-19, 11-19 on 2026-11-29, 11-29 on 2026-11-30, 11-30 on 2026-12-01, 12-01 on 2026-12-02, 12-02 on 2026-12-03.
-
-### 2026-12-03 (9 PRs #608–#617, 2 production DB applies, 0 rollbacks; breaker yellow)
-
-- **A guard that fires on files it does not own is never "a test for what you touched".**
-  `template-lastmod-git-guard` was merged red a fourth time (#609 changed `app/page.tsx` without
-  bumping `APP_LASTMOD`; #615 fixed it). The 12-01 entry said to run the full `npx vitest run`,
-  but `.claude/agents/mhm-funnel/autonomy.md` step 2 still lists one file. A rule that lives only
-  here never reaches the protocol the agents follow, so change the protocol.
-- **Smoke confirms its target exists (uncached, nonce) before a 404 counts** (#608); this closes
-  the 12-01 false rollback.
-- **A wall-clock budget on the operator laptop measures sleep, not the site.** 5 of 10 verifies
-  were INCONCLUSIVE or SUPERSEDED: the host slept 408–958 s mid-smoke, so one stuck navigation used
-  up the run budget and every later target read "not rendered". A hand smoke passed 15/15, and no
-  false rollback fired. A run of INCONCLUSIVEs is a host problem until suspend is detected.
-- **Decompose RPM before blaming a deploy** (E462): RPM = imp/session × CPM. On 12-01 imp/session
-  was flat and CPM fell 8.9% on Cyber Monday, before any merge. That matched 2025's reset, and
-  untouched pages fell more than treated ones. A deploy moves imp/session; the market moves CPM.
-- **A 301 moves the URL, not its internal links** (E458). After the 10-06 `blog.*` → apex split,
-  Google landings on `/sims-4-hospital-lots/` fell 181 → 8 per 28 d while Bing held, and the page
-  had two referrers. Check a 301'd page's inbound links before blaming demand.
-- **Fix attribution at ingest; a backfill is not a fix** (#611). The scraper skips Patreon, so 102
-  new rows had `author = NULL`. Ingest and backfill now share one lookup. It aborts on a 429, a
-  blanket 401/403, or >10% unreachable; a single 403 is a patron-only post and skips that row only.
-- **Tier is what the change is, not how safe it looks:** #609, an on-site A/B (Tier 1), merged as
-  Tier 0 on a Tier-0-only day.
-- **Still open:** autonomy.md step 2, smoke host-suspend detection, the loop missing 3 of 7
-  mornings, the Mediavine token (12-29), the CLI login expiry, Q52/Q53.
+(E229, CLAUDE.md was 60,372 B), 10-17 on 2026-10-19, 10-18 on 2026-10-20, 10-19 on 2026-10-21, 10-20 and 10-21 on 2026-10-25, 10-25 on 2026-10-26, 10-26 on 2026-10-29, 10-29 on 2026-10-30, 10-30 on 2026-10-31, 10-31 on 2026-11-01, 11-01 on 2026-11-02, 11-02 on 2026-11-03, 11-03 on 2026-11-06, 11-06 on 2026-11-07, 11-07 on 2026-11-08, 11-08 on 2026-11-09, 11-09 on 2026-11-10, 11-10 on 2026-11-11, 11-11 on 2026-11-12, 11-12 on 2026-11-13, 11-13 on 2026-11-14, 11-14 on 2026-11-15, 11-15 on 2026-11-17, 11-17 on 2026-11-18, 11-18 on 2026-11-19, 11-19 on 2026-11-29, 11-29 on 2026-11-30, 11-30 on 2026-12-01, 12-01 on 2026-12-02, 12-02 on 2026-12-03, 12-03 on 2026-12-05 (E464, CLAUDE.md was 60,208 B).
 
 ---
 
