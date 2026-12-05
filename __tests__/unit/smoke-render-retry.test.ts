@@ -64,6 +64,6 @@ describe('shouldRetryRender (smoke-render false-alarm guard, E91 + E111)', () =>
     expect(src).toMatch(/from '\.\/smoke-render-lib'/);
     // E439: the retry also needs run budget left (retryBudget = 0 → keep the first result, never an unbounded retry).
     expect(src).toMatch(/if \(netBefore\.ok && retryBudget && shouldRetryRender\(t\.kind, r\.failures, r\.pageErrors, facts\(r\)\)\)/);
-    expect(src).toMatch(/await render\(t, RETRY_RENDER, retryBudget\)/);
+    expect(src).toMatch(/await renderAwake\(t, RETRY_RENDER, retryBudget, PAGE_BUDGET_MS\.retry\)/); // E464: sleep-aware wrapper around render()
   });
 });

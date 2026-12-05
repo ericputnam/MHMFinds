@@ -23,7 +23,7 @@ import { collectionHref, getCollectionsForGame } from '../../lib/collections';
 import {
   AD_KINDS, CONTROL_TIMEOUT_MS, PROBE_TAIL_MS, collectionPathsAddedInDiff, NETWORK_CONTROL_URLS, NOT_RENDERED_ERROR, PAGE_BUDGET_ERROR, PAGE_BUDGET_MS, PROBE_TIMEOUT_MS,
   SECONDARY_KINDS, classifyRender, modExistence, modIdsFromSitemapXml, pickProbeModId, PROBE_TARGET_KINDS, gradeNetwork, isNavError, isThirdPartyPageError, navigationFailed, nextRenderBudget, pickCollectionPath, runBudgetFromEnv,
-  shouldRetryRender, withDeadline, type ControlSample, type NetworkGrade, type ProbeSample, type SmokeKind, type TargetExistence, type Verdict,
+  shouldRetryRender, withDeadline, HOST_SLEEP_BEAT_MS, SleepClock, budgetElapsed, type ControlSample, type NetworkGrade, type ProbeSample, type SmokeKind, type TargetExistence, type Verdict,
 } from './smoke-render-lib';
 
 const args = process.argv.slice(2);
@@ -48,6 +48,8 @@ interface Result {
   retried?: boolean; verdict?: Verdict; why?: string; probe?: ProbeSample | null;
   /** E439: the render hit its page budget (ms) and was abandoned; `observedStatus` is what goto had answered by then. */
   budgetMs?: number; observedStatus?: number | null; notRendered?: boolean;
+  /** E464: ms the host was asleep during the render this result came from; `sleepRerendered` = an earlier render slept (ms). */
+  hostSleptMs?: number; sleepRerendered?: number;
   /** E463: uncached existence check of the probe mod, taken when its page answered 404. */
   targetExists?: TargetExistence;
 }
@@ -199,6 +201,11 @@ async function main() {
   // E439: ad pages first (stable), so a run that spends its budget early has still judged the revenue surfaces.
   targets.sort((a, b) => Number(SECONDARY_KINDS.has(a.kind)) - Number(SECONDARY_KINDS.has(b.kind)));
   const RUN_BUDGET_MS = runBudgetFromEnv(process.env.SMOKE_RUN_BUDGET_MS);
+  // E464: 1 s heartbeat → SleepClock. Budgets count awake time only; a render the host slept through is re-rendered.
+  const runT0 = Date.now();
+  const clock = new SleepClock(runT0);
+  const heartbeat = setInterval(() => clock.beat(Date.now()), HOST_SLEEP_BEAT_MS);
+  heartbeat.unref();
 
   const netBefore = await networkControl();
   console.log(`[smoke] network control before: ${netBefore.ok ? 'ok' : 'DEGRADED'} (${netBefore.passed}/${netBefore.total}: ${netBefore.why})`);
@@ -272,15 +279,31 @@ async function main() {
   };
   const facts = (r: Result) => ({ kind: r.kind, status: r.status, ms: r.ms, textLength: r.textLength, appError: r.appError, pageErrors: r.pageErrors, failures: r.failures, settledText: r.settledText });
   const loopT0 = Date.now();
+  const awakeElapsed = () => { const now = Date.now(); return budgetElapsed(clock.awakeSince(loopT0, now), now - loopT0); };
+  // E464: render once; if the host slept during it, render once more on the awake host (fresh budget, awake time).
+  // The result carries hostSleptMs only when the render it came from slept — classifyRender then grades it HOST-SLEPT.
+  const renderAwake = async (t: Target, o: RenderOpts, budgetMs: number, pageBudgetMs: number): Promise<Result> => {
+    const t0 = Date.now();
+    const r = await render(t, o, budgetMs);
+    const slept = clock.sleptBetween(t0, Date.now());
+    if (!slept) return r;
+    const again = nextRenderBudget(awakeElapsed(), pageBudgetMs, RUN_BUDGET_MS);
+    console.log(`  ☾ ${t.path}: host asleep ${Math.round(slept / 1000)} s during this render — ${again ? 're-rendering once on the awake host' : 'no run budget left to re-render'} (E464)`);
+    if (!again) return { ...r, hostSleptMs: slept };
+    const t1 = Date.now();
+    const r2 = await render(t, o, again);
+    const slept2 = clock.sleptBetween(t1, Date.now());
+    return { ...r2, sleepRerendered: slept, ...(slept2 ? { hostSleptMs: slept2 } : {}) };
+  };
   for (const t of targets) {
-    const budget = nextRenderBudget(Date.now() - loopT0, PAGE_BUDGET_MS.first, RUN_BUDGET_MS);
+    const budget = nextRenderBudget(awakeElapsed(), PAGE_BUDGET_MS.first, RUN_BUDGET_MS);
     if (!budget) {
       const r = { ...blank(t, null, 0, [`${NOT_RENDERED_ERROR} — smoke run budget ${RUN_BUDGET_MS}ms spent before this target`]), notRendered: true };
       results.push(r);
       console.log(`… ${t.path.padEnd(34)} not rendered (run budget ${RUN_BUDGET_MS} ms spent) — INCONCLUSIVE, not a verdict`);
       continue;
     }
-    let r = await render(t, FIRST_RENDER, budget);
+    let r = await renderAwake(t, FIRST_RENDER, budget, PAGE_BUDGET_MS.first);
     if (r.budgetMs) console.log(`  ⏱ ${t.path}: render abandoned at its ${r.budgetMs} ms page budget (goto had answered ${r.observedStatus ?? 'nothing'})`);
     // A single uncaught page error on one load (third-party script, race) must not roll production back by
     // itself (2026-09-05: 1 of 7 homepage loads threw a circular-JSON error nobody could reproduce). A navigation
@@ -289,9 +312,9 @@ async function main() {
     // stall). The failure counts only if it reproduces — and classifyRender then decides whether what reproduced
     // is evidence about the site. When the control already says the network is degraded, the retry cannot make
     // the run conclusive, so it is skipped to bound the run time. Decisions in smoke-render-lib.ts (unit-tested).
-    const retryBudget = nextRenderBudget(Date.now() - loopT0, PAGE_BUDGET_MS.retry, RUN_BUDGET_MS);
+    const retryBudget = nextRenderBudget(awakeElapsed(), PAGE_BUDGET_MS.retry, RUN_BUDGET_MS);
     if (netBefore.ok && retryBudget && shouldRetryRender(t.kind, r.failures, r.pageErrors, facts(r))) {
-      const again = await render(t, RETRY_RENDER, retryBudget);
+      const again = await renderAwake(t, RETRY_RENDER, retryBudget, PAGE_BUDGET_MS.retry);
       if (!again.failures.length) { again.transientErrors = r.failures; console.log(`  ↻ ${t.path}: ${r.failures[0]} did not reproduce on a fresh page — recorded as transient, not a failure`); }
       else console.log(`  ↻ ${t.path}: ${r.failures[0]} — reproduced on a fresh page (${again.ms} ms, ${again.textLength} chars)`);
       again.retried = true;
@@ -312,10 +335,10 @@ async function main() {
     if (!r.failures.length) { r.verdict = 'pass'; continue; }
     if (r.notRendered) { r.verdict = 'inconclusive'; r.why = 'not rendered: the smoke run budget was spent before this target — could not run, not a site verdict'; console.log(`  ? ${r.path}: INCONCLUSIVE — ${r.why}`); continue; }
     // E439: probes share a bounded tail after the loop; past it a page stays unprobed (→ inconclusive, never fail).
-    if (networkOk && navigationFailed(r) && Date.now() - loopT0 < RUN_BUDGET_MS + PROBE_TAIL_MS) r.probe = await directProbe(`${BASE}${r.path}`);
+    if (networkOk && navigationFailed(r) && awakeElapsed() < RUN_BUDGET_MS + PROBE_TAIL_MS) r.probe = await directProbe(`${BASE}${r.path}`);
     // E463: re-confirm a data-chosen target at grading time (it may have been deleted mid-run) — never trust the pre-check alone.
     if (PROBE_TARGET_KINDS.has(r.kind) && r.status === 404 && modId) r.targetExists = await modExists(modId);
-    const c = classifyRender(facts(r), { networkOk, probe: r.probe, targetExists: r.targetExists });
+    const c = classifyRender(facts(r), { networkOk, probe: r.probe, targetExists: r.targetExists, hostSleptMs: r.hostSleptMs });
     r.verdict = c.verdict; r.why = c.why;
     if (c.verdict !== 'fail') console.log(`  ? ${r.path}: INCONCLUSIVE — ${c.why}`);
   }
@@ -324,8 +347,13 @@ async function main() {
   // A degraded control makes the WHOLE run inconclusive: positive-looking failures are recorded as `suspect` for the
   // operator, never as `failed`, so deploy-verify cannot roll back on a reading taken through a broken network.
   const verdict: 'PASS' | 'FAIL' | 'INCONCLUSIVE' = !networkOk ? 'INCONCLUSIVE' : failed.length ? 'FAIL' : inconclusive.length ? 'INCONCLUSIVE' : 'PASS';
+  clearInterval(heartbeat);
+  const hostSleptMs = clock.sleptBetween(runT0, Date.now());
+  const hostSlept = results.filter((r) => r.hostSleptMs);
+  if (hostSleptMs) console.log(`[smoke] host asleep ${Math.round(hostSleptMs / 1000)} s during this run (${clock.gaps.length} gap(s)); ${hostSlept.length} page(s) ${hostSlept.length ? 'graded on a slept render' : '— every slept render was re-rendered awake'} (E464)`);
   const out = {
     base: BASE, at: new Date().toISOString(), ok: verdict === 'PASS', verdict,
+    host: { sleptMs: hostSleptMs, gaps: clock.gaps.length, sleptPages: hostSlept.map((r) => r.path) },
     network: { degraded: !networkOk, before: { ok: netBefore.ok, why: netBefore.why }, after: { ok: netAfter.ok, why: netAfter.why } },
     failed: networkOk ? failed.map((r) => ({ path: r.path, failures: r.failures, why: r.why })) : [],
     suspect: networkOk ? [] : failed.map((r) => ({ path: r.path, failures: r.failures, why: r.why })),
