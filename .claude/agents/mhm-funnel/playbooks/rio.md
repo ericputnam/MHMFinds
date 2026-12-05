@@ -19,6 +19,12 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-05 — E465 yellow 12-03 decomposition (T0 paper, PR #619)
+- Tried: yellow diagnosis via MV daily Thursdays + `mv_top_pages` paired by path (home / E455-treated / WP / app) + GA4 hostName + live curl.
+- Before → after: RPM −10.3% = imp/session −3.2% × CPM −7.3%; ex-Thanksgiving revenue −6.5% / imp/session +1.2%; #613 treated imp/pv +5.4% day-over-day; fill 74%→62%; Patreon 64→69 paid, $168.50→$181.50.
+- Verdict: Mediavine-side, no rollback; 12-04 pre-read plausibly red on the Black Friday comparator alone (rule: deploy-side only if 12-04 imp/session < 17.87); MORE DATA (12-06, 12-10).
+- Next time: when a US holiday sits in the 4-week comparator, print the ex-holiday delta before decomposing, and grade a link strip's ad guard on imp/pv day-over-day around the merge, not RPM/pv.
+
 ## 2026-12-03 — E462 yellow = post-Cyber-Monday CPM (Mediavine-side); churn: the leak is charges 1–2, billing is anniversary not 1st-of-month
 - Tried: yellow diagnosis + the E447 churn read (T0 paper, `reports/funnel/rio-verdict-2026-12-03.md`); MV daily 11-02→12-02 and 2025-11-24→12-03, `mv_top_pages` 11-23/24/25/30, 12-01/02; `patreon-churn-read.ts` + a throwaway cohort aggregate (deleted).
 - Before → after: 12-01 RPM $18.20 vs $20.02 (−9.1%) = imp/session 18.24 vs 18.24 (0.0%) × CPM $0.998 vs $1.096 (−8.9%); CPM 11-30/12-01/12-02 $1.00/$0.99/$0.95 — post-CM reset −10.1% this year, −9.4% in 2025, started 17 h before the first 12-01 merge; 24 untouched posts −22.1% page RPM vs 5 #599 strip pages −3.9%, homepage $3.57 → $3.53 per mon-pv (11-25 → 12-02). Patreon 65 → 64 paid, $168.50; cohorts Nov 26/29, Oct 6/18 (6 declined), Sep 7/21, Aug 6/22; 60% of 265 cancels paid ≤ 2 charges; 23 declined; public 83 − API 64 = 19 ≈ cards in retry.

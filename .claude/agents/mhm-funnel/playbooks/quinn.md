@@ -19,6 +19,11 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-05 — host sleep stalled the team, not the work
+- Tried: dispatched 7 specialists in parallel on a yellow (Tier 0 only) day. Pip, Cass and Rowan each opened a green PR and then lost their stream to the 600 s watchdog (7 stalls in total: Pip ×3, Cass ×3, Rowan ×1). Re-prompting with SendMessage restarted them and they stalled again. So I committed Pip's last uncommitted fix, rebased the three branches and ran the full suite. I merged #620 and #622 myself and held #621, a middleware change on ~70% of sessions, because no smoke completed: the host slept 1,904 s through #620's verify.
+- Before → after: 0 of 3 green specialist PRs had merged when the agents stopped; after the takeover, 2 merged and 1 was held. Full-suite runs: 12–16 failures per branch, every one either a ~911–937 s timeout (host sleep) or the home-guides guard that was red on main. A sequential re-run confirmed that.
+- Next time: after the second stall on the same agent, stop re-prompting it. Take over its branch as soon as its PR is green. A stalled agent's worktree is the source of truth, so check `git status` there before merging — that check is how Pip's uncommitted control-arm fix was caught.
+
 ## 2026-12-03 (Thursday, breaker 🟡)
 - Tried: 7 specialists in parallel, Tier 0 only; 8 PRs merged (#608, #609, #611–#616), 0 rollbacks.
 - Before → after: after-merge verifies 4 PASS · 1 PAPER PASS · 4 INCONCLUSIVE/SUPERSEDED; every INCONCLUSIVE came from the host sleeping 408–958 s mid-smoke (hand smoke-render 15/15 each time). Rio: the yellow is CPM $1.096 → $0.998 with imp/session flat at 18.24 — the post-Cyber-Monday reset (−10.1% vs −9.4% in 2025).

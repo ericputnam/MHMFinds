@@ -1,0 +1,922 @@
+{
+  "status": "yellow",
+  "action": "watch",
+  "actionDetail": null,
+  "vercelCoverage": {
+    "state": "COMPLETE",
+    "rows": 100,
+    "pages": 5,
+    "oldestMs": 1796004994284,
+    "windowStartMs": 1796014800000,
+    "exhausted": false,
+    "stoppedBy": null,
+    "line": "vercel coverage: COMPLETE (100 rows over 5 pages, oldest 2026-11-30T02:16Z ≤ window start 2026-11-30T05:00Z)",
+    "inWindow": "yes"
+  },
+  "rollbackBound": {
+    "inWindowCount": 62,
+    "rollbackTargetMs": 1796008268407,
+    "windowStartMs": 1796014800000,
+    "maxInWindowDeploys": 24,
+    "maxTargetAgeHours": 48,
+    "line": "rollback bound: in-window production deploys 62 (≤24 to auto-rollback) · target 1.8 h before window start (≤48 h) → withheld: in-window deploys 62 exceed rollback bound 24",
+    "split": {
+      "build": 22,
+      "paper": 40,
+      "unclassified": 0,
+      "buildRelevant": 22,
+      "total": 62
+    },
+    "splitLine": "rollback bound split (E427, informational — the bound reads all 62): build-relevant 22 ≤ 24 · paper-only 40"
+  },
+  "day": "2026-12-03",
+  "expectedDay": {
+    "date": "expected",
+    "revenue": 229.96750000000003,
+    "sessions": 11659.75,
+    "rpm": 19.6325
+  },
+  "actualDay": {
+    "date": "2026-12-03",
+    "revenue": 196.82,
+    "sessions": 11166,
+    "rpm": 17.62
+  },
+  "window3": {
+    "actualRevenue": 604.28,
+    "expectedRevenue": 697.7,
+    "actualSessions": 34071,
+    "expectedSessions": 35544.25,
+    "actualRpm": 17.73590443485662,
+    "expectedRpm": 19.54273563673939
+  },
+  "rollbackTo": null,
+  "rollbackCandidate": "https://mhm-finds-dw5l-6yj2uugi5-ericputnams-projects.vercel.app",
+  "changes": [
+    {
+      "kind": "vercel",
+      "at": "2026-12-05T12:08:56.541Z",
+      "ref": "d8d94a5",
+      "text": "BUILDING funnel(ledger): check: morning-check [after judged day — judged tomorrow]",
+      "url": "https://mhm-finds-dw5l-bh5i5lq8u-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-04T12:05:25.447Z",
+      "ref": "3ff8ec4",
+      "text": "READY funnel(ledger): check: morning-check [after judged day — judged tomorrow]",
+      "url": "https://mhm-finds-dw5l-moeedytpn-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-04T03:55:29.574Z",
+      "ref": "3fec641",
+      "text": "READY chore: compound learnings from 2026-12-03",
+      "url": "https://mhm-finds-dw5l-l6p9kpsuh-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T15:46:47.254Z",
+      "ref": "d3ddb9d",
+      "text": "READY funnel(ledger): after-merge: Quinn: PR #617 funnel: daily run 2026-12-03 (Tier 0 docs)",
+      "url": "https://mhm-finds-dw5l-da979y2t3-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T15:24:11.964Z",
+      "ref": "cec361c",
+      "text": "READY funnel: daily run 2026-12-03 (Tier 0) (#617)",
+      "url": "https://mhm-finds-dw5l-oa1clvons-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T14:19:23.395Z",
+      "ref": "f6defbc",
+      "text": "READY funnel(ledger): Sage: E458 IndexNow apply row (6 URLs)",
+      "url": "https://mhm-finds-dw5l-2nvjn1xe2-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T14:18:44.537Z",
+      "ref": "39a0a5b",
+      "text": "READY funnel(ledger): after-merge: Sage: PR #616 E458 hub links for the two host-split guides",
+      "url": "https://mhm-finds-dw5l-oaxgdc5bo-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T13:58:54.908Z",
+      "ref": "8db601a",
+      "text": "READY funnel(sage): E458 hub links for the two host-split guides (Tier 0) (#616)",
+      "url": "https://mhm-finds-dw5l-6k42xmd5w-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T13:45:14.131Z",
+      "ref": "655ea4c",
+      "text": "READY funnel(ledger): after-merge: Sage: PR #615 E457 head-term mod titles A/B by mod id + lastm",
+      "url": "https://mhm-finds-dw5l-pipusxwh8-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T13:38:15.592Z",
+      "ref": "c6de7f9",
+      "text": "READY funnel(ledger): after-merge: Rowan: PR #614 /games/sims-4/pajamas-cc/ on a new title-only ",
+      "url": "https://mhm-finds-dw5l-b3ml14jq9-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T13:21:48.350Z",
+      "ref": "16040c7",
+      "text": "READY funnel(sage): E457 head-term mod titles A/B by mod id + lastmod guard bumps (Tier 0) (#615",
+      "url": "https://mhm-finds-dw5l-91kyc2k6d-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T13:20:04.714Z",
+      "ref": "e580547",
+      "text": "READY funnel(ledger): after-merge: Pip: PR #613 E455 in-season Christmas/winter link strip on th",
+      "url": "https://mhm-finds-dw5l-frg0azxlw-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T13:16:17.941Z",
+      "ref": "a6f7011",
+      "text": "READY feat(collections): /games/sims-4/pajamas-cc/ on a new title-only pajamas theme (E459) (#61",
+      "url": "https://mhm-finds-dw5l-lwjz25fwo-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T13:07:47.627Z",
+      "ref": "bee9246",
+      "text": "READY funnel(ledger): after-merge: Rio: PR #612 E462 yellow diagnosis 12-01 + E447 churn read (T",
+      "url": "https://mhm-finds-dw5l-eru7qz64c-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T13:07:27.499Z",
+      "ref": "8f99d0b",
+      "text": "READY feat(seo): E455 in-season Christmas/winter link strip on the 66 top Sims 4 guides (proxy) ",
+      "url": "https://mhm-finds-dw5l-l0tgkbqux-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T13:04:36.197Z",
+      "ref": "e6c9408",
+      "text": "READY funnel(ledger): after-merge: Nova: PR #611 E460 Patreon authors at ingest",
+      "url": "https://mhm-finds-dw5l-plrgusvd1-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T13:03:58.600Z",
+      "ref": "f9b2c1a",
+      "text": "READY funnel(ledger): Rowan: E459 pajamas theme title-only tag apply",
+      "url": "https://mhm-finds-dw5l-c1ugrx7vs-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T13:03:11.725Z",
+      "ref": "8f7908e",
+      "text": "READY funnel(rio): E462 yellow diagnosis 12-01 + E447 churn read (Tier 0 paper) (#612)",
+      "url": "https://mhm-finds-dw5l-7jvmdamrg-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T12:58:26.660Z",
+      "ref": "10a6abc",
+      "text": "READY funnel(nova): E460 Patreon authors at ingest + 79-row backfill of the post-E370 leak (Tier",
+      "url": "https://mhm-finds-dw5l-ii0ojec81-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T12:47:55.989Z",
+      "ref": "886442e",
+      "text": "READY funnel(ledger): Nova: E460 Patreon author apply (79 rows)",
+      "url": "https://mhm-finds-dw5l-ol7uqryws-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T12:47:48.690Z",
+      "ref": "af03ff2",
+      "text": "READY funnel(ledger): after-merge: Cass: PR #609 E461 homepage capture strip copy split",
+      "url": "https://mhm-finds-dw5l-hhzdixxrz-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T12:43:53.949Z",
+      "ref": "096b9e5",
+      "text": "READY funnel(cass): E461 homepage capture strip copy split a/b (Tier 0) (#609)",
+      "url": "https://mhm-finds-dw5l-mnxxnf33b-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T12:43:26.785Z",
+      "ref": "c68d3e0",
+      "text": "READY funnel(ledger): after-merge: Ops: PR #608 smoke probe target must exist (E463)",
+      "url": "https://mhm-finds-dw5l-ge1eguwsm-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T12:33:35.262Z",
+      "ref": "5edd391",
+      "text": "READY fix(smoke): a 404 on a sitemap-chosen mod is a verdict only if the mod still exists (E463)",
+      "url": "https://mhm-finds-dw5l-6wars4128-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T11:56:20.114Z",
+      "ref": "7583128",
+      "text": "READY funnel(ledger): check: morning-check",
+      "url": "https://mhm-finds-dw5l-ra5m256hp-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T03:57:21.465Z",
+      "ref": "c01d8db",
+      "text": "READY chore: compound learnings from 2026-12-02",
+      "url": "https://mhm-finds-dw5l-ho296vzqw-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T00:25:36.879Z",
+      "ref": "057c749",
+      "text": "READY funnel(ledger): after-merge: operator session / PR #606",
+      "url": "https://mhm-finds-dw5l-opi0rf3bt-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T00:21:38.134Z",
+      "ref": "2b85c9a",
+      "text": "READY feat(creators): restore a revoked creator claim (#606)",
+      "url": "https://mhm-finds-dw5l-619xw30to-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T00:17:56.370Z",
+      "ref": "8463a4b",
+      "text": "READY funnel(ledger): after-merge: manual: PR #605 Haiku categorizer for scraped mods",
+      "url": "https://mhm-finds-dw5l-kdb51176m-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-03T00:13:40.290Z",
+      "ref": "65bf4d8",
+      "text": "READY feat(scraper): type new scraped mods with Claude Haiku across all games (#605)",
+      "url": "https://mhm-finds-dw5l-iwssityfy-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-02T12:00:58.867Z",
+      "ref": "8e272ea",
+      "text": "READY funnel(ledger): check: morning-check",
+      "url": "https://mhm-finds-dw5l-b71d6l2tk-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-02T11:45:54.459Z",
+      "ref": "8c01b63",
+      "text": "READY funnel(ledger): flush: after-merge: operator / PR #536",
+      "url": "https://mhm-finds-dw5l-dxfe56nme-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-02T04:06:07.047Z",
+      "ref": "eb55be1",
+      "text": "READY chore: compound learnings from 2026-12-01",
+      "url": "https://mhm-finds-dw5l-cjbcufwhk-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-02T02:41:53.993Z",
+      "ref": "7265826",
+      "text": "READY funnel(ledger): after-merge: operator session / PR #604",
+      "url": "https://mhm-finds-dw5l-oaja0d40g-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-02T02:37:39.451Z",
+      "ref": "4798d88",
+      "text": "READY fix(creators): deleted mods drop off the creator dashboard (#604)",
+      "url": "https://mhm-finds-dw5l-hk2dcm2qe-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-02T01:40:22.925Z",
+      "ref": "3bb28c3",
+      "text": "READY fix(search): searches rank by best match; /go install steps follow the game; admin mods st",
+      "url": "https://mhm-finds-dw5l-pq9zmsz2l-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-02T01:40:10.683Z",
+      "ref": "b4665f2",
+      "text": "READY funnel(ledger): after-merge: manual",
+      "url": "https://mhm-finds-dw5l-brzqe7ukm-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-02T01:34:38.642Z",
+      "ref": "7cf0846",
+      "text": "READY feat(creators): host thumbnails and images for creator-hosted mods (#603)",
+      "url": "https://mhm-finds-dw5l-5e0om8v9k-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T12:38:52.693Z",
+      "ref": "e0ce464",
+      "text": "READY funnel(ledger): after-merge: Quinn: PR #602 funnel: daily run 2026-12-01 (Tier 0 docs)",
+      "url": "https://mhm-finds-dw5l-1o9aosejz-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T12:34:58.482Z",
+      "ref": "f421507",
+      "text": "READY funnel: daily run 2026-12-01 (#602)",
+      "url": "https://mhm-finds-dw5l-k0tm8rodn-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T12:30:59.037Z",
+      "ref": "57aee93",
+      "text": "READY funnel(ledger): after-merge: Pip: PR #601 funnel(pip): E442 in-season guides row on the ho",
+      "url": "https://mhm-finds-dw5l-ibifxe28x-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T12:27:41.326Z",
+      "ref": "1c55432",
+      "text": "READY funnel(pip): E442 in-season guides row on the homepage and /games/sims-4/ (#601)",
+      "url": "https://mhm-finds-dw5l-jdttd82om-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T12:26:21.771Z",
+      "ref": "f14f120",
+      "text": "READY funnel(ledger): after-merge: Pip: PR #599 funnel(pip): E441 December seasonal pack — seaso",
+      "url": "https://mhm-finds-dw5l-gp1g8bla7-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T12:22:57.968Z",
+      "ref": "6138a0a",
+      "text": "READY funnel(pip): E441 December seasonal pack — in-season strip on every collection page, New Y",
+      "url": "https://mhm-finds-dw5l-gmqcrep3j-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T12:22:29.756Z",
+      "ref": "832f451",
+      "text": "READY funnel(ledger): Sage: IndexNow after PR #600",
+      "url": "https://mhm-finds-dw5l-609109e5o-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T12:21:59.001Z",
+      "ref": "6c25d14",
+      "text": "READY funnel(ledger): after-merge: Sage: PR #600 E443 seasonal + E444 cohort-2 guide title overr",
+      "url": "https://mhm-finds-dw5l-pp2y7cprb-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T12:18:37.149Z",
+      "ref": "e67da06",
+      "text": "READY feat(seo): E443 seasonal + E444 cohort-2 guide title overrides; E412 read → block removed;",
+      "url": "https://mhm-finds-dw5l-cc40bi3x9-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T12:17:50.350Z",
+      "ref": "1acce3b",
+      "text": "READY funnel(ledger): after-merge: Nova: PR #596 funnel(nova): demand-gated creator pages for 3–",
+      "url": "https://mhm-finds-dw5l-eqyecx1fy-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T12:14:26.275Z",
+      "ref": "8b50c9a",
+      "text": "READY funnel(nova): demand-gated creator pages for 3–4-mod creators (E445) (#596)",
+      "url": "https://mhm-finds-dw5l-qhmvl7aid-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T12:13:40.488Z",
+      "ref": "bcdfe88",
+      "text": "READY funnel(ledger): after-merge: Rowan: PR #597 winter-cc title-only hub (E448)",
+      "url": "https://mhm-finds-dw5l-43aci5ee2-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T12:10:15.069Z",
+      "ref": "5670b17",
+      "text": "READY feat(collections): /games/sims-4/winter-cc/ on a title-only winter theme (E448) (#597)",
+      "url": "https://mhm-finds-dw5l-2fvquyci2-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T12:07:46.871Z",
+      "ref": "d5ef2a1",
+      "text": "READY funnel(ledger): after-merge: Rio: PR #598 E447 November non-ad close + December B2 line (p",
+      "url": "https://mhm-finds-dw5l-47v0gkb9o-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T12:06:04.972Z",
+      "ref": "b59e643",
+      "text": "READY funnel(rio): E447 November non-ad close + December B2 line (paper) (#598)",
+      "url": "https://mhm-finds-dw5l-62i1k7eh8-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T12:05:34.372Z",
+      "ref": "a0fa102",
+      "text": "READY funnel(ledger): after-merge: Cass: PR #595 E446 sign-up opt-in arm b to 100% (E334 KEEP)",
+      "url": "https://mhm-finds-dw5l-efs1v0iux-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T12:01:55.417Z",
+      "ref": "3c1a252",
+      "text": "READY funnel(cass): E446 sign-up opt-in arm b to 100% (E334 KEEP) (#595)",
+      "url": "https://mhm-finds-dw5l-rnzfkem2x-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T12:01:14.693Z",
+      "ref": "9a1a9ff",
+      "text": "READY funnel(ledger): after-merge: Ops: PR #594 funnel(ops): history.json refetches its own gaps",
+      "url": "https://mhm-finds-dw5l-e4sy383e1-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T11:58:19.912Z",
+      "ref": "b7763fa",
+      "text": "READY funnel(ledger): Rowan: E448 winter theme title-only retag apply",
+      "url": "https://mhm-finds-dw5l-h3f0zp6ov-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T11:57:17.595Z",
+      "ref": "fa77153",
+      "text": "READY funnel(ops): history.json refetches its own gaps (E449) (#594)",
+      "url": "https://mhm-finds-dw5l-5xmsxr6mo-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T11:49:21.039Z",
+      "ref": "16255e1",
+      "text": "READY funnel(ledger): check: morning-check",
+      "url": "https://mhm-finds-dw5l-dmuxacb74-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T04:18:36.761Z",
+      "ref": "03ef267",
+      "text": "READY chore: compound learnings from 2026-11-30",
+      "url": "https://mhm-finds-dw5l-evqk8ehj5-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T00:54:09.612Z",
+      "ref": "5544bf7",
+      "text": "READY funnel(ledger): after-merge: operator session / PR #593",
+      "url": "https://mhm-finds-dw5l-jig2xb166-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-12-01T00:50:07.691Z",
+      "ref": "5cbad6d",
+      "text": "READY feat(creators): restyle the creator portal to the site's launcher look (#593)",
+      "url": "https://mhm-finds-dw5l-8f5ols8ie-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-30T12:34:33.441Z",
+      "ref": "953ac5f",
+      "text": "READY funnel(ledger): check: morning-check",
+      "url": "https://mhm-finds-dw5l-21xb3mzy9-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "vercel",
+      "at": "2026-11-30T05:01:29.777Z",
+      "ref": "93288c2",
+      "text": "READY chore: compound learnings from 2026-11-29",
+      "url": "https://mhm-finds-dw5l-ijy8ec1r5-ericputnams-projects.vercel.app"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-04T07:05:21-05:00",
+      "ref": "3ff8ec4d",
+      "text": "funnel(ledger): check: morning-check"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T22:55:24-05:00",
+      "ref": "3fec6410",
+      "text": "chore: compound learnings from 2026-12-03"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T10:46:43-05:00",
+      "ref": "d3ddb9d0",
+      "text": "funnel(ledger): after-merge: Quinn: PR #617 funnel: daily run 2026-12-03 (Tier 0 docs)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T10:24:08-05:00",
+      "ref": "cec361cb",
+      "text": "funnel: daily run 2026-12-03 (Tier 0) (#617)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T09:19:19-05:00",
+      "ref": "f6defbc0",
+      "text": "funnel(ledger): Sage: E458 IndexNow apply row (6 URLs)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T09:18:40-05:00",
+      "ref": "39a0a5b9",
+      "text": "funnel(ledger): after-merge: Sage: PR #616 E458 hub links for the two host-split guides"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T08:58:50-05:00",
+      "ref": "8db601a3",
+      "text": "funnel(sage): E458 hub links for the two host-split guides (Tier 0) (#616)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T08:45:10-05:00",
+      "ref": "655ea4ca",
+      "text": "funnel(ledger): after-merge: Sage: PR #615 E457 head-term mod titles A/B by mod id + lastm"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T08:38:11-05:00",
+      "ref": "c6de7f9a",
+      "text": "funnel(ledger): after-merge: Rowan: PR #614 /games/sims-4/pajamas-cc/ on a new title-only "
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T08:21:43-05:00",
+      "ref": "16040c77",
+      "text": "funnel(sage): E457 head-term mod titles A/B by mod id + lastmod guard bumps (Tier 0) (#615"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T08:20:00-05:00",
+      "ref": "e5805474",
+      "text": "funnel(ledger): after-merge: Pip: PR #613 E455 in-season Christmas/winter link strip on th"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T08:16:09-05:00",
+      "ref": "a6f7011d",
+      "text": "feat(collections): /games/sims-4/pajamas-cc/ on a new title-only pajamas theme (E459) (#61"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T08:07:44-05:00",
+      "ref": "bee92469",
+      "text": "funnel(ledger): after-merge: Rio: PR #612 E462 yellow diagnosis 12-01 + E447 churn read (T"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T08:07:24-05:00",
+      "ref": "8f99d0b7",
+      "text": "feat(seo): E455 in-season Christmas/winter link strip on the 66 top Sims 4 guides (proxy) "
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T08:04:32-05:00",
+      "ref": "e6c94081",
+      "text": "funnel(ledger): after-merge: Nova: PR #611 E460 Patreon authors at ingest"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T08:03:54-05:00",
+      "ref": "f9b2c1ab",
+      "text": "funnel(ledger): Rowan: E459 pajamas theme title-only tag apply"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T08:03:08-05:00",
+      "ref": "8f7908ec",
+      "text": "funnel(rio): E462 yellow diagnosis 12-01 + E447 churn read (Tier 0 paper) (#612)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T07:58:22-05:00",
+      "ref": "10a6abca",
+      "text": "funnel(nova): E460 Patreon authors at ingest + 79-row backfill of the post-E370 leak (Tier"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T07:47:52-05:00",
+      "ref": "886442ed",
+      "text": "funnel(ledger): Nova: E460 Patreon author apply (79 rows)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T07:47:44-05:00",
+      "ref": "af03ff2d",
+      "text": "funnel(ledger): after-merge: Cass: PR #609 E461 homepage capture strip copy split"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T07:43:49-05:00",
+      "ref": "096b9e58",
+      "text": "funnel(cass): E461 homepage capture strip copy split a/b (Tier 0) (#609)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T07:43:22-05:00",
+      "ref": "c68d3e07",
+      "text": "funnel(ledger): after-merge: Ops: PR #608 smoke probe target must exist (E463)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T07:33:31-05:00",
+      "ref": "5edd391b",
+      "text": "fix(smoke): a 404 on a sitemap-chosen mod is a verdict only if the mod still exists (E463)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-03T06:56:16-05:00",
+      "ref": "75831288",
+      "text": "funnel(ledger): check: morning-check"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-02T22:57:17-05:00",
+      "ref": "c01d8dbb",
+      "text": "chore: compound learnings from 2026-12-02"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-02T19:25:33-05:00",
+      "ref": "057c749e",
+      "text": "funnel(ledger): after-merge: operator session / PR #606"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-02T19:21:34-05:00",
+      "ref": "2b85c9a6",
+      "text": "feat(creators): restore a revoked creator claim (#606)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-02T19:17:52-05:00",
+      "ref": "8463a4b6",
+      "text": "funnel(ledger): after-merge: manual: PR #605 Haiku categorizer for scraped mods"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-02T19:13:36-05:00",
+      "ref": "65bf4d81",
+      "text": "feat(scraper): type new scraped mods with Claude Haiku across all games (#605)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-02T07:00:55-05:00",
+      "ref": "8e272ea9",
+      "text": "funnel(ledger): check: morning-check"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-02T06:45:49-05:00",
+      "ref": "8c01b631",
+      "text": "funnel(ledger): flush: after-merge: operator / PR #536"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T23:06:02-05:00",
+      "ref": "eb55be18",
+      "text": "chore: compound learnings from 2026-12-01"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T21:41:50-05:00",
+      "ref": "72658266",
+      "text": "funnel(ledger): after-merge: operator session / PR #604"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T21:37:35-05:00",
+      "ref": "4798d882",
+      "text": "fix(creators): deleted mods drop off the creator dashboard (#604)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T20:40:19-05:00",
+      "ref": "3bb28c31",
+      "text": "fix(search): searches rank by best match; /go install steps follow the game; admin mods st"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T20:40:06-05:00",
+      "ref": "b4665f2a",
+      "text": "funnel(ledger): after-merge: manual"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T20:34:32-05:00",
+      "ref": "7cf0846a",
+      "text": "feat(creators): host thumbnails and images for creator-hosted mods (#603)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T07:38:49-05:00",
+      "ref": "e0ce464a",
+      "text": "funnel(ledger): after-merge: Quinn: PR #602 funnel: daily run 2026-12-01 (Tier 0 docs)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T07:34:54-05:00",
+      "ref": "f4215071",
+      "text": "funnel: daily run 2026-12-01 (#602)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T07:30:55-05:00",
+      "ref": "57aee932",
+      "text": "funnel(ledger): after-merge: Pip: PR #601 funnel(pip): E442 in-season guides row on the ho"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T07:27:36-05:00",
+      "ref": "1c554328",
+      "text": "funnel(pip): E442 in-season guides row on the homepage and /games/sims-4/ (#601)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T07:26:18-05:00",
+      "ref": "f14f1208",
+      "text": "funnel(ledger): after-merge: Pip: PR #599 funnel(pip): E441 December seasonal pack — seaso"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T07:22:54-05:00",
+      "ref": "6138a0a7",
+      "text": "funnel(pip): E441 December seasonal pack — in-season strip on every collection page, New Y"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T07:22:26-05:00",
+      "ref": "832f4513",
+      "text": "funnel(ledger): Sage: IndexNow after PR #600"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T07:21:55-05:00",
+      "ref": "6c25d140",
+      "text": "funnel(ledger): after-merge: Sage: PR #600 E443 seasonal + E444 cohort-2 guide title overr"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T07:18:33-05:00",
+      "ref": "e67da064",
+      "text": "feat(seo): E443 seasonal + E444 cohort-2 guide title overrides; E412 read → block removed;"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T07:17:46-05:00",
+      "ref": "1acce3bd",
+      "text": "funnel(ledger): after-merge: Nova: PR #596 funnel(nova): demand-gated creator pages for 3–"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T07:14:22-05:00",
+      "ref": "8b50c9ab",
+      "text": "funnel(nova): demand-gated creator pages for 3–4-mod creators (E445) (#596)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T07:13:36-05:00",
+      "ref": "bcdfe88b",
+      "text": "funnel(ledger): after-merge: Rowan: PR #597 winter-cc title-only hub (E448)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T07:10:11-05:00",
+      "ref": "5670b17a",
+      "text": "feat(collections): /games/sims-4/winter-cc/ on a title-only winter theme (E448) (#597)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T07:07:42-05:00",
+      "ref": "d5ef2a14",
+      "text": "funnel(ledger): after-merge: Rio: PR #598 E447 November non-ad close + December B2 line (p"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T07:06:00-05:00",
+      "ref": "b59e643d",
+      "text": "funnel(rio): E447 November non-ad close + December B2 line (paper) (#598)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T07:05:30-05:00",
+      "ref": "a0fa1029",
+      "text": "funnel(ledger): after-merge: Cass: PR #595 E446 sign-up opt-in arm b to 100% (E334 KEEP)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T07:01:51-05:00",
+      "ref": "3c1a252c",
+      "text": "funnel(cass): E446 sign-up opt-in arm b to 100% (E334 KEEP) (#595)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T07:01:10-05:00",
+      "ref": "9a1a9ff6",
+      "text": "funnel(ledger): after-merge: Ops: PR #594 funnel(ops): history.json refetches its own gaps"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T06:58:16-05:00",
+      "ref": "b7763fa3",
+      "text": "funnel(ledger): Rowan: E448 winter theme title-only retag apply"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T06:57:14-05:00",
+      "ref": "fa77153d",
+      "text": "funnel(ops): history.json refetches its own gaps (E449) (#594)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-12-01T06:49:16-05:00",
+      "ref": "16255e10",
+      "text": "funnel(ledger): check: morning-check"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-30T23:18:31-05:00",
+      "ref": "03ef2677",
+      "text": "chore: compound learnings from 2026-11-30"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-30T19:54:06-05:00",
+      "ref": "5544bf7f",
+      "text": "funnel(ledger): after-merge: operator session / PR #593"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-30T19:50:03-05:00",
+      "ref": "5cbad6d1",
+      "text": "feat(creators): restyle the creator portal to the site's launcher look (#593)"
+    },
+    {
+      "kind": "commit",
+      "at": "2026-11-30T07:34:29-05:00",
+      "ref": "953ac5f6",
+      "text": "funnel(ledger): check: morning-check"
+    }
+  ],
+  "health": {
+    "date": "2026/12/05",
+    "ads_txt": "ok",
+    "privacy_policy": "ok"
+  },
+  "reasons": [
+    "Revenue $196.82 on 2026-12-03 is -14.4% vs same weekday avg; 3-day -13.4%"
+  ],
+  "sessionsExSegment": {
+    "rule": {
+      "experiment": "E216",
+      "country": "Singapore",
+      "source": "(direct)"
+    },
+    "day": "2026-12-03",
+    "priorDays": [
+      "2026-11-26",
+      "2026-11-19",
+      "2026-11-12",
+      "2026-11-05"
+    ],
+    "raw": {
+      "actual": 11490,
+      "expected": 11609.25
+    },
+    "segment": {
+      "actual": 478,
+      "expected": 507,
+      "shareActual": 0.04160139251523064,
+      "shareExpected": 0.0436720718392661
+    },
+    "exSegment": {
+      "actual": 11012,
+      "expected": 11102.25
+    }
+  },
+  "sessionsExSegmentLine": "sessions ex Singapore (direct) (E216, GA4): raw 11,490 vs 11,609 (-1.0%) → ex-segment 11,012 vs 11,102 (-0.8%) · segment 478 = 4.16% of the day (controls 4.37%, 4 same weekdays)",
+  "sessionsExSegmentRpm": {
+    "actual": 17.873229204504177,
+    "expected": 20.713594091287806,
+    "mixPredictedRpmDelta": 0.002165239833597621,
+    "exSegmentRpmDelta": -0.13712564194633392,
+    "read": "rate"
+  },
+  "sessionsExSegmentRpmLine": "ex-segment RPM (E216; Mediavine revenue ÷ GA4 sessions ex Singapore (direct)): $17.87 vs $20.71 (-13.7%) · mix alone predicts raw RPM +0.2% → rate (mix band ±1%)"
+}

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T12:02:16.647Z",
+  "generatedAt": "2026-12-05T12:09:36.151Z",
   "expectation": {
     "startDate": "2026-08-31",
     "endDate": "2026-12-31",
@@ -5170,9 +5170,9 @@
     },
     {
       "date": "2026-11-30",
-      "revenue": null,
-      "sessions": null,
-      "rpm": null,
+      "revenue": 214.36,
+      "sessions": 11211,
+      "rpm": 19.12,
       "expectedRevenue": 220.52,
       "expectedSessions": 12337,
       "nonAdMonthly": 165.5,
@@ -5196,9 +5196,9 @@
     },
     {
       "date": "2026-12-01",
-      "revenue": null,
-      "sessions": null,
-      "rpm": null,
+      "revenue": 209.59,
+      "sessions": 11510,
+      "rpm": 18.2,
       "expectedRevenue": 238.11,
       "expectedSessions": 11854,
       "nonAdMonthly": 171.5,
@@ -5225,9 +5225,9 @@
     },
     {
       "date": "2026-12-02",
-      "revenue": null,
-      "sessions": null,
-      "rpm": null,
+      "revenue": 197.87,
+      "sessions": 11395,
+      "rpm": 17.36,
       "expectedRevenue": 229.62,
       "expectedSessions": 12030,
       "nonAdMonthly": 171.5,
@@ -5251,9 +5251,9 @@
     },
     {
       "date": "2026-12-03",
-      "revenue": null,
-      "sessions": null,
-      "rpm": null,
+      "revenue": 196.82,
+      "sessions": 11166,
+      "rpm": 17.62,
       "expectedRevenue": 230.27,
       "expectedSessions": 11660,
       "nonAdMonthly": 168.5,
@@ -5284,6 +5284,69 @@
         "Pip": 2,
         "audit": 1,
         "Quinn": 1,
+        "manual": 2
+      }
+    },
+    {
+      "date": "2026-12-04",
+      "revenue": null,
+      "sessions": null,
+      "rpm": null,
+      "expectedRevenue": 294.68,
+      "expectedSessions": 12653,
+      "nonAdMonthly": 168.5,
+      "ownedAdds7d": null,
+      "pinterestSessions7d": null,
+      "returningShare7d": null,
+      "nonPinterestShare7d": null,
+      "pagesPerSession7d": null,
+      "engagementRate7d": null,
+      "favorites7d": null,
+      "downloadClicks7d": null,
+      "newMods7d": null,
+      "catalogTotal": null,
+      "captureRatePer1k": null,
+      "creatorsOnboarded": null,
+      "creatorSubmissions7d": null,
+      "runSuccess14d": null,
+      "opsMergeShare7d": null,
+      "paperOnlyMerges7d": null,
+      "mergesByOwner7d": null
+    },
+    {
+      "date": "2026-12-05",
+      "revenue": null,
+      "sessions": null,
+      "rpm": null,
+      "expectedRevenue": 343.55,
+      "expectedSessions": 15212,
+      "nonAdMonthly": 181.5,
+      "ownedAdds7d": 291,
+      "pinterestSessions7d": 53586,
+      "returningShare7d": 0.5015893552236809,
+      "nonPinterestShare7d": 0.23800179173243463,
+      "pagesPerSession7d": 1.996166606886657,
+      "engagementRate7d": 0.7148605631276901,
+      "favorites7d": 1839,
+      "downloadClicks7d": 286,
+      "newMods7d": 448,
+      "catalogTotal": 18072,
+      "captureRatePer1k": 3.215931570280814,
+      "creatorsOnboarded": 3,
+      "creatorSubmissions7d": 1,
+      "runSuccess14d": 0.7142857142857143,
+      "opsMergeShare7d": 0.06896551724137931,
+      "paperOnlyMerges7d": 2,
+      "mergesByOwner7d": {
+        "operator": 9,
+        "Ops": 2,
+        "Cass": 2,
+        "Rio": 2,
+        "Rowan": 2,
+        "Nova": 2,
+        "Sage": 3,
+        "Pip": 3,
+        "Quinn": 2,
         "manual": 2
       }
     }
@@ -9277,6 +9340,81 @@
     },
     {
       "date": "2026-12-03",
+      "kind": "check",
+      "label": "morning-check",
+      "result": "INCONCLUSIVE"
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "merge",
+      "label": "Ops: PR #608 smoke probe target must exist (E463)",
+      "commit": "5edd391",
+      "result": "INCONCLUSIVE"
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "merge",
+      "label": "Cass: PR #609 E461 homepage capture strip copy split",
+      "commit": "096b9e5",
+      "result": "PASS"
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "merge",
+      "label": "Nova: PR #611 E460 Patreon authors at ingest",
+      "commit": "10a6abc",
+      "result": "PASS"
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "merge",
+      "label": "Rio: PR #612 E462 yellow diagnosis 12-01 + E447 churn read (Tier 0 paper)",
+      "commit": "8f7908e",
+      "result": "PAPER PASS"
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "merge",
+      "label": "Pip: PR #613 E455 in-season Christmas/winter link strip on the 66 top Sims 4 guides (proxy)",
+      "commit": "8f99d0b",
+      "result": "SUPERSEDED (production already on bee9246, newer)"
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "merge",
+      "label": "Rowan: PR #614 /games/sims-4/pajamas-cc/ on a new title-only pajamas theme (E459)",
+      "commit": "a6f7011",
+      "result": "INCONCLUSIVE"
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "merge",
+      "label": "Sage: PR #615 E457 head-term mod titles A/B by mod id + lastmod guard bumps",
+      "commit": "16040c7",
+      "result": "PASS"
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "merge",
+      "label": "Sage: PR #616 E458 hub links for the two host-split guides",
+      "commit": "8db601a",
+      "result": "INCONCLUSIVE"
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "merge",
+      "label": "Quinn: PR #617 funnel: daily run 2026-12-03 (Tier 0 docs)",
+      "commit": "cec361c",
+      "result": "INCONCLUSIVE"
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "check",
+      "label": "morning-check",
+      "result": "INCONCLUSIVE"
+    },
+    {
+      "date": "2026-12-05",
       "kind": "check",
       "label": "morning-check",
       "result": "INCONCLUSIVE"

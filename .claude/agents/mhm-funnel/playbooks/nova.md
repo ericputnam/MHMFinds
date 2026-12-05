@@ -21,6 +21,12 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-05 — E467 IndexNow push closes the E445 gap (T0 external apply, AUDIENCE)
+- Tried: the 12-01 `--creators` push (PR #600 row) sent 752 creator URLs — the pre-#596 population, because Sage's tree branched before E445 merged 8 min earlier — so the 60 (now 63) demand-gated pages never reached IndexNow/Bing. Re-ran the same command from a tree at origin/main: 846 URLs (826 /creator/ + 20 mods ≤1d), http=200, dropped 0, dry run first.
+- Before → after: 752 → 826 creator URLs submitted; the 63 E445 slugs had 0 submissions. Bing+cn.bing = 741 of 2,292 non-direct /creator/* landings 11-07→12-04 (ChatGPT 961 across 230 pages, Google 504; Google CTR 1.1% on ~22K impr).
+- Verdict: PENDING (read 2026-12-19: keep if the 63 URLs land ≥15 Bing sessions 12-06→12-19; the E445 read on 12-15 stays as written).
+- Next time: a population change and its IndexNow push must come from the same tree — compare the pushed count with the live sitemap's loc count before writing the row. Also found: `/creator/modrinth/` (68 Minecraft mods under the aggregator's name, title says "Sims 4") and `/creator/amazon/` are live and indexable — NON_CREATOR_SLUGS filters only the hub. Next move: drop non-creator slugs from listCreators + the gate, then a Modrinth-API author backfill (E401 class) once the creator title is game-aware. Author-NULL leak is closed: 228 SFW rows left (92 CurseForge, 82 Patreon, both covered at ingest).
+
 ## 2026-12-03 — E460 Patreon authors at ingest (T0 code + 79-row data apply, AUDIENCE)
 - Tried: the ideas-inbox spelling-split item was already closed by E356/E413 (5 drift rows left), so I followed the bigger leak: one 12-03 scraper run created 102 SFW Patreon-post rows, all `author = NULL`. `lib/services/patreonIngestAuthor.ts` runs E370's rules at ingest (backfill's `shouldAbort` turns it off for the run) and the backfill now uses the same lookup.
 - Before → after: dry run of 733 rows / 709 posts: 79 set, 502 NSFW campaign, 77 not-found, 41 patron-only 403, 29 ambiguous. Applied 79/79 with read-back 79/79. That moved 54 mods onto 40 creator pages (2 new). Those 40 pages had 96 organic+AI landings 11-19→12-02.
