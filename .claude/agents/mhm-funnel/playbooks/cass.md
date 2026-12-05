@@ -19,6 +19,12 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-05 — E466 guide-end email capture (T0)
+- Tried: email form + inline script at the end of every Sims 4 WordPress guide, injected at the proxy after the E433 box and E455 strip (`lib/capture/guideEndCapture.ts`, source `guide-end`); no functions.php. 23 tests; the script runs in jsdom with gtag/fetch stubbed. Picked by landing share: the top 60 landing pages 11-27→12-03 are all guides and none carried a capture ask, while every Next.js form together saw 23,080 views.
+- Before → after: guide-end rows 0 → read 12-19. Comparators: home-hero 11 signup users / 5,016 viewers = 0.22%, collection-page 0 / 2,288, footer 918 viewers (7d to 12-03).
+- Verdict: PENDING (keep if ≥20 rows/14d AND ≥1.0 per 1k viewers AND treated-guide session RPM ≥95%).
+- Next time: a proxy injection is a capture surface too — E433/E455 shipped twice through this slot before Capture used it. Look where the landings are before the surfaces are.
+
 ## 2026-12-03 — E461 homepage strip copy split (T0)
 - Tried: found which surface carries the 23,171 form views before touching copy. Read on `contentType`, because `customEvent:source` has been empty since E426. home-hero is 17,399 of them (5,003 users, 0.22%), collection-page 4,086 (2,259 users, 0 signups in 7d). Split the strip: b names what and how often, and the button says yes.
 - Before → after: home-hero 11/5,003 users 7d (14d desktop 19/9,173, mobile 4/593); DB 14 + 13 rows/wk → read 12-17.
@@ -65,28 +71,4 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 - Before → after: E191 offer sign-up completion 16/67 = 23.9% (was ~6%), so the copy was worth reusing. Issue-07 run 2 (post-10-12 cohort): 6 hard DSNs + 2 rejects = 8/62 = 12.9% vs run 1 0/100. E233 invite: 0/22 accounts.
 - Verdict: E191 KEEP, E233 KILL, E279 PENDING (read 11-11).
 - Next time: before building a new surface, grep for dead ends on the action that already makes accounts. Four grids answered a heart with an alert.
-
-## 2026-10-23
-- Tried: E247 issue 07 run 1 (T1, veto expired; the 10-22 run MISSED at preflight). Re-dry first.
-- Before → after: 10-21 dry 202 → 10-23 dry 237 (+35, trips my >30 stop-and-ask). The 35 classified: 33 signup-optin, 33 distinct IPs, ≤2/10 min = two days of normal opt-ins. Run 1 sent 100/100, 0 failed, cursor = prediction. Tail 137 → run 2 defers 37.
-- Verdict: E247 PENDING (10-29); E254 INCONCLUSIVE (tail-count leg MET, reach leg waits on runs 2–3).
-- Next time: write a gate in per-day units ("> 2× trailing daily opt-ins × days since the dry"). A fixed +30 assumes the send keeps its date.
-
-## 2026-10-21
-- Tried: E254, the issue-07 pre-send check (T0, paper + DSN counter). Dry run + resume dry run on today's list, a DSN read since 10-19, and the invite subject added to `CAMPAIGN_SUBJECTS` (guard test was 1/3 red on main).
-- Before → after: 10-20 plan was "100 + resume 90". 10-21: 202 recipients (+12 in a day), tail 102, so run 2 itself defers 2 and Thursday needs 3 runs. The 1 hard DSN since 10-19 (5.7.1) was invite-01, filed 'other'; its hash was already excluded. 0 new hashes.
-- Verdict: PENDING (read 2026-10-23: 100% reached, 0 dupes, last run deferred 0).
-- Next time: at ~12 opt-ins/day the list passes 200 weekly. Re-dry the tail the day before every send; the run count is a function of the list, not of last week's plan.
-
-## 2026-10-19
-- Tried: E240, the inbox-placement check on the cohorts that showed 0 sessions (T0). DSN counter now decodes encoded subjects (the weekly subject has an em dash, so all 13 weekly DSNs had read as "other"). Added `newsletter-cohort-diff.ts`, `--weekly --seed` (ships inert, Q31), and 10 bounce hashes added to the exclusion list.
-- Before → after: run 2's "30 sessions" had 6 engaged. 20 came in the send hour and 7 came from IE at one hit per link: a link-scanner pattern. Cohorts: Gmail 82/96 in the old cohort vs 25/53 in run 2, 'other' domains 5 vs 17, hard DSNs 3.1% vs 13.2%. The only receiver verdict read spf=pass, dkim=none.
-- Verdict: PENDING (read 2026-10-29 after issue 07).
-- Next time: before comparing cohorts on sessions, split engaged from non-engaged and by hour. A cohort with more corporate domains "clicks" through link scanners.
-
-## 2026-10-18
-- Tried: E233 invite-01 sender (T1, PR #328, queued). It links to the sign-up, not `createPasswordToken('invite')`: reset-password POST needs a `users` row, and these readers have none. Graded E184 / E118 / E205.
-- Before → after: the dispatch said "181 subscribers without accounts". The DB has 22 (159 of 181 have accounts). E184: issue 05 had 0 tagged sessions (<8), 1 unsubscribe. E118: 5/14 off-home = 35.7%. E205: 153/153 reached, 0 dupes.
-- Verdict: E205 KEEP; E118 KILL; E184 EXTEND → issue 07 (≥8 engaged sessions, read 10-29); E233 PENDING (read 10-26).
-- Next time: count the population a send reaches before quoting it. Also check that the redemption path accepts that population: an invite token is only as good as the route that consumes it.
 
