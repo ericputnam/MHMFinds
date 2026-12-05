@@ -21,6 +21,12 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-05 — E471 jackets-coats-cc (new title-only `outerwear` theme, 292 cards)
+- Tried: `/games/sims-4/jackets-coats-cc/` on a new `outerwear` theme, title-only from its first row (`lib/outerwearThemeRules.ts`): accepted jacket 152, coat 76, cardigan 61, puffer 12, blazer 10, parka 1, overcoat 1; vetoed phrases 'coat dress' 3, 'blazer dress' 1, 'jacket dress' 1; rejected sweater 111, knit 46, fur 28, hoodie 25, trench 22, vest 20. Retag add 293 / strip 0 / no-op 10 (ledger 9ff0ca7b). Inbound: tops-cc, winter-cc, male-clothes; four legacy guides in the E433 box (`/sims-4-jacket-cc/` pinned, was tops-cc).
+- Before → after: theme 0 → 293 rows (292 SFW Sims 4); top 30 hand-read 30/30; the four guides 1,074 landings/28d 11-07→12-04 (85% Pinterest); page 0 → read 12-19 / 01-02.
+- Verdict: MORE DATA (keep if page ≥107 landings/28d and legacy guides ≥85% of 1,074).
+- Next time: veto a *phrase* (stripped before the whole-word test) rather than a word — "Fur Coat and Dress" stays in while "Coat Dress" drops; a `dress` veto word would have lost 5 real coats. `sweater` (111 rows, 711 legacy landings/28d) is the next un-paged pool. "Puffer Jackets" is typed `furniture` — off-type rows surface in every theme ADD list; read the contentType column too.
+
 ## 2026-12-03 — E459 pajamas-cc (new title-only theme, 93 cards, PR #614 a6f7011d)
 Tried: new `pajamas` theme, title-only from its first row (`lib/pajamasThemeRules.ts`): accepted pajama/pyjama/pj 67, nightgown/nightdress/nightie 7, sleepwear/nightwear 15, loungewear 8; rejected onesie 13, robe 5, slipper 22, sleep 21, cozy 147, gown 54. 95 rows tagged, add 95 / strip 0 (ledger f9b2c1ab).
 Before → after: theme 0 → 95 rows (93 SFW Sims 4); top 30 hand-read 30/30; guide 1,054 landings/28d (84% Pinterest); page 0 → read 12-10 / 12-17. Verdict: MORE DATA.
@@ -43,43 +49,3 @@ Next time: when a set of mods exists only under a contentType, a brand-new title
 - Before → after: Atino00 NULL 4 → 0, wrong-type 1 → 0 (a wall portrait in `hair` from "Dark Hair").
 - Verdict: MORE DATA (read 11-11 with E327's 3 new rows).
 - Next time: the submission resolver reads two-word phrases ("Dark Hair") as a type. Check the next batch on approval, not 3 days later. Male body presets (392 impr, 34 clk) already sits at pos ~7 on the legacy article; a page would compete with it, not fill a gap.
-
-## 2026-10-31 — E307 christmas-cc (title-only theme, 262 cards)
-- Tried: 7th theme moved to title-only (`lib/christmasThemeRules.ts`), page `/games/sims-4/christmas-cc/`, PR #419 49cdb66 PASS.
-- Before → after: `christmas` 312 rows / 59.6% title-supported ("Beard N3", "FSP Family Portrait" at cards #3–#4) → 262 / 100%; 18 Christmas queries (≈43 impr, 0 clicks) landing on no browse page → a 262-card page, top 24 by downloads hand-read 24/24.
-- Verdict: MORE DATA — read 11-14 / 11-28.
-- Next time: the first dry run's STRIP list is where the missing word hides — "Christmassy Fireplace" was in it, which is how `christmas(?:sy)?` got into the pattern. A theme that already sits in `FACET_VALUES.themes` needs the halloween wiring (drop the keyword map, filter the AI-only tag at the merge), not the wedding "not in FACET_VALUES" guard. Rejections worth remembering: `elf` (Elf Bar Vape, 1,089 dl), `stocking` (hosiery, 0/24), `holly` (a name), `advent` (creator countdowns), bare `holiday` (holidays-cc territory).
-
-## 2026-10-30 (scheduled run) — E296 `/games/sims-4/gallery-poses/` (#411 908a2b1, T0)
-- Tried: a title-only `gallery-pose` theme (88 rows, dry run add 88 / strip 0 / no-op 3; rejections recorded: bare `gallery` 58 → a lot, bare `cas` 207 → UI mods); poses + body-presets link in; wedding-cc metaTitle gained "Browse" because `canonical-trailing-slash.test.ts` was red on main after #403.
-- Before → after: "gallery pose" family 12 clk / 227 impr at pos 6–9, 100% landing on the 902-row poses page → 88-card exact page live 11:37Z; read 11-13 / 11-27 at ≥12 clk with ≥50% landing on the new page, poses ≥33.
-- Verdict: MORE DATA. Q35 asks to retarget the legacy `/sims-4-gallery-poses/` 301 (50 of the 88 rows came from that one article).
-- Next time: a head-term page that absorbs a 301 from a narrower article inherits the narrow queries at a mediocre position — check redirected legacy slugs before adding a theme; they are both the evidence and the seed. Run `canonical-trailing-slash.test.ts` before opening the PR, not after.
-
-_Seeded 2026-09-22 from Nova's playbook: collection-page learnings moved here
-because collection pages are now Rowan's, not Nova's. Full originals in
-`archive/playbooks/nova-2026-09.md` and the live `playbooks/nova.md`._
-
-## 2026-10-30
-- Tried: landed #394 (E281, 20 poses pins, applied 20/20). E289 (T0): `/games/sims-4/wedding-cc/` on a new title-only `wedding` theme (`lib/weddingThemeRules.ts`; 6 words accepted, 10 rejected with counts), 118 rows applied, detector wired. Inbound from poses + jewelry-cc. Graded E256 KEEP.
-- Before → after: wedding theme 0 → 118 (top 24 hand-read 24/24 wedding); poses 922 → 902. Nearest page /goth-cc/ 98 sessions/7d (GA4 10-22→10-28); wedding queries ~170 impr/28d, no page.
-- Verdict: MORE DATA (read 2026-11-13).
-- Next time: on a brand-new theme, apply before generating covers. The covers test reads prod, so a page with 0 tagged rows cannot pass it.
-
-## 2026-10-23
-- Tried: E263 (T0, #363 55994c0; ledger 0d49439): Sage's 18 lots-grid non-lots (#359), all `residential`; 18 --ids pins, 12 retyped, 6 NULL. Graded E221 KEEP, E214 EXTEND, E90/E100/E109 KILL.
-- Before → after: lots top-48 off-type 16 → 6, none of the 18 left (the 6 are 5 wall rows + an EA pack); read-back 18/18; residential 566 → 548.
-- Verdict: MORE DATA (read 2026-11-04 with Sage's lots re-read).
-- Next time: `residential` has no writer and is 39.4% lot-titled; walls/doors/windows posts alone put ≥71 rows there. Clearing a top-N layer just lets the next layer of the same class move up. Fix the class, don't chase the grid.
-
-## 2026-10-21
-- Tried: E256 (T0, #355 a600e55; apply ledger 2b7b414): read all 150 body-preset rows; 57 were nose/eye presets from the backfill's CAS hint regex. Rule moved to lib/bodyPresetRules.ts + 74 --ids pins (incl. nose post, furniture top-30, swimsuit post). Graded E207 KEEP.
-- Before → after: body-preset 150 → 93, face titles 57 → 0 (top 24 2 → 0); nose post 7 → 0; furniture top-30 off-facet 4 → 0; copy 130+ → 90+. E207 eyes/makeup/makeup-cc/eyes-cc top 24 0/0/0/0, 73/73.
-- Verdict: MORE DATA (read 2026-10-28).
-- Next time: a one-off backfill is a writer too. When a facet has no detector path (body-preset), find the script that filled it before blaming the rows. And collection grids are static at build, so curl after the next build, not right after apply.
-
-## 2026-10-20
-- Tried: E249 — 7 `--ids` pins on /sims-4-cc-furniture/ (T0, #349 258034c; apply ledger 8e74b63); graded E200 KEEP and E242 KEEP (flip leg).
-- Before → after: post disagreement 7/24 → 0/17; catalog 274/4,885 → 267/4,878; 6 earlier pin sets all still at value (E235 32/32 … E186 80/80). E200 share 70.9% → 67.7% because 15 hand-verified untitled pins (E207/E235/E228) entered the denominator — a miss on the rule, not on junk (untitled unpinned 3/266, all real).
-- Verdict: KEEP (read E249 2026-10-27).
-- Next time: a "title-supported share" rule must exclude hand-pinned rows from its denominator, or every verified pin lowers the score it was meant to raise; and join `gh pr view` to the merge with `&&`, not `;` (`--delete-branch` exits 1 while `main` is held elsewhere — `state` was MERGED).
