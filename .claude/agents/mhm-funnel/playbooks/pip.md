@@ -22,8 +22,8 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
-## 2026-12-05 — E469 holiday starter group in the E455 strip (66 guides → 8 untreated starter guides)
-- Tried: (T0) second link group "New to Sims 4 this holiday? Start here" inside the E455 strip, Dec 5 → Jan 15 via `holidayStarterActive()` (lib/seasonalHub.ts, not a SEASONAL_HUBS entry); 8 targets none of the 66 guides linked: /best-sims-4-mods/, /sims-4-mods-for-realistic-relationships/, /sims-4-cc-creators/, /sims-4-cc-clothes/, /sims-4-furniture-cc/, /sims-4-sliders/, /sims-4-traits/, /sims-4-tray-importer/. Then IndexNow `--paths` on the 8 + the 66.
+## 2026-12-05 — E469 holiday starter group in the E455 strip (63 guides → 8 untreated starter guides; 3 E412 control paths dropped from the E455 list)
+- Tried: (T0) second link group "New to Sims 4 this holiday? Start here" inside the E455 strip, Dec 5 → Jan 15 via `holidayStarterActive()` (lib/seasonalHub.ts, not a SEASONAL_HUBS entry); 8 targets none of the 66 guides linked: /best-sims-4-mods/, /sims-4-mods-for-realistic-relationships/, /sims-4-cc-creators/, /sims-4-cc-clothes/, /sims-4-furniture-cc/, /sims-4-sliders/, /sims-4-traits/, /sims-4-tray-importer/. Then IndexNow `--paths` on the 8 + the 63.
 - Before: search landings on the 8 = 758/14d (11-20→12-03) vs 3,438 on the same days of 2025; Bing by month on /best-sims-4-mods 1,831 (Jan) → 78 (Nov) with the page 200 throughout. Read 12-19: keep ≥1,100/14d, kill <758.
 - Learned: the holiday-week lift (Dec 15–31 2025) landed on the "first guides a new player opens" set (×1.5–1.96), not on the Christmas CC pages, and Bing has decayed those pages all year — the second seasonal lever is new-player demand, not more Christmas links. Short video stays at zero sessions: no operator TikTok/YT/IG account exists and no "approve social" has ever been given.
 - Next time: a seasonal window that crosses New Year needs `from > to` handling — the SEASONAL_HUBS key compare (from ≤ key ≤ to) silently returns false for every January day.
