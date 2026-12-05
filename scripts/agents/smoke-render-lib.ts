@@ -130,6 +130,54 @@ export function runBudgetFromEnv(raw: string | undefined): number {
   return Number.isFinite(n) && n > 0 ? Math.min(n, SMOKE_RUN_BUDGET_MS) : SMOKE_RUN_BUDGET_MS;
 }
 
+/**
+ * E464 (2026-12-05): host-sleep detection inside smoke-render. The operator laptop idle-sleeps ~15 min per cycle with
+ * 40–90 s dark wakes (`pmset -g log`). deploy-verify's capped_wait already stops counting slept seconds against its
+ * 600 s cap (E439), but smoke-render's own page and run budgets were measured on Date.now(), so sleep spent them:
+ * 12-05 the morning smoke ran 06:51:48 → 07:08:48, 993 s of it asleep (Sleep 06:52:12, wake 07:08:48). The first
+ * render was "abandoned at its 90000 ms page budget" and the other 14 targets were "not rendered: run budget spent"
+ * after ~27 s awake. Morning checks 12-03, 12-04 and 12-05 were all INCONCLUSIVE this way, and so were 5 of 10
+ * after-merge verifies on 12-03 (408–958 s asleep).
+ *
+ * The SleepClock is a 1 s heartbeat, the same rule as capped_wait: a beat gap longer than HOST_SLEEP_GAP_MS counts as
+ * asleep minus one beat. It works whichever clock libuv's timers follow. On wake, the render's deadline timer may
+ * fire before the heartbeat does, so sleptBetween() also counts the gap that is still open at `now`.
+ * Uses: (1) the run budget counts only awake time; (2) a render the host slept through is re-rendered once on the
+ * awake host; (3) a failure from a render that slept again is HOST-SLEPT (inconclusive), unless the server itself
+ * answered a non-200. A render interrupted by sleep cannot show that the site is broken.
+ */
+export const HOST_SLEEP_BEAT_MS = 1_000;
+export const HOST_SLEEP_GAP_MS = 5_000;
+export const HOST_SLEPT_LABEL = 'HOST-SLEPT';
+/** Awake budgets must still end: past this much WALL time since the loop began, no new render starts. A host that
+ *  dark-wakes ~45 s per ~16 min cycle would otherwise stretch a 420 s awake budget over hours of the morning run. */
+export const SMOKE_WALL_CAP_MS = 1_800_000;
+/** The elapsed figure the run budget is charged with: awake time, or "spent" (Infinity) once the wall cap is passed. */
+export function budgetElapsed(awakeMs: number, wallMs: number, wallCapMs: number = SMOKE_WALL_CAP_MS): number {
+  return wallMs > wallCapMs ? Number.POSITIVE_INFINITY : awakeMs;
+}
+export interface SleepGap { from: number; to: number; }
+export class SleepClock {
+  readonly gaps: SleepGap[] = [];
+  private last: number;
+  constructor(now: number) { this.last = now; }
+  /** Record a heartbeat at wall time `now` (ms). */
+  beat(now: number): void {
+    if (now - this.last > HOST_SLEEP_GAP_MS) this.gaps.push({ from: this.last + HOST_SLEEP_BEAT_MS, to: now });
+    this.last = now;
+  }
+  /** Milliseconds asleep inside [t0, t1], counting a gap still open at `now` (no beat since the host woke). */
+  sleptBetween(t0: number, t1: number, now: number = t1): number {
+    const all = [...this.gaps];
+    if (now - this.last > HOST_SLEEP_GAP_MS) all.push({ from: this.last + HOST_SLEEP_BEAT_MS, to: now });
+    let ms = 0;
+    for (const g of all) ms += Math.max(0, Math.min(g.to, t1) - Math.max(g.from, t0));
+    return ms;
+  }
+  /** Awake milliseconds since `t0` (wall elapsed minus sleep), for budgets that must not be spent by sleep. */
+  awakeSince(t0: number, now: number): number { return Math.max(0, now - t0 - this.sleptBetween(t0, now, now)); }
+}
+
 export interface ControlSample { url: string; status: number | null; ms: number; }
 export interface NetworkGrade { ok: boolean; passed: number; total: number; why: string; samples: ControlSample[]; }
 
@@ -260,7 +308,7 @@ export interface Classification { verdict: Verdict; why: string; }
  * 200 — is could-not-run (→ inconclusive) UNLESS the network control passed and a direct fetch of the same URL
  * also got no response / a non-200: then the site, not the network, is what is not answering.
  */
-export function classifyRender(f: RenderFacts, ctx: { networkOk: boolean; probe?: ProbeSample | null; targetExists?: TargetExistence }): Classification {
+export function classifyRender(f: RenderFacts, ctx: { networkOk: boolean; probe?: ProbeSample | null; targetExists?: TargetExistence; hostSleptMs?: number }): Classification {
   if (!f.failures.length) return { verdict: 'pass', why: '' };
   // E463: a 404 on a DATA-CHOSEN target (a mod id read from the cached sitemap) is evidence about the site only
   // if the mod is confirmed to still exist from an uncached source. Gone or unconfirmable → never a rollback.
@@ -268,6 +316,18 @@ export function classifyRender(f: RenderFacts, ctx: { networkOk: boolean; probe?
     return { verdict: 'inconclusive', why: ctx.targetExists === 'gone'
       ? 'HTTP 404, but the API confirms this mod no longer exists (deleted after the cached sitemap was built) — stale probe target, not a site verdict'
       : 'HTTP 404, and the mod could not be confirmed to exist from an uncached source — unknown, not a site verdict' };
+  }
+  // E464: the host slept during the render that produced these failures (re-rendered once already, slept again).
+  // Missing anchors, short text, page errors and timeouts from a frozen renderer say nothing about the site. Only
+  // the server's own answer counts: a non-200 status Chromium received, or a direct fetch (taken awake, network
+  // control passing) that got no 200.
+  if (ctx.hostSleptMs && ctx.hostSleptMs > 0) {
+    if (typeof f.status === 'number' && f.status !== 200) return { verdict: 'fail', why: `HTTP ${f.status} (answered by the server; the host slept ${Math.round(ctx.hostSleptMs / 1000)} s during the render)` };
+    const p = ctx.probe;
+    if (navigationFailed(f) && ctx.networkOk && p && p.status !== 200) {
+      return { verdict: 'fail', why: `no response in Chromium and a direct fetch got ${p.status === null ? 'no response' : `HTTP ${p.status}`} in ${p.ms} ms while the network control passed` };
+    }
+    return { verdict: 'inconclusive', why: `${HOST_SLEPT_LABEL}: the host was asleep ${Math.round(ctx.hostSleptMs / 1000)} s during this render (its one awake re-render slept too or had no budget) — could not run, not a site verdict` };
   }
   const positive: string[] = [];
   if (typeof f.status === 'number' && f.status !== 200) positive.push(`HTTP ${f.status}`);

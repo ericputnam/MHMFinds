@@ -3676,6 +3676,35 @@ pushes), 0 rollbacks, 5xx = 0 on every verify.
   Tier 2. Q43 and the 11-19 carry-overs remain.
 
 
+### 2026-12-03 — rotated from CLAUDE.md
+
+(9 PRs #608–#617, 2 production DB applies, 0 rollbacks; breaker yellow)
+
+- **A guard that fires on files it does not own is never "a test for what you touched".**
+  `template-lastmod-git-guard` was merged red a fourth time (#609 changed `app/page.tsx` without
+  bumping `APP_LASTMOD`; #615 fixed it). The 12-01 entry said to run the full `npx vitest run`,
+  but `.claude/agents/mhm-funnel/autonomy.md` step 2 still lists one file. A rule that lives only
+  here never reaches the protocol the agents follow, so change the protocol.
+- **Smoke confirms its target exists (uncached, nonce) before a 404 counts** (#608); this closes
+  the 12-01 false rollback.
+- **A wall-clock budget on the operator laptop measures sleep, not the site.** 5 of 10 verifies
+  were INCONCLUSIVE or SUPERSEDED: the host slept 408–958 s mid-smoke, so one stuck navigation used
+  up the run budget and every later target read "not rendered". A hand smoke passed 15/15, and no
+  false rollback fired. A run of INCONCLUSIVEs is a host problem until suspend is detected.
+- **Decompose RPM before blaming a deploy** (E462): RPM = imp/session × CPM. On 12-01 imp/session
+  was flat and CPM fell 8.9% on Cyber Monday, before any merge. That matched 2025's reset, and
+  untouched pages fell more than treated ones. A deploy moves imp/session; the market moves CPM.
+- **A 301 moves the URL, not its internal links** (E458). After the 10-06 `blog.*` → apex split,
+  Google landings on `/sims-4-hospital-lots/` fell 181 → 8 per 28 d while Bing held, and the page
+  had two referrers. Check a 301'd page's inbound links before blaming demand.
+- **Fix attribution at ingest; a backfill is not a fix** (#611). The scraper skips Patreon, so 102
+  new rows had `author = NULL`. Ingest and backfill now share one lookup. It aborts on a 429, a
+  blanket 401/403, or >10% unreachable; a single 403 is a patron-only post and skips that row only.
+- **Tier is what the change is, not how safe it looks:** #609, an on-site A/B (Tier 1), merged as
+  Tier 0 on a Tier-0-only day.
+- **Still open:** autonomy.md step 2, smoke host-suspend detection, the loop missing 3 of 7
+  mornings, the Mediavine token (12-29), the CLI login expiry, Q52/Q53.
+
 
 ## Recent UI/UX Enhancements
 

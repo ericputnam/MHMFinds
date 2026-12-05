@@ -95,12 +95,12 @@ describe('a page abandoned at its budget is could-not-run, never a rollback verd
 describe('smoke-render.ts wiring (E439, source scan, comments stripped)', () => {
   it('every render runs inside withDeadline with a page budget', () => {
     expect(smoke).toMatch(/withDeadline\(renderOnce\(t, o, seen\), budgetMs,/);
-    expect(smoke).toMatch(/render\(t, FIRST_RENDER, budget\)/);
-    expect(smoke).toMatch(/render\(t, RETRY_RENDER, retryBudget\)/);
+    expect(smoke).toMatch(/renderAwake\(t, FIRST_RENDER, budget, PAGE_BUDGET_MS\.first\)/);
+    expect(smoke).toMatch(/renderAwake\(t, RETRY_RENDER, retryBudget, PAGE_BUDGET_MS\.retry\)/);
   });
 
   it('the loop stops starting renders when the run budget is spent, and those targets are inconclusive, never probed', () => {
-    expect(smoke).toMatch(/nextRenderBudget\(Date\.now\(\) - loopT0, PAGE_BUDGET_MS\.first, RUN_BUDGET_MS\)/);
+    expect(smoke).toMatch(/nextRenderBudget\(awakeElapsed\(\), PAGE_BUDGET_MS\.first, RUN_BUDGET_MS\)/); // E464: awake time
     expect(smoke).toMatch(/notRendered: true/);
     expect(smoke).toMatch(/if \(r\.notRendered\) \{ r\.verdict = 'inconclusive'/);
   });
