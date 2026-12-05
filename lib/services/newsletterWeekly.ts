@@ -329,8 +329,8 @@ const ASKS: [IssueAsk, IssueAsk] = [
     ctaUrl: `${SITE}/sign-in/`,
   },
   {
-    title: 'Skip the download countdown',
-    body: 'Patrons at $3 or more connect Patreon on any download page and the 10-second wait disappears.',
+    title: 'Want to skip the wait when you click download?',
+    body: 'Become a patron for $3 or more a month and connect Patreon on any download page. Your downloads start right away, with no 10-second wait.',
     ctaLabel: 'Become a patron',
     ctaUrl: 'https://www.patreon.com/musthavemods',
   },
@@ -632,6 +632,13 @@ export interface WeeklySendOptions {
    * and to new signups (they sort after every existing cursor).
    */
   resumeAfter?: string;
+  /**
+   * A hand-built issue (e.g. a seasonal one from `newsletterSpecialIssues.ts`)
+   * sent through this same path instead of the DB-built biweekly issue. Same
+   * recipients, exclusions, unsubscribe list, hard cap, resume cursor and ledger;
+   * only the content and the `campaign` (ledger kind + utm tag) differ.
+   */
+  special?: { campaign: string; issue: IssueData };
 }
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
@@ -658,7 +665,9 @@ export async function sendWeeklyNewsletter(opts: WeeklySendOptions = {}): Promis
 
   const resumeFrom = opts.resumeAfter ? parseResumeCursor(opts.resumeAfter) : null;
   const prisma: WeeklySendPrisma = opts.prisma ?? (await import('../prisma')).prisma;
-  const issue = await buildWeeklyIssueData(createPrismaDataSource(prisma), { now: opts.now });
+  const issue = opts.special
+    ? opts.special.issue
+    : await buildWeeklyIssueData(createPrismaDataSource(prisma), { now: opts.now });
 
   // Stable order (oldest first, id tie-break) so the hard cap defers a well-defined
   // tail and `resumeCursor` can name where it starts. Before E205 there was no
@@ -687,7 +696,7 @@ export async function sendWeeklyNewsletter(opts: WeeklySendOptions = {}): Promis
   const { kept: recipients, excluded } = partitionExcluded(allEmails);
   const scriptedExcludedCount = excluded.filter(isScriptedRecipient).length;
 
-  const campaign = `weekly-issue-${pad2(issue.number)}`;
+  const campaign = opts.special?.campaign ?? `weekly-issue-${pad2(issue.number)}`;
   const kind = campaign;
 
   if (!recipients.length) {
