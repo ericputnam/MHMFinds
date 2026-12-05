@@ -534,7 +534,8 @@ export const SIMS4_COLLECTIONS: CollectionDefinition[] = [
     // Sage, 2026-11-07 (E369: female-clothes -> facial-hair-cc; the old target keeps enough inbound).
     // 2026-11-09 (E382): 'shoes-cc' → 'hats-cc' (shoes-cc keeps female-clothes + heels-cc).
     // 2026-11-11 (E389): 'facial-hair-cc' → 'bottoms-cc' (facial-hair-cc keeps hair-cc + eyebrows-cc).
-    related: ['bottoms-cc', 'hats-cc', 'clothes-cc'],
+    // 2026-12-05 (E471): 'bottoms-cc' → 'jackets-coats-cc' (bottoms-cc keeps 3).
+    related: ['jackets-coats-cc', 'hats-cc', 'clothes-cc'],
     // No blogUrl: /sims-4-male-clothes-cc/ 301s here (2026-07-03).
   },
   {
@@ -686,7 +687,8 @@ export const SIMS4_COLLECTIONS: CollectionDefinition[] = [
       'Tops are where a Sim\'s outfit starts. The base game gives you plenty of them, but most are plain tees and button-ups in a few prints. Tops CC adds the rest: oversized graphic tees, chunky knits, cropped cardigans, corsets, blazers, and jackets that look like real outerwear.\n\nThis page is only tops: 855 of them, sorted by downloads. We read every row before it went live. About one in five of the old listings were not tops at all. They were pants, hairstyles, dresses, full outfits, shoes and even furniture, and we moved them out. So every card here goes in the top slot, or is a set that includes one. Jackets, coats and blazers are the biggest group with about 190. There are around 130 shirts and tees, about 120 sweaters, knits and cardigans, and smaller runs of hoodies, crop tops and corsets.\n\nAbout 260 pieces are tagged for female Sims and about 130 for male Sims. More than half have no gender tag at all. Untagged pieces never show up on the gendered clothes pages, so this is the only grid where you will find them. McLayneSims, Camuflaje, Gorilla Gorilla Gorilla, backtrackcc, Belaloallure, Trillyke and Garfiel made the most of them.\n\nOne practical note. Tops are the clothes most likely to clash with what is below them. A tucked shirt needs high-waisted bottoms that were built for it, and long jackets can clip through a full skirt. Check the creator\'s preview pictures before you install a big set.\n\nEverything in this grid is Sims 4 only and filtered to SFW. Sort by downloads for the tops everyone already uses, or scroll for the single releases the big roundups miss.',
     filter: { contentType: 'tops' },
     expectedCount: 855, // prod count 2026-11-13, after the E399 pins (was 1,083)
-    related: ['bottoms-cc', 'male-clothes', 'clothes-cc'],
+    // 2026-12-05 (E471): 'male-clothes' → 'jackets-coats-cc' (male-clothes keeps 6 via the new page).
+    related: ['bottoms-cc', 'jackets-coats-cc', 'clothes-cc'],
     // Differentiated pair: the legacy listicles keep the editorial intent;
     // this page owns browse intent. All five articles are live (HTTP 200,
     // verified 2026-11-13) and are not in vercel.json.
@@ -1951,7 +1953,8 @@ export const SIMS4_COLLECTIONS: CollectionDefinition[] = [
       themesAny: ['winter'],
     },
     expectedCount: 168,
-    related: ['christmas-cc', 'holidays-cc', 'shoes-cc'],
+    // 2026-12-05 (E471): 'holidays-cc' → 'jackets-coats-cc' (holidays-cc keeps 2).
+    related: ['christmas-cc', 'jackets-coats-cc', 'shoes-cc'],
     // Differentiated pair: the legacy listicle keeps the editorial "best
     // winter clothes" intent (1,076 landing sessions 11-03→11-30, mostly
     // Pinterest), this page owns browse/filter intent.
@@ -1999,6 +2002,57 @@ export const SIMS4_COLLECTIONS: CollectionDefinition[] = [
     // /sims-4-pajamas-cc/ is live (HTTP 200, verified 2026-12-03) and is not
     // in vercel.json.
     blogUrl: '/sims-4-pajamas-cc/',
+  },
+  {
+    // Rowan, 2026-12-05 (E471, Tier 0 — registry entry in the existing
+    // pattern; B3 December pages). Four legacy guides pull the traffic and no
+    // catalog page answers the browse intent: GA4 landing sessions 11-07→12-04
+    // 2026 were /sims-4-leather-jacket-cc/ 466, /sims-4-jacket-cc/ 335,
+    // /sims-4-cardigan-cc/ 159, /sims-4-trench-coat-cc/ 114 = 1,074
+    // (Pinterest 908, Bing 54, Google 44); Dec 2025 the same four drew ~1,412.
+    // GSC 11-05→12-02: "sims 4 cardigan cc" 11 impr at 6.7, "sims 4 trench
+    // coat cc" 7 at 12.9 (1 click), jacket family ~30 impr at 5–10, every
+    // landing a legacy guide. The pieces sat under tops (236), full-body
+    // (45), dresses, bottoms and one furniture row — `jacket` / `coat` /
+    // `cardigan` were contentType keywords only. The `outerwear` theme is
+    // NEW and TITLE-ONLY from its first row (lib/outerwearThemeRules.ts,
+    // keyword counts, vetoes and rejections in its comment; not in
+    // FACET_VALUES.themes): 293 rows tagged on 2026-12-05 (ledger row the
+    // same hour), 0 stripped, every ADD row read, top 30 by downloads
+    // hand-read 30/30.
+    // Inbound: tops-cc (from male-clothes, which keeps 6 via this page's
+    // related), winter-cc (from holidays-cc, keeps 2) and male-clothes
+    // (from bottoms-cc, keeps 3).
+    slug: 'jackets-coats-cc',
+    game: 'Sims 4',
+    gameSlug: 'sims-4',
+    title: 'Jackets & Coats CC',
+    heading: 'Sims 4 Jackets & Coats CC',
+    metaTitle: 'Sims 4 Jackets & Coats CC Finder — Browse 290+ Leather Jackets, Puffers, Trench Coats & Cardigans | MustHaveMods',
+    metaDescription:
+      'Browse 290+ Sims 4 jacket and coat CC finds in one grid: leather and biker jackets, puffer and down jackets, trench coats, fur coats, cardigans and blazers for every age, sorted by downloads.',
+    tagline: 'Leather jackets, puffers, trench coats, fur coats, cardigans and blazers',
+    intro:
+      "Outerwear is the gap in the Sims 4 wardrobe. The base game gives every Sim the same handful of hoodies and one sad windbreaker, and the Cold Weather outfit slot usually ends up as a copy of Everyday with a scarf. Jacket and coat CC is how players fix that: a cropped leather jacket for the biker storyline, a long puffer for Mt. Komorebi, a camel trench for the Sim who runs the fashion label.\n\nThis collection is every jacket, coat, cardigan, blazer and puffer in our catalog in one grid: 290-odd mods, sorted by downloads, and each one says so in its own title. That rule is deliberate. The old roundups shared one description across dozens of mods, so a page built on descriptions fills with unrelated finds; this page only trusts the creator's own words. A coat dress, a blazer dress and a jacket dress are dresses, so they stay out; a fur coat sold with a dress is a coat, so it stays in. Hoodies and sweaters are knitwear and live on the Tops page.\n\nThe shelf splits four ways. Jackets lead, and they are most of the page: padded and down jackets, leather and biker jackets in both alpha and Maxis Match, bomber, varsity, denim and sukajan jackets, and the branded puffers from The North Face, Moncler and Nike recolors. Then coats: short wool coats, long trench coats, shearling and fur coats, and a few overcoats for suit Sims. Cardigans are the third shelf, from short cropped knits to maxi cardigans and the dress-and-cardigan sets, with toddler and male cardigans mixed in. Blazers close it out, including a couple of jacket-and-pants suit sets.\n\nTwo practical notes. Many of these jackets are accessory items, not tops, so they layer over whatever shirt your Sim already wears; look for ACC or accessory in the title and find them under gloves or bracelets in Create a Sim. And a set that lists a jacket with pants or a top usually ships as separate packages, so check the creator page for the matching piece before you install one half.\n\nEverything in this grid is Sims 4 only, filtered to SFW, and checked for a working download link. Sort by downloads for the jackets people already run, or scroll for the single-coat finds the big roundups never reach.",
+    filter: {
+      // 292 SFW Sims 4 mods on the `outerwear` theme, verified against
+      // production 2026-12-05 *after* the same-PR title-only tagging (293
+      // tagged; one row is Sims 4 NSFW and is filtered out here).
+      themesAny: ['outerwear'],
+    },
+    expectedCount: 292,
+    // tops-cc 2 → 3, winter-cc 3 → 4, male-clothes 5 → 6 inbound.
+    related: ['tops-cc', 'winter-cc', 'male-clothes'],
+    // Differentiated pair: the legacy listicles keep the editorial "best
+    // jacket cc" intent (1,074 landing sessions 11-07→12-04, mostly
+    // Pinterest), this page owns browse/filter intent. All four are live
+    // (HTTP 200, verified 2026-12-05) and none is in vercel.json.
+    blogUrl: '/sims-4-jacket-cc/',
+    guides: [
+      { href: '/sims-4-leather-jacket-cc/', label: 'Sims 4 leather jacket CC' },
+      { href: '/sims-4-trench-coat-cc/', label: 'Sims 4 trench coat CC' },
+      { href: '/sims-4-cardigan-cc/', label: 'Sims 4 cardigan CC' },
+    ],
   },
   {
     // Rowan, 2026-11-01 (E316, Tier 0 — registry entry in the existing

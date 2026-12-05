@@ -3,7 +3,7 @@
  *
  * Cover thumbnails for the homepage "Browse Sims 4 CC by collection" cards.
  * Regenerate with:  npx tsx scripts/generate-collection-covers.ts
- * Generated on:     2026-12-03
+ * Generated on:     2026-12-05
  *
  * Each list is the top mods (by the collection page's own sort: downloads,
  * then newest; SFW only) that have an https thumbnail, preferring distinct
@@ -159,6 +159,11 @@ export const COLLECTION_COVERS: Record<string, string[]> = {
     "https://blog.musthavemods.com/wp-content/uploads/2025/09/w-920h-690-3784559.jpg",
     "https://images.surferseo.art/2c30e37f-7166-4b7d-a8f8-97cde43f7d72.png",
     "https://images.surferseo.art/371ce633-cb77-45e2-815a-add204ca5a94.jpeg",
+  ],
+  "jackets-coats-cc": [
+    "https://blog.musthavemods.com/wp-content/uploads/2024/11/0ee692b8-8520-4c5c-b38e-8aefb50526e8-1.png",
+    "https://blog.musthavemods.com/wp-content/uploads/2022/05/sims-4-male-jacket-cc.jpg",
+    "https://blog.musthavemods.com/wp-content/uploads/2025/06/cf51200b-3cb4-442f-8bc2-bfffd2532e71.jpg",
   ],
   "jewelry-cc": [
     "https://blog.musthavemods.com/wp-content/uploads/2024/12/57693e2c-5fda-4600-ba8f-2a819934c2d4-1.png",
