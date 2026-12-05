@@ -34,3 +34,27 @@ export function seasonalHubSlug(now: Date = new Date()): string | null {
   }
   return null;
 }
+
+/**
+ * E469 (Pip, 2026-12-05): the holiday "new to Sims 4" window. Not a hub —
+ * it is not in SEASONAL_HUBS — but a date range the guide strip
+ * (lib/seo/guideSeasonalStrip.ts) and the homepage row read.
+ *
+ * Why these dates: in GA4 the organic landings that grew most from Dec 1–14
+ * to Dec 15–31 2025 were the pages a new or returning player opens first —
+ * /best-sims-4-mods ×1.75, /sims-4-cc-2 ×1.96, /sims-4-pregnancy-mods ×1.9,
+ * /sims-4-traits ×1.58, /sims-4-tray-importer ×1.52 — and January 2026 was
+ * the year's peak for that set on Bing (/best-sims-4-mods 1,831 Bing
+ * landings in Jan vs 1,415 in Dec). The window therefore runs past New Year
+ * and ends Jan 15, inclusive, UTC. It wraps the year boundary.
+ */
+export const HOLIDAY_STARTER_WINDOW: SeasonalWindow = { slug: 'holiday-starter', from: [12, 5], to: [1, 15] };
+
+/** True while the holiday starter window is on (Dec 5 → Jan 15, inclusive, UTC). */
+export function holidayStarterActive(now: Date = new Date()): boolean {
+  const key = (now.getUTCMonth() + 1) * 100 + now.getUTCDate();
+  const from = HOLIDAY_STARTER_WINDOW.from[0] * 100 + HOLIDAY_STARTER_WINDOW.from[1];
+  const to = HOLIDAY_STARTER_WINDOW.to[0] * 100 + HOLIDAY_STARTER_WINDOW.to[1];
+  // from > to means the window crosses New Year.
+  return from <= to ? key >= from && key <= to : key >= from || key <= to;
+}

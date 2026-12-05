@@ -40,9 +40,52 @@
  * 922) and ≥ 624 (the 11-18→12-01 read); kill if < 624. Diagnostic:
  * GA4 pageReferrer on the targets ∈ treated set.
  */
-import { seasonalHubSlug } from '../seasonalHub';
+import { seasonalHubSlug, holidayStarterActive } from '../seasonalHub';
 
 export const E455_STRIP_CLASS = 'mhm-seasonal-strip';
+
+/**
+ * E469 (Pip, 2026-12-05): a second link group in the same strip while the
+ * holiday starter window is on (lib/seasonalHub.ts, Dec 5 → Jan 15): the
+ * guides a player who got the game, a new PC or a Steam-sale copy for
+ * Christmas opens first.
+ *
+ * Why: in 2025 these were the pages the holiday week lifted most, and Bing —
+ * the channel that sends them ≈85% of their search landings — has let every
+ * one of them slide through 2026 while the pages stayed 200. Search landings
+ * (bing+google+yahoo+duckduckgo) GA4 2026-11-20→12-03 vs the same days of
+ * 2025 (12-04→17): /best-sims-4-mods 30 vs 512 (Bing by month: Jan 1,831 →
+ * Nov 78), /sims-4-mods-for-realistic-relationships 221 vs 947 (Feb 2,218 →
+ * Nov 382), /sims-4-cc-creators 286 vs 668, /sims-4-sliders 12 vs 389,
+ * /sims-4-cc-clothes 4 vs 377, /sims-4-furniture-cc 18 vs 293,
+ * /sims-4-tray-importer 134 vs 127, /sims-4-traits 53 vs 125 — 758 vs 3,438
+ * on the set. None of the eight is linked from the 66 treated guides today.
+ * E433 is the precedent for the mechanism: linking the hubs from 95 guides
+ * took their Bing landings 1,150 → 3,812 per 13 days within a month.
+ *
+ * Every target is an untreated, 200-status apex guide (the test refuses a
+ * treated path, a seasonal target, a 301ed listicle, a renamed-post redirect
+ * source or a /games/ route), so no page ever links itself.
+ *
+ * Sizing: parity with the same days of 2025 is +2,680/14d ≈ +5,360/28d
+ * (≈4% of the 135,565/28d gap); an E433-class response ≈ +1,400–2,000/28d.
+ * Read on 2026-12-19 (GA4 12-05→12-18): keep if search landings on the 8
+ * ≥ 1,100 (+45%); kill if < 758 (the baseline). Diagnostic: GA4
+ * pageReferrer on the 8 ∈ SEASONAL_STRIP_GUIDES, and Bing site-wide as the
+ * control (−7.1% WoW on 12-05).
+ */
+export const HOLIDAY_STARTER_LINKS: readonly SeasonalStripLink[] = [
+  { href: '/best-sims-4-mods/', label: 'Best Sims 4 mods' },
+  { href: '/sims-4-mods-for-realistic-relationships/', label: 'Realistic relationship mods' },
+  { href: '/sims-4-cc-creators/', label: 'CC creators to follow' },
+  { href: '/sims-4-cc-clothes/', label: 'CC clothes' },
+  { href: '/sims-4-furniture-cc/', label: 'Furniture CC' },
+  { href: '/sims-4-sliders/', label: 'Sliders' },
+  { href: '/sims-4-traits/', label: 'Trait mods' },
+  { href: '/sims-4-tray-importer/', label: 'Tray Importer (how to install CC)' },
+];
+
+export const HOLIDAY_STARTER_HEADING = 'New to Sims 4 this holiday? Start here';
 
 export interface SeasonalStripLink {
   /** Apex path with trailing slash: a /games/sims-4/<slug>/ hub or a guide. */
@@ -137,16 +180,13 @@ export const SEASONAL_STRIP_GUIDES: readonly string[] = [
   '/sims-4-goth-makeup-cc/',
   '/sims-4-baddie-cc/',
   '/sims-4-cc-finds-for-november/',
-  '/sims-4-male-skin-details/',
   '/sims-4-infant-cc/',
   '/sims-4-jewelry-cc/',
-  '/sims-4-acne-cc/',
   '/sims-4-teen-mods/',
   '/sims-4-cc-patreon-clothes/',
   '/sims-4-cc/',
   '/sims-4-cc-finds-for-september-2026/',
   '/sims-4-cc-finds-for-march/',
-  '/sims-4-animations/',
   '/sims-4-drama-mods/',
   '/sims-4-body-presets/',
 ];
@@ -159,37 +199,61 @@ function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-/** The strip for `slug`, or null when the window has no list. */
-export function guideSeasonalStripHtml(slug: string): string | null {
-  const links = SEASONAL_STRIP_LINKS[slug];
-  const heading = SEASONAL_STRIP_HEADING[slug];
-  if (!links || links.length === 0 || !heading) return null;
-  const items = links
+function linkItems(links: readonly SeasonalStripLink[]): string {
+  return links
     .map(
       (l) =>
         `<li style="margin:.3em .6em .3em 0;display:inline-block;"><a href="${SITE_ORIGIN}${l.href}" style="font-weight:600;">${escapeHtml(l.label)}</a></li>`,
     )
     .join('');
+}
+
+/**
+ * The strip for `slug` (the seasonal group), plus the holiday starter group
+ * when `starter` is true (E469). Null when neither group has a list, so the
+ * caller stays a byte-for-byte no-op. `slug` may be null during the starter
+ * window's January tail, when no seasonal hub is on.
+ */
+export function guideSeasonalStripHtml(slug: string | null, starter = false): string | null {
+  const links = slug ? SEASONAL_STRIP_LINKS[slug] : undefined;
+  const heading = slug ? SEASONAL_STRIP_HEADING[slug] : undefined;
+  const seasonal = !!links && links.length > 0 && !!heading;
+  if (!seasonal && !starter) return null;
+  const groups: string[] = [];
+  if (seasonal) {
+    groups.push(
+      `<p style="margin:0 0 .5em;font-size:1.05em;font-weight:600;">${escapeHtml(heading as string)}</p>` +
+        `<ul style="margin:0;padding:0;list-style:none;">${linkItems(links as readonly SeasonalStripLink[])}</ul>`,
+    );
+  }
+  if (starter) {
+    groups.push(
+      `<p style="margin:${seasonal ? '1em' : '0'} 0 .5em;font-size:1.05em;font-weight:600;">${escapeHtml(HOLIDAY_STARTER_HEADING)}</p>` +
+        `<ul data-mhm-e469="holiday-starter" style="margin:0;padding:0;list-style:none;">${linkItems(HOLIDAY_STARTER_LINKS)}</ul>`,
+    );
+  }
+  const seasonAttr = seasonal ? ` data-mhm-e455="${slug}"` : '';
   return (
-    `<div class="${E455_STRIP_CLASS}" data-mhm-e455="${slug}" style="margin:2em 0;padding:1.25em 1.5em;border:1px solid rgba(236,72,153,.4);border-radius:12px;background:rgba(236,72,153,.06);">` +
-    `<p style="margin:0 0 .5em;font-size:1.05em;font-weight:600;">${escapeHtml(heading)}</p>` +
-    `<ul style="margin:0;padding:0;list-style:none;">${items}</ul>` +
+    `<div class="${E455_STRIP_CLASS}"${seasonAttr} style="margin:2em 0;padding:1.25em 1.5em;border:1px solid rgba(236,72,153,.4);border-radius:12px;background:rgba(236,72,153,.06);">` +
+    groups.join('') +
     '</div>'
   );
 }
 
 /**
  * Insert the in-season strip at the end of the entry content of a treated
- * guide. A no-op outside every seasonal window, for untreated paths, for
- * HTML without the Kadence entry-content marker, and for HTML that already
- * carries the strip. Edge-safe: no node imports.
+ * guide. A no-op outside every seasonal window (and the holiday starter
+ * window), for untreated paths, for HTML without the Kadence entry-content
+ * marker, and for HTML that already carries the strip. Edge-safe: no node
+ * imports.
  */
 export function applyGuideSeasonalStrip(pathname: string, html: string, now: Date = new Date()): string {
   const path = pathname.endsWith('/') ? pathname : `${pathname}/`;
   if (!TREATED.has(path)) return html;
   const slug = seasonalHubSlug(now);
-  if (!slug) return html;
-  const strip = guideSeasonalStripHtml(slug);
+  const starter = holidayStarterActive(now);
+  if (!slug && !starter) return html;
+  const strip = guideSeasonalStripHtml(slug, starter);
   if (!strip) return html;
   if (html.includes(E455_STRIP_CLASS)) return html;
   const end = html.indexOf(ENTRY_CONTENT_END);
