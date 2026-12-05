@@ -120,7 +120,8 @@ How the team applies it:
    cross-contaminated three of five PRs on 2026-09-02): `funnel/<agent>/<slug>`.
 2. Checks, all green: `npm run build`, `npm run type-check`,
    `npx vitest run __tests__/unit/sidebar-sticky-health.test.ts` (any change under
-   `app/`, `components/`, `middleware.ts`), the tests for what you touched,
+   `app/`, `components/`, `middleware.ts`), the FULL `npx vitest run` (guards
+   such as template-lastmod fire on files you did not touch; red 4× by 12-03),
    `npm run security:check-admin-auth` if `app/api/admin` changed,
    `bash -n` for shell scripts. **`type-check` is never optional, even for a
    "scripts-only" or "docs-only" PR**: `next build` on Vercel type-checks every

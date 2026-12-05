@@ -20,6 +20,11 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-05 — E464 smoke-render host-sleep detection (#618)
+- Tried: (T0) a 1 s heartbeat sleep clock in `smoke-render.ts`; page and run budgets count awake time only (30 min wall cap); a page caught by a wake gets one re-render; a run that slept is labelled HOST-SLEPT and never rolls back. Rotated the 12-03 CLAUDE.md section to the archive (60,208 → 58,041 B).
+- Before → after: morning-check smoke INCONCLUSIVE on 3/3 mornings 12-03→12-05 (12-05: 993 s asleep, 14 pages not rendered). This PR's own verify: host asleep 1,016 s, 1 page re-rendered, 15/15 PASS. Read 12-12: keep if ≤1 of 7 mornings INCONCLUSIVE and 0 false rollbacks.
+- Next time: measure the clock you are budgeting against before you set the budget — wall time on a laptop includes sleep.
+
 ## 2026-12-03 — E463 smoke probe target must exist
 - Tried: smoke-render's detail/interstitial target = first of ≤5 `/sitemap-mods.xml` ids that `GET /api/mods/<id>/?smoke=<nonce>` confirms exists; a 404 on it is re-checked at grading and is FAIL only if the mod is confirmed to exist — gone/unknown → inconclusive (T0).
 - Before → after: 12-01 false rollback (57 min, cached sitemap named deleted mod cmx5gl7…) → that id now grades `gone` live; 5/5 current ids `exists`. Test 9/11 red pre-fix.
