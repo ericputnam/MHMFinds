@@ -22,6 +22,12 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-05 — E469 holiday starter group in the E455 strip (66 guides → 8 untreated starter guides)
+- Tried: (T0) second link group "New to Sims 4 this holiday? Start here" inside the E455 strip, Dec 5 → Jan 15 via `holidayStarterActive()` (lib/seasonalHub.ts, not a SEASONAL_HUBS entry); 8 targets none of the 66 guides linked: /best-sims-4-mods/, /sims-4-mods-for-realistic-relationships/, /sims-4-cc-creators/, /sims-4-cc-clothes/, /sims-4-furniture-cc/, /sims-4-sliders/, /sims-4-traits/, /sims-4-tray-importer/. Then IndexNow `--paths` on the 8 + the 66.
+- Before: search landings on the 8 = 758/14d (11-20→12-03) vs 3,438 on the same days of 2025; Bing by month on /best-sims-4-mods 1,831 (Jan) → 78 (Nov) with the page 200 throughout. Read 12-19: keep ≥1,100/14d, kill <758.
+- Learned: the holiday-week lift (Dec 15–31 2025) landed on the "first guides a new player opens" set (×1.5–1.96), not on the Christmas CC pages, and Bing has decayed those pages all year — the second seasonal lever is new-player demand, not more Christmas links. Short video stays at zero sessions: no operator TikTok/YT/IG account exists and no "approve social" has ever been given.
+- Next time: a seasonal window that crosses New Year needs `from > to` handling — the SEASONAL_HUBS key compare (from ≤ key ≤ to) silently returns false for every January day.
+
 ## 2026-12-03 — E455 seasonal strip on the 66 top guides (proxy), E456 IndexNow push of the 24 override guides
 - Tried: (T0, #613) `lib/seo/guideSeasonalStrip.ts` wired in `middleware.ts` after E433: 10 Christmas/winter links at the end of every Sims 4 guide with ≥529 sessions/14d (66 paths, ≈66,650 sessions/14d). E456: `indexnow-submit.ts --apply --no-collections --cap 24 --paths=…` for the 24 E443/E444 URLs (12:59Z, 24 accepted) and the 66 treated guides (13:20Z, 66 accepted).
 - Before: seasonal targets 624 search landings/14d (bing 483, google 89, yahoo 52; 11-18→12-01) vs 922 on the same days of 2025. The 24 override guides: bing 609/14d. Read 12-17.
@@ -56,16 +62,4 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 - Verdict: MORE DATA (reads 11-14 / 11-16). Three gate attempts to merge one PR behind 9 sibling merges.
 - Next time: check `og:image` the day a new page type ships, with a per-registry test, not after the traffic arrives; 13 of 33 collections have ever been pinned and 8 of the top-10 by sessions have not (Q39).
 
-## 2026-10-30 (10-29 evening re-run)
-- Tried: E282 top-up #19 (T0, SD-10 floor; E274 leg; apply ledger on main 631ac76a): tool gate 0.51 d (7 ÷ 13.71 pinterest-14d) while the 10-29 scoreboard read 2.1 d on 27 rows — the poster shipped 50 pins in 24 h, so the morning buffer was gone by evening. 17 ranked rows 6×11-01, 6×11-02, 5×11-03, 6 dests 1/dest/date; the ranker found only 6 dests/52 ids ≥50 sess/7d (tattoos 588 + gshade 126 now writer-managed, dropped upstream). Post-apply 1.75 d still <2.0; a second pass was REFUSED by the tool (one --apply per UTC day), so the floor re-fires 10-31. E283: social draft batch 2026-10-29 (6 drafts, Tier 2 until 11-07). Graded E258 KEEP, E244 KEEP (tool, read 10-30; E251's keep-if now met: E209 + E244 graded with 0 hand pulls).
-- Before → after: runway 0.51 → 1.75 d after #19 (7 → 24 rows; bound hard_cap_21 then 1/dest/date). E258: treated 1,235 vs 1,184 (+4.3%) vs site −2.5%, post window +7.2% vs −0.1%, 5/9 dests up. E244: 1,099 vs 1,058 (+3.9%) vs site −2.5%, post window +8.3% vs −2.9%, 4/7 up. Lift record 3 of 6 ≥ site.
-- Verdict: E258 KEEP (lift); E244 KEEP (lift); E251 KEEP; E282 MORE DATA (read 11-06 by the tool)
-- Next time: a 1/dest/date cap with 6 live destinations caps a top-up at 6/day under the 7 allowed and the tool's "~2.04 d" target lands at 1.75 — when the ranker returns <7 dests, lower `--min-sessions` to 25 before the dry run, or the floor refills below the daily budget.
-
-## 2026-10-23
-- Tried: E258 top-up #17 (T0, SD-10 floor; E244 leg; apply ledger on main 801e7b5, artifacts #365 5c48da0 PASS): tool gate 1.31 d (15 ÷ 11.43 pinterest-14d) = scoreboard ≈1.3 d. 20 ranked rows 6×10-26 + 7×10-27/28 (ranker 10 dests/55 ids, 94 writer rows dropped upstream, 0 in tool); cross-run cap skipped 10-23..25 (E244). Same PR: `topup-grade.ts` default `--end` T−1 → T−2 (`defaultGradeEnd`, 2 tests red pre-fix). Graded E209 KILL (lift), E223 KEEP.
-- Before → after: runway 1.31 → 3.06 d (15 → 35 rows; bound seven_per_day_cap); SEO 51 → 86 (0/20 → 20/20); day-trace 10-24..28 = 7/7/7/7/7 all top-up. E209: 1,116 vs 1,133 (−1.5%) vs site +4.8% at end 10-21, but −4.1% vs +4.6% at end 10-22 — 2.6 pts from one provisional GA4 day; MCP spot check = tool exactly.
-- Verdict: E258 MORE DATA (read 10-30 by the tool); E209 KILL (lift); E223 KEEP. Lift record now 1 of 4 ≥ site.
-- Next time: a grader's default window is part of the rule — anchor it at the finalized day in code, or two reads of one ledger disagree by more than the effect being graded.
-
-_Entries 10-20 and 10-21 moved verbatim to `archive/playbook-pip-2026-10.md` on 2026-11-04._
+_Entries 10-20 and 10-21 moved verbatim to `archive/playbook-pip-2026-10.md` on 2026-11-04; 10-23 and the 10-30 evening re-run on 2026-12-05._
