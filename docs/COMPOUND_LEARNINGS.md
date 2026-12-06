@@ -3765,3 +3765,35 @@ The main search page (`app/page.tsx`) has been completely redesigned with enterp
 - `app/globals.css` - Added custom animations and utility classes
 - `components/ModCard.tsx` - Already well-designed, no changes needed
 - `components/ModGrid.tsx` - Already supports dynamic grid columns
+
+### 2026-12-05 — compound review (narrative; rules went straight into CLAUDE.md standing rules)
+
+- **#618 (E464) smoke-render host sleep.** The page and run budgets were `Date.now()` deltas, so
+  laptop sleep used them up. Morning smoke was INCONCLUSIVE 3/3 on 12-03→12-05; on 12-05 the host
+  was asleep 993 s of 1,020 s, 1 page was abandoned and 14 were not rendered. Fix: a 1 s heartbeat
+  `SleepClock` (a gap over 5 s counts as asleep minus one beat, the same rule as deploy-verify's
+  `capped_wait`), awake-time budgets with a 30 min wall cap, one re-render after a wake, and
+  `classifyRender` → HOST-SLEPT (inconclusive, never a rollback). In the PR's own verify the host
+  slept 1,016 s and the result was 15/15 PASS. Lesson: measure the clock before you budget
+  against it.
+- **Daily run 12-05 (Quinn).** 7 agent stalls on the 600 s watchdog (Pip ×3, Cass ×3, Rowan ×1)
+  and re-prompting did not help. Quinn took over the green branches, merged #620 and #622, and held
+  #621 (middleware, ~70% of sessions) because the host slept 1,904 s through #620's verify. On each
+  branch, the full suite failed 12–16 cases: every failure was a ~911–937 s timeout or the
+  `home-guides` guard that was red on main. Running `git status` in Pip's worktree caught an
+  uncommitted control-arm fix. autonomy.md step 2 now requires the full `npx vitest run`.
+- **#620 (E469).** The holiday starter link group runs 12-05→01-15 UTC (wraps the year). The same
+  PR dropped 3 E412 control-arm paths that #613 had put in the E455 strip list. That had kept
+  `home-guides.test.tsx` red on main for two days. A treatment list must stay disjoint from every
+  live control arm.
+- **#622 (E471) outerwear.** The theme was title-only from its first row. Vetoed phrases
+  (`coat dress`, `blazer dress`, `jacket dress`) are stripped before the match, so "Fur Coat and
+  Dress" stays in. Rejected keywords are recorded with their counts (sweater 111, knit 46,
+  fur 28 …). The dry run read add 293 / strip 0, every ADD row was read, and the top 30 were
+  hand-checked 30/30.
+- **Nova E467 IndexNow.** The 12-01 push came from a tree cut before E445 merged, so 63 URLs were
+  never submitted. Re-running from origin/main sent 846 URLs. The same day, Nova and Rowan both used
+  E467, which needed a ledger correction row (c874d3cd).
+- **#619 (E465) Rio yellow.** 12-03 RPM −10.3% = imp/session −3.2% × CPM −7.3%. Thanksgiving in
+  the 4-week comparator accounted for 8.4 of the 14.4 revenue points. With it removed, revenue was
+  −6.5% (green). No deploy was implicated.
