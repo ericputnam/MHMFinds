@@ -5,6 +5,7 @@ import type { Mod } from '@/lib/api';
 import { ModJsonLd } from '@/components/ModJsonLd';
 import { getCollectionLinksForMod } from '@/lib/collections';
 import { getMoreFromCreator } from '@/lib/creatorMods';
+import { getRelatedMods } from '@/lib/relatedMods';
 import { modMetaDescription, modPageTitle } from '@/lib/seo/modMeta';
 import ModDetailClient from './ModDetailClient';
 
@@ -140,10 +141,25 @@ export default async function ModDetailPage({ params }: PageProps) {
   // has no other SFW mod (E106, 2026-09-25).
   const moreFromCreator = await getMoreFromCreator(mod.id, mod.author);
 
+  // "You Might Also Like": same-facet neighbours, resolved here so the six
+  // links are in the first-paint HTML (E475). Before this the block was a
+  // client fetch and a single-mod creator's page had zero crawlable links
+  // to any other mod. Skips mods the creator block already shows.
+  const relatedMods = await getRelatedMods(
+    {
+      id: mod.id,
+      contentType: mod.contentType,
+      category: mod.category,
+      gameVersion: mod.gameVersion,
+      createdAt: rawMod.createdAt,
+    },
+    moreFromCreator?.mods.map((m) => m.id) ?? [],
+  );
+
   return (
     <>
       <ModJsonLd mod={mod} collections={collections} />
-      <ModDetailClient initialMod={mod} collections={collections} moreFromCreator={moreFromCreator} />
+      <ModDetailClient initialMod={mod} collections={collections} moreFromCreator={moreFromCreator} relatedMods={relatedMods} />
     </>
   );
 }

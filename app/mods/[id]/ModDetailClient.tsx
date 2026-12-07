@@ -23,6 +23,7 @@ import {
 import { AffiliateRecommendations } from '@/components/AffiliateRecommendations';
 import { isAffiliatePlacementEnabled } from '@/lib/affiliatePlacements';
 import { RelatedMods } from '@/components/RelatedMods';
+import type { RelatedModCard } from '@/lib/relatedMods';
 import { ModContentSections } from '@/components/ModContentSections';
 import { MoreFromCreator } from '@/components/MoreFromCreator';
 import { SaveFindsOffer } from '@/components/SaveFindsOffer';
@@ -70,6 +71,11 @@ interface ModDetailClientProps {
    * the server in page.tsx (E106). null = no block.
    */
   moreFromCreator?: MoreFromCreatorData | null;
+  /**
+   * Same-facet neighbour mods for "You Might Also Like", resolved on the
+   * server in page.tsx (E475). Empty = no block.
+   */
+  relatedMods?: RelatedModCard[];
 }
 
 function fireGtag(name: string, params: Record<string, string>) {
@@ -90,6 +96,7 @@ export default function ModDetailClient({
   initialMod,
   collections = [],
   moreFromCreator = null,
+  relatedMods = [],
 }: ModDetailClientProps) {
   const router = useRouter();
   const [mod] = useState<Mod>(initialMod);
@@ -519,10 +526,12 @@ export default function ModDetailClient({
 
             <InContentAd />
 
-            {/* Related Mods — last block of the left column. The E10 email
-                box that followed it (source mod-detail) was removed by E130:
-                0 waitlist rows ever. */}
-            <RelatedMods modId={mod.id} category={mod.category} gameVersion={mod.gameVersion} />
+            {/* Related Mods — last block of the left column, server-resolved
+                (E475) so its six sibling-mod links are crawlable on first
+                paint. Sibling of the InContentAd anchor above, never a child.
+                The E10 email box that followed it (source mod-detail) was
+                removed by E130: 0 waitlist rows ever. */}
+            <RelatedMods mods={relatedMods} />
           </div>
 
           {/* Right Column - Mod Info & Actions */}
