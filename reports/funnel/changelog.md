@@ -780,3 +780,4 @@ Appended automatically by `scripts/agents/deploy-verify.sh` on every production 
 | 2026-12-05 13:28 | after-merge | Quinn: PR #623 funnel: daily run 2026-12-05 (Tier 0 docs) | 8fc3a59 | https://mhm-finds-dw5l-bvgm7ctk2-ericputnams-projects.vercel.app | PASS | verified live · 5xx/15m=0  |
 | 2026-12-06 07:47 | check | morning-check |  | https://mhm-finds-dw5l-24hrv74br-ericputnams-projects.vercel.app | PASS | scheduled/ad-hoc check · 5xx/15m=0  |
 | 2026-12-07 06:42 | check | morning-check |  | https://mhm-finds-dw5l-p5kaa2i5c-ericputnams-projects.vercel.app | PASS | scheduled/ad-hoc check · 5xx/15m=0  |
+| 2026-12-07 08:29 | after-merge | Rio: PR #625 red verdict 12-06 (E479, paper) | bab30f6 | https://mhm-finds-dw5l-m6psef3uu-ericputnams-projects.vercel.app | PAPER PASS | paper-only merge (no build-relevant paths); production https://mhm-finds-dw5l-m6psef3uu-ericputnams-projects.vercel.app checked · 5xx/15m=0  |
