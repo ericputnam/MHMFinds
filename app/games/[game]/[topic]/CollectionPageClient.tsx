@@ -43,6 +43,7 @@ import type { ModLink } from '../../../../lib/seo/collectionMoreLinks';
 import type { SeasonalGuideLinks } from '../../../../lib/seasonalGuideLinks';
 import { blogTwinLinkText } from '../../../../lib/seo/blogTwinLabel';
 import { GRID_FAVORITE_SOURCES } from '../../../../lib/capture/gridFavorite';
+import { HOME_CAPTURE_COPY } from '../../../../lib/capture/homeCaptureCopy';
 import { useGridFavoriteCapture } from '../../../../lib/capture/useGridFavoriteCapture';
 import { useGridFavoriteIds, isAlreadyFavorited } from '../../../../lib/capture/useGridFavoriteIds';
 import {
@@ -287,16 +288,27 @@ export default function CollectionPageClient({
                 last, below 60 more-links, related collections and creators:
                 2,009 sessions / 4,387 views → 1 newsletter_signup
                 (10-25→10-31). Placement only, copy unchanged.
-                source="collection-page" keeps attribution per surface. */}
+                source="collection-page" keeps attribution per surface.
+
+                E478 (Cass, 2026-12-07): copy only. After E323 the block still
+                read 1 newsletter_signup from 4,464 viewers (GA4 11-23→12-06;
+                desktop 1/4,400 = 0.02%) while the same strip component on the
+                homepage read 15/9,324 desktop (0.16%). The old heading named
+                the collection ("New Hair CC every two weeks") but the email is
+                the site-wide biweekly CC finds issue, and the button said
+                "Notify me" — the E461 arm whose homepage read is 0/1,461 vs
+                7/1,454 for arm b (12-02→12-06). The block now carries the
+                E461-b strings from lib/capture/homeCaptureCopy.ts, so one
+                tested copy serves both surfaces. Same single-line strip, same
+                line count, no layout change. */}
             <section className="below-sec" aria-labelledby="collection-news-heading">
               <div className="coll-news">
                 <p className="hero-kicker">New finds by email</p>
                 <h2 id="collection-news-heading" className="hc-title">
-                  New {collection.title} every two weeks
+                  {HOME_CAPTURE_COPY.b.title}
                 </h2>
                 <p className="ef-copy">
-                  Get the freshest {collection.title.toLowerCase()} drops delivered straight to your inbox — no spam,
-                  unsubscribe anytime. Or{' '}
+                  {HOME_CAPTURE_COPY.b.wide}
                   {/* E380: the account alternative the home strip already
                       carries (4 clicks → 4 sign-ups 11-02→11-08). */}
                   <Link
@@ -304,10 +316,10 @@ export default function CollectionPageClient({
                     onClick={handleAccountCtaClick}
                   >
                     create a free account
-                  </Link>{' '}
-                  to save finds as you browse.
+                  </Link>
+                  {HOME_CAPTURE_COPY.b.tail}
                 </p>
-                <NewsletterSignup source="collection-page" variant="strip" />
+                <NewsletterSignup source="collection-page" variant="strip" submitLabel={HOME_CAPTURE_COPY.b.button} />
               </div>
             </section>
 
