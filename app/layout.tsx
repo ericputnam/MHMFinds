@@ -23,7 +23,15 @@ export const metadata: Metadata = {
   keywords: 'sims 4 mods, sims 4 cc, custom content, sims mods, sims 4 custom content, mod finder, musthavemods',
   creator: 'MustHaveMods',
   publisher: 'MustHaveMods',
-  robots: 'index, follow',
+  // E476 (Sage, 2026-12-07): preview-size parity with the WordPress guides,
+  // which already send `max-image-preview:large` (and the unbounded snippet /
+  // video directives) via their SEO plugin. Without `max-image-preview:large`
+  // Google may only show a standard-size thumbnail for /mods/*, /games/* and
+  // /creator/* in Images, Discover and the rich-result carousel; those three
+  // templates earned 195 image clicks on 27,400 image impressions over
+  // 11-07→12-04. Child pages that set `robots` themselves (noindex pages)
+  // replace this value, as before.
+  robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
   openGraph: {
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
