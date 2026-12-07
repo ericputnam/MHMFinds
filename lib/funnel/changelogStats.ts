@@ -168,6 +168,10 @@ export function computeTeamStats(rows: ChangelogRow[], nowMs: number, windowDays
  * cadence the off days run the guard only and land no scoreboard on main by
  * design, so counting them read 11-08 and 11-10 as failed mornings (14d 78.6%).
  * Omitted = every calendar day is scheduled (the pre-cadence behaviour).
+ *
+ * E481 (2026-12-07): the scoreboard no longer uses this for "Run success 14d". Fed scoreboard JSON dates it
+ * counted guard-only mornings where Quinn never ran (11-27, 11-29: preflight=AUTH) as successes — 71.4% for
+ * a true 3/7. The KPI now comes from runSuccessFromLiveness() in scripts/agents/run-liveness-lib.ts.
  */
 export function computeRunSuccessShare(
   datesWithRun: Set<string>,

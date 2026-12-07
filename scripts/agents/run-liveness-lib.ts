@@ -240,6 +240,46 @@ export function assessRunLiveness(inp: RunLivenessInputs): RunLiveness {
   };
 }
 
+/**
+ * E481 (2026-12-07): run success over scheduled agent days, graded by the liveness verdicts above — NOT by
+ * "a scoreboard JSON for that date is on main". The guard (step 1) writes the scoreboard JSON every morning,
+ * including mornings Quinn never started, so the old proxy counted 11-27 and 11-29 (preflight=AUTH, DEGRADED
+ * digest, zero specialist work) as successful runs and printed 71.4% for a 14d window whose true rate was
+ * 3/7 = 42.9%. The KPI is "mornings with a completed digest ÷ mornings scheduled" (mhm-platform-ops.md).
+ *
+ * Numerator: agent days graded RAN or RAN-UNLANDED (the team ran; the digest is recoverable).
+ * Denominator: agent days (offDay false). OFF-DAY verdicts are not scheduled runs and are excluded, even when
+ * an operator ran the loop by hand (graded RAN) — the same scope as the old cadence-aware share (E394).
+ * Any UNKNOWN agent day (logs/ unreadable — in practice all-or-nothing) → share null: a run we could not grade
+ * is never folded into a percentage. Off-host the old proxy read 0 of N; this one reads unknown.
+ */
+export interface RunSuccess {
+  share: number | null;
+  ran: number;
+  scheduled: number;
+  missed: number;
+  unknown: number;
+}
+
+export function runSuccessFromLiveness(r: RunLiveness): RunSuccess {
+  const agentDays = r.days.filter((d) => !d.evidence.offDay);
+  const ran = agentDays.filter((d) => d.verdict === 'RAN' || d.verdict === 'RAN-UNLANDED').length;
+  const missed = agentDays.filter((d) => d.verdict === 'MISSED').length;
+  const unknown = agentDays.filter((d) => d.verdict === 'UNKNOWN').length;
+  const scheduled = agentDays.length;
+  const share = unknown > 0 || scheduled === 0 ? null : ran / scheduled;
+  return { share, ran, scheduled, missed, unknown };
+}
+
+/** One scoreboard line. Unknown prints as unknown, never as a percentage. */
+export function formatRunSuccess(s: RunSuccess, days: number, owner: string): string {
+  if (s.share == null) {
+    const why = s.scheduled === 0 ? 'no agent days in window' : `${s.unknown} of ${s.scheduled} agent days could not be graded (logs/ unreadable)`;
+    return `- Run success ${days}d: **unknown** — ${why}; never read as a rate (owner: ${owner})`;
+  }
+  return `- Run success ${days}d: **${(s.share * 100).toFixed(1)}%** (${s.ran}/${s.scheduled} agent days ran · ${s.missed} MISSED; graded by run liveness, E481) (owner: ${owner})`;
+}
+
 /** Markdown lines for the scoreboard's "Team health" section: one summary line, then one MISSED/UNKNOWN line per day. */
 export function formatRunLiveness(r: RunLiveness): string[] {
   const lines = [

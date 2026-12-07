@@ -20,6 +20,11 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 
 ---
 
+## 2026-12-07 — E481 run success graded by run liveness (READY-HELD, breaker red)
+- Tried: (T0) scoreboard "Run success 14d" = agent days graded RAN/RAN-UNLANDED by `run-liveness-lib` ÷ agent days; any UNKNOWN → prints unknown. Was: a scoreboard JSON on main, which the guard writes even when Quinn dies at the preflight.
+- Before → after: 12-07 printed 71.4% (5/7) for a true 3/7 = 42.9% (11-27, 11-29 AUTH + DEGRADED digest counted as runs). Evaluated widening the guardrail rollback bound to build-relevant deploys (12 ≤ 24 today): rejected — it would have auto-reverted 12 code PRs over a CPM/fill-shaped drop (CPM −14.6%, imp/mon-pv −14.4%, health ok), and E427 already called arming it Tier 2.
+- Next time: a KPI's proxy must fail on the failure it measures; a file the guard writes cannot stand for "the team ran".
+
 ## 2026-12-05 — E464 smoke-render host-sleep detection (#618)
 - Tried: (T0) a 1 s heartbeat sleep clock in `smoke-render.ts`; page and run budgets count awake time only (30 min wall cap); a page caught by a wake gets one re-render; a run that slept is labelled HOST-SLEPT and never rolls back. Rotated the 12-03 CLAUDE.md section to the archive (60,208 → 58,041 B).
 - Before → after: morning-check smoke INCONCLUSIVE on 3/3 mornings 12-03→12-05 (12-05: 993 s asleep, 14 pages not rendered). This PR's own verify: host asleep 1,016 s, 1 page re-rendered, 15/15 PASS. Read 12-12: keep if ≤1 of 7 mornings INCONCLUSIVE and 0 false rollbacks.
@@ -67,20 +72,8 @@ _(ideas you tried that did not work — never re-propose without saying what cha
 - Verdict: MORE DATA (read 2026-10-28).
 - Next time: a retry belongs in the shared helper with the budget re-read per attempt — a retry at one call site leaves its three sibling walks with the bug.
 
-## 2026-10-20 — E250
-- Tried: deploy-verify `--after-merge` classifies the merge commit's diff (`is_paper_path`, allowlist, unknown = build); all-paper → grade production as served at once, `PAPER PASS/INCONCLUSIVE/FAIL`, no wait/promote/rollback/incident; `--no-paper` escape. Scoreboard counts PAPER rows as paper-only and still credits the owner. E201 → EXTEND 10-27 (0 ERRORs in 77 window rows). (T0)
-- Before → after: 10-19 #340 (.claude/** only) 25 min → TIMEOUT; test 38/39 red pre-fix (green = build-relevant control), stats 1/1 red.
-- Verdict: MORE DATA (read 2026-10-27).
-- Next time: a wait keyed to an artifact the change cannot produce measures the platform, not the change — classify what the change touches before choosing what to wait for.
-
-## 2026-10-19 — E243
-- Tried: `scripts/agents/conflict-markers.ts` walks every file under `.claude/agents/mhm-funnel/` (no list) for line-anchored `<<<<<<< `, `||||||| `, `=======`, `>>>>>>> ` (CRLF-safe); the budget test asserts 0 hits, >20 files scanned, archive/ and playbooks/ reached. Prose quoting a marker mid-line does not match.
-- Before → after: #330's tree (4fc47b7) → 12 lines / 3 files, exit 1 (archive/experiments 6, archive/ideas-inbox 3, ideas-inbox 3); a temp archive/ file → test red with 3 lines; main → 0 of 37 files. E194 graded KEEP: 7/7 preflights rc=0, wall ≤8 s, 0 fails.
-- Verdict: pending, read 10-26 (0 marker lines on main, 0 false positives).
-- Next time: a gate that never reads a file type cannot protect it — list which suffixes each gate opens before trusting it.
-
 _Seeded 2026-09-22 from Quinn's playbook: ledger/runner/monitor learnings
 moved here because plumbing is now Ops's, not Quinn's. Full originals in
 `archive/playbooks/quinn-2026-09.md` and the live `playbooks/quinn.md`._
 
-_Older entries live verbatim in `archive/playbooks/ops-2026-09.md` (up to 09-29) and `archive/playbooks/ops-2026-10.md` (09-30→10-02 moved 10-18; 10-03/10-04 moved 10-21; 10-07/10-13 moved 10-23; 10-16 E222 moved 12-01; 10-17 E229/10-18 E236 moved 12-03); nothing deleted._
+_Older entries live verbatim in `archive/playbooks/ops-2026-09.md` (up to 09-29) and `archive/playbooks/ops-2026-10.md` (09-30→10-02 moved 10-18; 10-03/10-04 moved 10-21; 10-07/10-13 moved 10-23; 10-16 E222 moved 12-01; 10-17 E229/10-18 E236 moved 12-03; 10-19 E243/10-20 E250 moved 12-07); nothing deleted._
