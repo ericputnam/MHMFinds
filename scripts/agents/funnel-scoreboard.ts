@@ -49,10 +49,9 @@ import {
   type WriterLivenessAssessment,
 } from './pinner-liveness-lib';
 import { redactError } from './operator-did-probe-lib';
-import { assessRunLiveness, formatRunLiveness, type RunLiveness } from './run-liveness-lib';
-import { isAgentDay } from './funnel-cadence-lib';
+import { assessRunLiveness, formatRunLiveness, formatRunSuccess, runSuccessFromLiveness, type RunLiveness, type RunSuccess } from './run-liveness-lib';
 import { captureRatePer1kSessions, nonPinterestShare } from '../../lib/funnel/captureMath';
-import { computeRunSuccessShare, computeTeamStats, parseChangelogRows } from '../../lib/funnel/changelogStats';
+import { computeTeamStats, parseChangelogRows } from '../../lib/funnel/changelogStats';
 import { resolveMetricOwners } from '../../lib/funnel/metricOwners';
 import { summarizeCreatorSubmissions, type CreatorOnboardingSummary } from '../../lib/funnel/creatorOnboarding';
 import { summarizeSignups, formatCreatorFlaggedSignups, formatScriptedSignupWarning, type SignupQualitySummary } from '../../lib/funnel/signupQuality';
@@ -633,7 +632,9 @@ async function pullDb(): Promise<DbData> {
 
 // ---------------------------------------------------------------- Team (changelog.md)
 interface TeamData {
-  runSuccess14d: number;
+  /** E481: graded by run liveness over 14 days; null = could not grade (never a rate). */
+  runSuccess14d: number | null;
+  runSuccess: RunSuccess;
   mergesByOwner7d: Record<string, number>;
   totalMerges7d: number;
   opsMergeShare7d: number | null;
@@ -643,7 +644,7 @@ interface TeamData {
 }
 
 /** Reads the evidence for assessRunLiveness: preflight files + funnel-daily.log from FUNNEL_LOG_DIR, digests from OUT_DIR (main). */
-function readRunLiveness(todayIso: string): RunLiveness {
+function readRunLiveness(todayIso: string, days = 7): RunLiveness {
   let logDirReadable = false;
   const preflightByDate = new Map<string, string | null>();
   let logText: string | null = null;
@@ -667,16 +668,15 @@ function readRunLiveness(todayIso: string): RunLiveness {
   // E222: after-merge rows on main are the durable "the team ran" signal for a day whose digest did not land.
   let changelogText: string | null = null;
   try { changelogText = readFileSync(join(OUT_DIR, 'changelog.md'), 'utf8'); } catch { /* rows = 0, never a verdict */ }
-  return assessRunLiveness({ todayIso, logDirReadable, preflightByDate, logText, digestsOnMain, changelogText });
+  return assessRunLiveness({ todayIso, days, logDirReadable, preflightByDate, logText, digestsOnMain, changelogText });
 }
 
 /**
  * Reads reports/funnel/changelog.md (pipe-delimited, not chronological — see
  * lib/funnel/changelogStats.ts) for merge ownership over the last 7 days, and
- * the presence of a scoreboard JSON file for each of the last 14 calendar
- * days as a proxy for "the morning run fired". Read-only against local repo
- * files; no network/DB calls, so this section can't fail for the reasons the
- * others do — a missing changelog file just yields zeros, not a throw.
+ * run liveness (logs/ + digests on main) over 7 and 14 days. Read-only against
+ * local files; no network/DB calls. A missing changelog yields zeros; unreadable
+ * logs/ yield UNKNOWN liveness and an "unknown" run success, never a throw.
  */
 async function pullTeam(): Promise<TeamData> {
   const changelogPath = join(OUT_DIR, 'changelog.md');
@@ -684,18 +684,14 @@ async function pullTeam(): Promise<TeamData> {
   const rows = parseChangelogRows(raw);
   const stats = computeTeamStats(rows, Date.now(), 7);
 
-  const datesWithRun = new Set<string>();
-  if (existsSync(OUT_DIR)) {
-    for (const f of readdirSync(OUT_DIR)) {
-      const m = f.match(/^(\d{4}-\d{2}-\d{2})\.json$/);
-      if (m) datesWithRun.add(m[1]);
-    }
-  }
-  // E394: off days (guard only, every-other-day cadence since 2026-11-07) are not scheduled runs.
-  const runSuccess14d = computeRunSuccessShare(datesWithRun, iso(new Date()), 14, isAgentDay);
+  // E481: run success is graded on what ran (preflight, runner start, non-degraded digest on main), not on a
+  // scoreboard JSON — the guard writes that JSON on mornings Quinn never started (11-27, 11-29: preflight=AUTH).
+  const runSuccess = runSuccessFromLiveness(readRunLiveness(iso(new Date()), 14));
+  const runSuccess14d = runSuccess.share;
 
   return {
     runSuccess14d,
+    runSuccess,
     mergesByOwner7d: stats.mergesByOwner,
     totalMerges7d: stats.totalMerges,
     opsMergeShare7d: stats.opsMergeShare,
@@ -1314,7 +1310,7 @@ async function main() {
   md += `## Team health\n\n`;
   if (team.ok) {
     const t = team.data;
-    md += `- Run success 14d: **${frac(t.runSuccess14d)}** (owner: ${owners.runSuccess14d ?? '?'})\n`;
+    md += `${formatRunSuccess(t.runSuccess, 14, owners.runSuccess14d ?? '?')}\n`;
     md += formatRunLiveness(t.runLiveness).map((l) => `${l}\n`).join('');
     md += `- Merges 7d by owner: ${Object.entries(t.mergesByOwner7d).map(([k, v]) => `${k}=${v}`).join(', ') || 'none'} (${t.totalMerges7d} total)\n`;
     md += `- Ops merge share 7d: ${t.opsMergeShare7d != null ? frac(t.opsMergeShare7d) : '—'} (cap 20%, owner: ${owners.opsMergeShare7d ?? '?'})\n`;

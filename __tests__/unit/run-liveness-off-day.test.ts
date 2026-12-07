@@ -116,7 +116,9 @@ describe('run success 14d over scheduled agent days (E394)', () => {
     const src = readFileSync(join(process.cwd(), 'scripts/agents/funnel-scoreboard.ts'), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/^\s*\/\/.*$/gm, '');
-    expect(src).toMatch(/import \{ isAgentDay \} from '\.\/funnel-cadence-lib'/);
-    expect(src).toMatch(/computeRunSuccessShare\(datesWithRun, iso\(new Date\(\)\), 14, isAgentDay\)/);
+    // E481: the scoreboard's run success is graded by run liveness (which applies the cadence via
+    // funnel-cadence-lib inside assessRunLiveness), not by scoreboard-JSON presence.
+    expect(src).toMatch(/runSuccessFromLiveness\(readRunLiveness\(iso\(new Date\(\)\), 14\)\)/);
+    expect(src).not.toMatch(/computeRunSuccessShare\(/);
   });
 });
