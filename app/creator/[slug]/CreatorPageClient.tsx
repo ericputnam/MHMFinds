@@ -38,6 +38,8 @@ interface CreatorPageClientProps {
   hubs?: CreatorHubLink[];
   /** Server-derived official off-site links: Patreon / Tumblr / TSR / own site (E435). */
   officialLinks?: CreatorOfficialLink[];
+  /** Server-built answer-shaped paragraph (E477, lib/creatorSummary.ts); empty = not printed. */
+  summary?: string;
 }
 
 export default function CreatorPageClient({
@@ -45,6 +47,7 @@ export default function CreatorPageClient({
   related = [],
   hubs = [],
   officialLinks = [],
+  summary = '',
 }: CreatorPageClientProps) {
   const [mods] = useState<Mod[]>(data.mods);
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -137,6 +140,18 @@ export default function CreatorPageClient({
               {data.totalMods.toLocaleString()} Sims 4 {data.totalMods === 1 ? 'mod' : 'mods'} ·{' '}
               {data.totalDownloads.toLocaleString()} downloads on MustHaveMods
             </p>
+            {/* Answer-shaped summary (E477, Nova): the one paragraph a reader
+                or an answer engine can quote — who the creator is, what they
+                make, their top mods, where they publish. Server-built from
+                the page's own data (lib/creatorSummary.ts), so it is in the
+                first-paint HTML. A child of the hero <header>, never inside
+                the ad anchor; not a capture surface. The claimed profile's
+                own bio (below) is the creator's words and stays separate. */}
+            {summary && (
+              <p className="text-slate-300 leading-relaxed mb-4" data-testid="creator-summary">
+                {summary}
+              </p>
+            )}
             {data.profile?.bio && (
               <p className="text-slate-300 leading-relaxed mb-4">{data.profile.bio}</p>
             )}

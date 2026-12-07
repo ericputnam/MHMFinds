@@ -19,6 +19,7 @@ import { movedCreatorSlug } from '../../../lib/creatorSlug';
 import { getRelatedCreators } from '../../../lib/creatorHubRelated';
 import { creatorHubLinks } from '../../../lib/creatorHubLinks';
 import { creatorOfficialLinks, type CreatorOfficialLink } from '../../../lib/creatorOfficialLinks';
+import { creatorSummary } from '../../../lib/creatorSummary';
 import { creatorMetaDescription, creatorPageTitle } from '../../../lib/seo/creatorMeta';
 import { shareCard } from '../../../lib/seo/shareCard';
 import { creatorDateModified } from '../../../lib/sitemapLastmod';
@@ -68,7 +69,7 @@ export async function generateMetadata({ params }: CreatorPageProps): Promise<Me
   };
 }
 
-function buildJsonLd(data: CreatorPageData, officialLinks: CreatorOfficialLink[]) {
+function buildJsonLd(data: CreatorPageData, officialLinks: CreatorOfficialLink[], summary: string) {
   const canonical = canonicalFor(data.slug);
   // E435: the creator's own Patreon / Tumblr / TSR / site, derived from the
   // page's mods (lib/creatorOfficialLinks.ts). `url` stays the claimed
@@ -100,6 +101,8 @@ function buildJsonLd(data: CreatorPageData, officialLinks: CreatorOfficialLink[]
         mainEntity: {
           '@type': 'Person',
           name: data.displayName,
+          // E477: the same answer-shaped paragraph the hero prints.
+          description: summary,
           ...(data.profile?.website ? { url: data.profile.website } : {}),
           ...(sameAs.length > 0 ? { sameAs } : {}),
         },
@@ -133,11 +136,16 @@ export default async function CreatorPage({ params }: CreatorPageProps) {
   // are in the first-paint HTML and in the Person's sameAs. The claimed
   // profile's website is rendered on its own line, so it is excluded here.
   const officialLinks = creatorOfficialLinks(data.mods, data.profile?.website);
-  const jsonLd = buildJsonLd(data, officialLinks);
+  // Answer-shaped summary (E477, Nova): one factual paragraph — count, real
+  // content types, top mods, free share, official platforms — built in
+  // memory from the data above, printed in the hero and set as the Person's
+  // description. See lib/creatorSummary.ts for the legs it is aimed at.
+  const summary = creatorSummary({ ...data, officialLinks });
+  const jsonLd = buildJsonLd(data, officialLinks, summary);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
-      <CreatorPageClient data={data} related={related} hubs={hubs} officialLinks={officialLinks} />
+      <CreatorPageClient data={data} related={related} hubs={hubs} officialLinks={officialLinks} summary={summary} />
     </>
   );
 }
