@@ -5,6 +5,7 @@ import { Icon } from '../components/launcher/Icon';
 import { collectionCovers } from '../lib/collectionCovers';
 import { seasonalHubSlug } from '../lib/seasonalHub';
 import { seasonalGuideLinks } from '../lib/seasonalGuideLinks';
+import { HOME_STARTER_HEADING, homeStarterGuides } from '../lib/homeStarterGuides';
 
 /**
  * Server component: the homepage's "browse by collection" block.
@@ -160,6 +161,7 @@ export function HomeCollections() {
       )}
     </section>
     <HomeSeasonalGuides />
+    <HomeStarterGuides />
     {/* E412 (Sage, 2026-11-15 → read 2026-12-01): the "Popular Sims 4 guides"
         block that rendered here was removed on its read date — the treated
         arm's clicks ratio (1.07) did not beat control's (1.41) by the
@@ -196,6 +198,35 @@ export function HomeSeasonalGuides() {
           </a>
         </li>
         {season.guides.map((g) => (
+          <li key={g.href}>
+            <a href={g.href} className="coll-pill guide-pill">
+              {g.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * E473 (Pip, 2026-12-07): eight evergreen "first install" guides while the
+ * holiday starter window is on (Dec 5 → Jan 15). lib/homeStarterGuides.ts has
+ * the why, the set rules and the read. Same surface and shape as E442: plain
+ * <a> pills in served HTML, after the collections grid, outside every ad
+ * container; renders nothing out of the window.
+ */
+export function HomeStarterGuides() {
+  const guides = homeStarterGuides();
+  if (guides.length === 0) return null;
+  return (
+    <section aria-labelledby="home-starter-guides-heading" className="below-sec" data-testid="home-starter-guides">
+      <div className="sec-head">
+        <h2 id="home-starter-guides-heading">{HOME_STARTER_HEADING}</h2>
+      </div>
+      <p className="sec-sub">New to Sims 4, or starting a fresh save? The guides most players read first.</p>
+      <ul className="coll-pills">
+        {guides.map((g) => (
           <li key={g.href}>
             <a href={g.href} className="coll-pill guide-pill">
               {g.label}
