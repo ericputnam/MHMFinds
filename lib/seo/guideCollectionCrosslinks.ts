@@ -83,6 +83,7 @@ export const CROSSLINK_PINS: Readonly<Record<string, { topic: string; why: strin
   '/sims-4-winter-clothes-cc/': { topic: 'winter-cc', why: 'listed under clothes-cc and winter-cc; it is the Winter CC hub\'s own blogUrl companion (E448), the narrowest hub. Pointed at clothes-cc until 2026-12-01; the box stays a /games/* link, so the E433 treatment holds' },
   '/sims-4-winter-loading-screens/': { topic: 'winter-cc', why: 'listed under loading-screens and winter-cc; a winter-screens reader in December wants the season, and the hub carries 16 winter loading screens. Pointed at loading-screens until 2026-12-01' },
   '/sims-4-jacket-cc/': { topic: 'jackets-coats-cc', why: 'listed under tops-cc and jackets-coats-cc; it is the Jackets & Coats hub\'s own blogUrl companion (E471), the narrowest hub. Pointed at tops-cc until 2026-12-05; the box stays a /games/* link, so the E433 treatment holds' },
+  '/sims-4-sweater-cc/': { topic: 'sweaters-cc', why: 'listed under tops-cc and sweaters-cc; it is the Sweaters hub\'s own blogUrl companion (E480), the narrowest hub. Pointed at tops-cc until 2026-12-07; the box stays a /games/* link, so the E433 treatment holds' },
   '/sims-4-school-mods/': { topic: 'kids-cc', why: 'listed under kids-cc and, since the career-mods hub (#571), career-mods; kept on kids-cc so the E433 treatment it has had since 11-19 does not change mid-read' },
 };
 
@@ -172,7 +173,7 @@ export const GUIDE_COLLECTION_CROSSLINKS: Readonly<Record<string, GuideCollectio
   '/sims-4-short-hair-cc/': { topic: 'hair-cc', title: 'Hair CC & Hair Mods' },
   '/sims-4-skirt-cc/': { topic: 'bottoms-cc', title: 'Pants, Jeans, Skirts & Shorts CC' },
   '/sims-4-sliders/': { topic: 'body-presets', title: 'Body Presets' },
-  '/sims-4-sweater-cc/': { topic: 'tops-cc', title: 'Tops, Shirts, Sweaters & Jackets CC' },
+  '/sims-4-sweater-cc/': { topic: 'sweaters-cc', title: 'Sweaters CC' },
   '/sims-4-teen-jobs/': { topic: 'career-mods', title: 'Career Mods' },
   '/sims-4-teen-mods/': { topic: 'gameplay-mods', title: 'Gameplay Mods' },
   '/sims-4-new-year-cc/': { topic: 'holidays-cc', title: 'Holiday & Seasonal CC' },

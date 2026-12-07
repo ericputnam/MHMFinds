@@ -688,7 +688,8 @@ export const SIMS4_COLLECTIONS: CollectionDefinition[] = [
     filter: { contentType: 'tops' },
     expectedCount: 855, // prod count 2026-11-13, after the E399 pins (was 1,083)
     // 2026-12-05 (E471): 'male-clothes' → 'jackets-coats-cc' (male-clothes keeps 6 via the new page).
-    related: ['bottoms-cc', 'jackets-coats-cc', 'clothes-cc'],
+    // 2026-12-07 (E480): 'clothes-cc' → 'sweaters-cc' (clothes-cc keeps 3).
+    related: ['bottoms-cc', 'jackets-coats-cc', 'sweaters-cc'],
     // Differentiated pair: the legacy listicles keep the editorial intent;
     // this page owns browse intent. All five articles are live (HTTP 200,
     // verified 2026-11-13) and are not in vercel.json.
@@ -2042,7 +2043,8 @@ export const SIMS4_COLLECTIONS: CollectionDefinition[] = [
     },
     expectedCount: 292,
     // tops-cc 2 → 3, winter-cc 3 → 4, male-clothes 5 → 6 inbound.
-    related: ['tops-cc', 'winter-cc', 'male-clothes'],
+    // 2026-12-07 (E480): 'male-clothes' → 'sweaters-cc' (male-clothes keeps 5).
+    related: ['tops-cc', 'winter-cc', 'sweaters-cc'],
     // Differentiated pair: the legacy listicles keep the editorial "best
     // jacket cc" intent (1,074 landing sessions 11-07→12-04, mostly
     // Pinterest), this page owns browse/filter intent. All four are live
@@ -2053,6 +2055,52 @@ export const SIMS4_COLLECTIONS: CollectionDefinition[] = [
       { href: '/sims-4-trench-coat-cc/', label: 'Sims 4 trench coat CC' },
       { href: '/sims-4-cardigan-cc/', label: 'Sims 4 cardigan CC' },
     ],
+  },
+  {
+    // Rowan, 2026-12-07 (E480, Tier 0 — registry entry in the existing
+    // pattern; B3 December pages). One legacy guide pulls the traffic and no
+    // catalog page answers the browse intent: GA4 landing sessions on
+    // /sims-4-sweater-cc/ were 690 over 11-09→12-06 2026 (Pinterest 652,
+    // organic search 19, direct 17). GSC 11-07→12-04: "sims 4 sweater cc" and
+    // "sweater sims 4 cc" at positions 28–31, the guide the only landing.
+    // `sweater` was a contentType keyword only (it maps to `tops`), so the
+    // pieces sat under tops (69), full-body (21), dresses (7), holidays (7),
+    // bottoms (2) and single decor / pet / workout / NULL rows. E471 measured
+    // `sweater` (111 hits) and rejected it for jackets-coats-cc as "a
+    // candidate for its own page"; this is that page. The `sweater` theme is
+    // NEW and TITLE-ONLY from its first row (lib/sweaterThemeRules.ts,
+    // keyword counts, the 'sweater dress' veto and rejections in its comment;
+    // not in FACET_VALUES.themes). Dry run 2026-12-07: add 101 / strip 0 /
+    // no-op 10 (the ten sweater dresses), every ADD row read, top 30 by
+    // downloads hand-read 30/30. The apply is held for Quinn under the
+    // 12-07 RED-RPM incident rule (ledger row on apply).
+    // Inbound: tops-cc (from clothes-cc, keeps 3) and jackets-coats-cc (from
+    // male-clothes, keeps 5); winter-cc's inbound is left alone mid-E448.
+    slug: 'sweaters-cc',
+    game: 'Sims 4',
+    gameSlug: 'sims-4',
+    title: 'Sweaters CC',
+    heading: 'Sims 4 Sweaters CC',
+    metaTitle: 'Sims 4 Sweaters CC Finder — Browse 100 Knit, Oversized, Turtleneck & Christmas Sweaters | MustHaveMods',
+    metaDescription:
+      'Browse 100 Sims 4 sweater CC finds in one grid: oversized and cropped knits, turtleneck and cowl-neck sweaters, sweater vests, Christmas sweaters and sweater-and-skirt sets for adults, kids and toddlers, sorted by downloads.',
+    tagline: 'Oversized knits, turtlenecks, sweater vests and Christmas sweaters',
+    intro:
+      "A sweater is the one piece of clothing every Sim wears for half the year, and the base game gives them maybe a dozen, most of them plain crewnecks in flat colours. Sweater CC is where the Sims 4 wardrobe gets its texture: a chunky oversized knit for the autumn storyline, a cropped turtleneck for the fashion Sim, a Fair Isle pullover for Winterfest morning, an argyle sweater vest for the one who works at the library.\n\nThis collection is every sweater in our catalog in one grid: 100 mods, sorted by downloads, and each one says sweater in its own title. That rule is deliberate. The old roundups shared one description across dozens of mods, so a page built on descriptions fills with unrelated finds; this page only trusts the creator's own words. A sweater dress is a dress and lives on the dresses page; cardigans are on the Jackets & Coats page; hoodies and sweatshirts are fleece, not knitwear, and stay on the Tops page. A jeans-and-sweater set or a jacket sold with a sweater stays in, because the sweater is in the download.\n\nThe shelf splits three ways. Everyday knits lead, and they are most of the page: Camuflaje's Back To Basic Sweater is the most downloaded item here, followed by the Addison, Ivy and oversized knit sweaters, cropped and super-cropped sweaters, half-zips, polo-collar and crochet sweaters, and the sweater-and-skirt sets. Then the necklines: turtleneck, mock-neck and cowl-neck sweaters, including the pumpkin-spice cowl necks and the Maxis Match turtlenecks. And the seasonal shelf: Christmas, Santa and family Christmas sweaters that also live on the Christmas page, the Snowy Escape recolours, and the fall sweater sets.\n\nTwo practical notes. Most of these are tops, but a few are full-body outfits or sets split into a top and a bottom in the catalog, so check the creator page for the matching half before you install one piece. And many knits are made for the Cold Weather outfit category: assign them there in Create a Sim and your Sims will change into them when Seasons drops the temperature.\n\nEverything in this grid is Sims 4 only, filtered to SFW, and checked for a working download link. Sort by downloads for the sweaters people already run, or scroll for the single-item finds the big roundups never reach.",
+    filter: {
+      // 100 SFW Sims 4 mods on the `sweater` theme per the 2026-12-07 dry run
+      // (101 tagged; one row is Sims 4 NSFW and is filtered out here).
+      // Re-verify against production after Quinn's --apply.
+      themesAny: ['sweater'],
+    },
+    expectedCount: 100,
+    // tops-cc 3 → 4, jackets-coats-cc 3 → 4, winter-cc 4 → 5 inbound.
+    related: ['tops-cc', 'jackets-coats-cc', 'winter-cc'],
+    // Differentiated pair: the legacy listicle keeps the editorial "best
+    // sweater cc" intent (690 landing sessions 11-09→12-06, mostly
+    // Pinterest), this page owns browse/filter intent. /sims-4-sweater-cc/ is
+    // live (HTTP 200, verified 2026-12-07) and is not in vercel.json.
+    blogUrl: '/sims-4-sweater-cc/',
   },
   {
     // Rowan, 2026-11-01 (E316, Tier 0 — registry entry in the existing

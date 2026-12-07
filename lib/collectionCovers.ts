@@ -245,6 +245,15 @@ export const COLLECTION_COVERS: Record<string, string[]> = {
     "https://blog.musthavemods.com/wp-content/uploads/2025/01/846e12bc-9adf-4536-a1d8-d5f14cc7ad1d-1.png",
     "https://blog.musthavemods.com/wp-content/uploads/2021/09/w-920h-690-3791075.jpg",
   ],
+  // Hand-inserted 2026-12-07 (E480) by mirroring the generator's selection against
+  // lib/sweaterThemeRules.ts, because the `sweater` theme had 0 rows in the DB
+  // when this PR was built (retag --apply HELD under RED-RPM). Quinn re-runs
+  // `npx tsx scripts/generate-collection-covers.ts` after the apply.
+  "sweaters-cc": [
+    "https://blog.musthavemods.com/wp-content/uploads/2024/12/840f7f10-91bb-415d-8fbd-3bef3922de6b.jpg",
+    "https://musthavemods.com/wp-content/uploads/2024/10/image-19.jpeg",
+    "https://h9zcspxlg2hrrozh.public.blob.vercel-storage.com/mods/ivy-sweater-and-nali-skirt-1769613932965-0.jpg",
+  ],
   "tattoos": [
     "https://blog.musthavemods.com/wp-content/uploads/2025/11/tifah-tats-1-881x1024.webp",
     "https://blog.musthavemods.com/wp-content/uploads/2025/07/tumblr_634150d776c186290d3339aef72db998_e76876cb_540.jpg",
