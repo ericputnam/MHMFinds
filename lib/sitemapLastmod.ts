@@ -69,7 +69,9 @@ export const COLLECTION_TEMPLATE_LASTMOD = '2026-12-01';
 // Bumped 2026-11-30 for the creator-portal restyle (#593, operator session,
 // merged with this guard red; bumped by Sage 2026-12-01 with an IndexNow push).
 // Bumped 2026-12-01 for creator image uploads in the hosted-file form.
-export const CREATOR_TEMPLATE_LASTMOD = '2026-12-01';
+// Bumped 2026-12-07 for the E477 answer-shaped summary paragraph in the hero
+// and the Person's description (lib/creatorSummary.ts).
+export const CREATOR_TEMPLATE_LASTMOD = '2026-12-07';
 
 /**
  * Which source files each template constant stands for (E303, Sage,
