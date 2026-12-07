@@ -45,8 +45,10 @@ export const APP_LASTMOD = '2026-12-03';
 // collection capture surface 2026-11-17 (E426, #560 2b647e7f — merged with
 // this guard red; bumped by E430).
 // Hub template sources changed 2026-12-01 (#599) with this guard red; bumped
-// by E457 (Sage, 12-03). Bump when the template changes.
-export const COLLECTION_TEMPLATE_LASTMOD = '2026-12-01';
+// by E457 (Sage, 12-03). Email-capture strip takes the E461-b copy
+// 2026-12-07 (E478, Cass — bumped in the same PR, guard green). Bump when
+// the template changes.
+export const COLLECTION_TEMPLATE_LASTMOD = '2026-12-07';
 
 // /creator/[slug]/ template (E299, Sage, 2026-10-30). Every creator page's
 // title + meta changed on 2026-10-27 (E267) and every page gained its
