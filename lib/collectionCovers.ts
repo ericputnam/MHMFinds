@@ -3,7 +3,7 @@
  *
  * Cover thumbnails for the homepage "Browse Sims 4 CC by collection" cards.
  * Regenerate with:  npx tsx scripts/generate-collection-covers.ts
- * Generated on:     2026-12-05
+ * Generated on:     2026-12-07
  *
  * Each list is the top mods (by the collection page's own sort: downloads,
  * then newest; SFW only) that have an https thumbnail, preferring distinct
@@ -53,7 +53,7 @@ export const COLLECTION_COVERS: Record<string, string[]> = {
   "christmas-cc": [
     "https://blog.musthavemods.com/wp-content/uploads/2025/12/Wine-country-3-1024x1024.webp",
     "https://blog.musthavemods.com/wp-content/uploads/2024/12/8544bc7f-e04b-420f-b3be-b698bed34702-1.png",
-    "https://blog.musthavemods.com/wp-content/uploads/2024/12/76k75-1024x576.jpg",
+    "https://blog.musthavemods.com/wp-content/uploads/2024/12/1-1024x1024.jpg",
   ],
   "clothes-cc": [
     "https://images.surferseo.art/8102bc3f-5909-409f-9592-6199434de136.jpeg",
@@ -108,7 +108,7 @@ export const COLLECTION_COVERS: Record<string, string[]> = {
   "gallery-poses": [
     "https://blog.musthavemods.com/wp-content/uploads/2022/03/female-secondary-sims-4-gallery-poses.jpg",
     "https://blog.musthavemods.com/wp-content/uploads/2022/03/family-portrait-gallery-pose-sims-4.jpg",
-    "https://blog.musthavemods.com/wp-content/uploads/2022/03/male-and-female-close-up-gallery-poses-sims-4.jpg",
+    "https://blog.musthavemods.com/wp-content/uploads/2022/03/sims-4-hand-poses-for-cas-1-1024x247.jpg",
   ],
   "gameplay-mods": [
     "https://blog.musthavemods.com/wp-content/uploads/2024/11/image-247.png",
@@ -244,6 +244,11 @@ export const COLLECTION_COVERS: Record<string, string[]> = {
     "https://blog.musthavemods.com/wp-content/uploads/2023/09/image-10.png",
     "https://blog.musthavemods.com/wp-content/uploads/2025/01/846e12bc-9adf-4536-a1d8-d5f14cc7ad1d-1.png",
     "https://blog.musthavemods.com/wp-content/uploads/2021/09/w-920h-690-3791075.jpg",
+  ],
+  "sweaters-cc": [
+    "https://blog.musthavemods.com/wp-content/uploads/2024/12/840f7f10-91bb-415d-8fbd-3bef3922de6b.jpg",
+    "https://musthavemods.com/wp-content/uploads/2024/10/image-19.jpeg",
+    "https://h9zcspxlg2hrrozh.public.blob.vercel-storage.com/mods/ivy-sweater-and-nali-skirt-1769613932965-0.jpg",
   ],
   "tattoos": [
     "https://blog.musthavemods.com/wp-content/uploads/2025/11/tifah-tats-1-881x1024.webp",
