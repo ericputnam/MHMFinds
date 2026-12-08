@@ -736,7 +736,11 @@ run died with `Prompt is too long`.
 - **Verify what a logged-out visitor is served, not what the pipeline says about itself.** A check
   that only asks the deploy pipeline about the deploy pipeline stays green through a full outage.
   Confirm a runner change actually executed by grepping its log for a string unique to the new
-  version; the file on disk proves nothing.
+  version; the file on disk proves nothing. **A file the job also writes on a failed run is not
+  evidence it ran:** counting `reports/funnel/DATE.json` read 71.4% run success; liveness says 42.9%
+  (#626). Grade the outcome; print `unknown` when evidence is unreadable.
+- **Links you want crawled must be in the server HTML.** A `useEffect` fetch renders nothing for a
+  crawler: `/mods/[id]` served 0–1 sibling links until #628 server-rendered "You Might Also Like".
 - **`trailingSlash: true` is global — it applies to `/api/*` too.** Every hand-authored URL that
   leaves the app (email link, header, form action, webhook) needs the trailing slash. Browsers
   follow the 308; RFC 8058 one-click POSTs do not. **Vercel cron does not follow it either:**
@@ -816,7 +820,7 @@ run died with `Prompt is too long`.
   was 278 rows / 20.9% before #597 (`lib/winterThemeRules.ts`). **Four room themes are still
   description-fed** in `ROOM_THEME_RULES` (dining-room, outdoor, office, kids-room). None backs a
   page yet. Move a theme to title-only before you build a page on it, and never add a new one to that list. A new theme
-  starts title-only (`outerwear`, #622: vetoed phrases like `coat dress` are stripped before the match). **Fix a theme at
+  starts title-only (`outerwear` #622, `sweater` #627: vetoed phrases like `coat dress` are stripped before the match). **Fix a theme at
   the source before you build a page on it**, and read the dry run's ADD list as hard as its STRIP
   list — that is where `pumpkin` and `ghost` were caught.
 - **Measure a candidate keyword against the whole catalog before adding it, and record the
@@ -845,16 +849,18 @@ run died with `Prompt is too long`.
   Re-validate the second PR on the new `main` when both touch one file. **`gh pr merge` exit 1 does
   not mean "not merged"** — `--delete-branch` fails when another worktree holds `main` after the
   remote merge has landed (6 times on 09-24/25). Read `gh pr view N --json state,mergeCommit`,
-  never the exit code, before retrying or skipping the after-merge verify. **Until #239 the gate
-  was check-then-act with no lock:** on 09-30 three PRs passed one poll and merged within 6 s, and a
-  `gate; merge; verify` chain (`;`, not `&&`) graded Cass's #226 under Pip's #227 label (ledger
-  correction row). Chain only with `&&`, pass `verify --sha` the PR's `mergeCommit` oid (never
+  never the exit code, before retrying or skipping the after-merge verify. Chain only with `&&`
+  (see archive: 09-30 `gate; merge; verify`), pass `verify --sha` the PR's `mergeCommit` oid (never
   `origin/main`), and treat a label whose PR is not `MERGED` as an error.
 - **`npm run type-check` is never optional** — Vercel type-checks every `.ts` under `scripts/`.
   **Neither is the full `npx vitest run`.** Guards fire on files you did not touch. Running only
   "the tests for what you touched" left `home-guides` red on `main` from #613 until #620 (#613's
   strip list had taken in 3 E412 control-arm paths) and `funnel-context-budget` red until #618.
-  A red test on `main` blocks every other PR's green signal, so fix it first.
+  A red test on `main` blocks every other PR's green signal, so fix it first. Editing a template
+  source (root layout, collection, creator) means bumping its constant in `lib/sitemapLastmod.ts`
+  (`TEMPLATE_LASTMOD_SOURCES`); `template-lastmod-git-guard` was the only real red in #630 and #632.
+  Under parallel builds the shell-spawn suites (`deploy-verify-*`, `runner-*`) time out: re-run
+  them in isolation and say so in the PR.
 - **The runner host is a laptop that sleeps, so count every budget in awake time.** A `Date.now()`
   delta counts sleep. On 12-03→12-05 three morning smokes went INCONCLUSIVE, and on 12-05 the host
   was asleep 993 of 1,020 s. #618 added a 1 s heartbeat clock (a gap over 5 s means asleep), one
@@ -880,9 +886,8 @@ run died with `Prompt is too long`.
   exist as far as the repo is concerned. Land it or it is not real.
 - **A "did not fire" detector must not live inside the job it reports on.** The evening-guardrail
   MISSED row was written by step 0e of the *morning* run, so it went silent for exactly the
-  evenings the morning run was broken. (The evening task MISSED ~17 of 21 nights and was retired
-  09-22; `deploy-verify.sh --check` now runs in morning step 0e instead. A job that never runs is
-  worse than no job — it reads as coverage.)
+  evenings the morning run was broken. A job that never runs is worse than no
+  job — it reads as coverage.
 - **Never widen an already approved item to carry an adjacent fix** — queue the fix as a new item.
   The operator approved the narrower description, not the one you discovered mid-flight.
 - **A dry run only proves the thing it prints.** Confirm the preview actually exercises the field
@@ -919,7 +924,8 @@ run died with `Prompt is too long`.
   rollback premise was unproven. Same-weekday-match or drop holidays, and split treated from
   untreated, before attributing a drop to a change. The guardrail's 4-week comparator carries
   holidays too: Thanksgiving was 8.4 of the 14.4 revenue points in the 12-03 yellow. Print the
-  ex-holiday delta before you decompose (E465).
+  ex-holiday delta before you decompose (E465). **Split a red RPM day into imp/session (ours) ×
+  CPM (buyers') before reverting:** 12-06 RPM −17.4% with imp/session +0.6% was all CPM (E479).
 - **Freeze the anchor of a multi-day batched send, and slice from the frozen list.** A `now`-relative
   eligibility window re-sorts between runs, so `--offset 100` on day 2 is not the row you think:
   every new consent drops a row off the front and silently skips an account that was never
@@ -956,7 +962,7 @@ standing rules above, and its narrative is in the archive.
 
 ---
 
-*Last compound review: 2026-12-05 (4 PRs + daily run, 0 rollbacks; breaker yellow)*
+*Last compound review: 2026-12-07 (8 PRs + daily run, 0 rollbacks; breaker red → Mediavine-side)*
 
 ---
 

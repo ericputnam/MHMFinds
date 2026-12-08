@@ -3797,3 +3797,54 @@ The main search page (`app/page.tsx`) has been completely redesigned with enterp
 - **#619 (E465) Rio yellow.** 12-03 RPM −10.3% = imp/session −3.2% × CPM −7.3%. Thanksgiving in
   the 4-week comparator accounted for 8.4 of the 14.4 revenue points. With it removed, revenue was
   −6.5% (green). No deploy was implicated.
+
+### 2026-12-07 — rotated from CLAUDE.md (verbatim, to keep the file under 60 KB)
+
+- From "Serialize automated merges":
+**Until #239 the gate
+  was check-then-act with no lock:** on 09-30 three PRs passed one poll and merged within 6 s, and a
+  `gate; merge; verify` chain (`;`, not `&&`) graded Cass's #226 under Pip's #227 label (ledger
+  correction row). Chain only with `&&`, pass `verify --sha` …
+- From "A 'did not fire' detector must not live inside the job it reports on":
+ (The evening task MISSED ~17 of 21 nights and was retired
+  09-22; `deploy-verify.sh --check` now runs in morning step 0e instead. A job that never runs is
+  worse than no job — it reads as coverage.)
+
+### 2026-12-07 — compound review (narrative; rules went straight into CLAUDE.md standing rules)
+
+- **Breaker RED-RPM on 12-06, Mediavine-side (#625, E479, Rio).** Revenue $253.85 (−21.3%), RPM
+  $17.16 (−17.4%) vs the 4-Sunday mean. 40 in-window deploys exceeded `ROLLBACK_BOUNDS`
+  (`maxInWindowDeploys`), so no auto-rollback. Rio pre-committed a two-prong rule: imp/session
+  18.77 ≥ 17.73 (95% of the ex-Cyber-weekend Sunday mean) and paired-by-path imp/mon-pv on the 63
+  strip-treated guides (+2.9% on the red day). Both passed. CPM was down on 9 of 11 SSPs and fill
+  was down 3–7 points on every unit. 2025 had the same shape (RPM −18.6%, CPM −13.8%). Caveat:
+  Mediavine `/reports/pages` caps at 100 rows/day and mixes trailing-slash forms, so normalize
+  paths and quote only paired rows.
+- **#626 (E481, Ops) run success.** The proxy counted `reports/funnel/DATE.json` presence. The
+  guard writes it even when Quinn dies at preflight (11-27, 11-29 `preflight=AUTH`), so the
+  KPI read 71.4% (5/7) against a real 3/7. `runSuccessFromLiveness()` grades RAN + RAN-UNLANDED over
+  agent days, excludes off days, and prints `unknown` if `logs/` is unreadable.
+- **#628 (E475, Sage).** "You Might Also Like" was a client fetch to `/api/mods/[id]/related/`.
+  It is now server-rendered `getRelatedMods()`: 3 newer + 3 older SFW neighbours of the same
+  contentType on the `facet_content_type` index, skipping the creator block's cards, `[]` on error.
+  The first build failed on a `Set` spread under `target: es5`, so it uses an array instead. The
+  old API route has no in-repo consumer now and is left for a separate cleanup.
+- **#631 (E476, Sage).** Root `app/layout.tsx` `metadata.robots` now carries
+  `max-image-preview:large, max-snippet:-1, max-video-preview:-1` to match the WP guides. A test
+  walks `app/**/{page,layout}.tsx` (vacuity >20) so no indexable route overrides it. The layout is
+  a guarded `APP_LASTMOD` source, so that constant and `HOME_SHELL_LASTMOD` moved together.
+- **#627 (E480, Rowan) sweater.** A title-only theme with `sweater dress` vetoed (10 rows). 18
+  candidate words were rejected with counts (cardigan 61 belongs to `jackets-coats-cc`, knit 37,
+  hoodie 25 …). The retag was applied before merge so the page never deployed empty, and the
+  covers were hand-inserted because the theme had 0 rows at build time.
+- **#630 (E478, Cass).** The collection strip converted 1 of 4,464 viewers (0.02%) against 0.16%
+  for the same component on home. Its heading named the collection, which promised something the
+  site-wide biweekly email does not deliver, and its button used E461's losing "Notify me" label.
+  It now carries E461-b's copy.
+- **#629 (E473, Pip) / #632 (E477, Nova).** The starter-guide row asserts disjointness from every
+  live arm, with a vacuity guard (12-05 lesson applied). The creator summary sentence is built
+  only from fields the page already holds, and each clause is dropped when its data is absent.
+- **Run hygiene.** The laptop was on battery all day: two 600 s watchdog stalls (Pip, Rowan),
+  77–1,154 s of smoke lost to sleep, and load 44 with seven agents building. `.claude/` writes were
+  denied mid-run, so 9 experiment rows were parked in `reports/funnel/experiment-rows-2026-12-07.md`.
+  The daily PR did not merge; the runner landed the digest itself (4a83c020).
