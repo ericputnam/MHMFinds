@@ -962,7 +962,7 @@ standing rules above, and its narrative is in the archive.
 
 ---
 
-*Last compound review: 2026-12-07 (8 PRs + daily run, 0 rollbacks; breaker red → Mediavine-side)*
+*Last compound review: 2026-12-08 (0 PRs in 24 h — only the 07:18 morning-check, PASS, 5xx/15m=0; no new learnings, 12-07 already captured in c3e960f4)*
 
 ---
 
