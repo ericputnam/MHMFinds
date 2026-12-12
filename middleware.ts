@@ -4,6 +4,7 @@ import { getToken } from 'next-auth/jwt';
 import { applyGuideTitleOverride } from '@/lib/seo/guideTitleOverrides';
 import { applyGuideCollectionCrosslink } from '@/lib/seo/guideCollectionCrosslinks';
 import { applyGuideSeasonalStrip } from '@/lib/seo/guideSeasonalStrip';
+import { applyGuideEndCapture } from '@/lib/capture/guideEndCapture';
 import {
   renamedPostRedirectTarget,
   staticRenamedPostTarget,
@@ -278,6 +279,12 @@ async function proxyAndRewriteWordPress(
     // of the entry content on the 66 top Sims 4 guides; byte-for-byte no-op
     // outside lib/seasonalHub.ts windows. See lib/seo/guideSeasonalStrip.ts.
     rewritten = applyGuideSeasonalStrip(pathname, rewritten);
+    // E466 (Cass, 2026-12-05): email capture block at the end of the entry
+    // content on every Sims 4 guide (source `guide-end`), after the E433 box
+    // and the E455 strip. The guides are ≈70% of sessions and had no capture
+    // surface. Ad anchors are outside .entry-content and untouched. See
+    // lib/capture/guideEndCapture.ts.
+    rewritten = applyGuideEndCapture(pathname, rewritten);
     // The /blog/ landing proxies WP's /homepage/ page, whose canonical and
     // og:url point at /homepage/ — a URL that 301s to /. Point them at
     // /blog/, the URL actually being served, so the page self-canonicalizes.
