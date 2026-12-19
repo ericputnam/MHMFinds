@@ -807,3 +807,4 @@ Appended automatically by `scripts/agents/deploy-verify.sh` on every production 
 | 2026-12-17 06:35 | check | morning-check |  | https://mhm-finds-dw5l-gqcisn6bd-ericputnams-projects.vercel.app | PASS | scheduled/ad-hoc check · 5xx/15m=0  |
 | 2026-12-17 06:38 | check | mhm-funnel-daily: MISSED 2026-12-17 — Quinn did not run (preflight=AUTH, cli=2.1.280 (Claude Code)) |  |  | MISSED | Failed to authenticate: OAuth session expired and could not be refreshed  · access=1969-12-31 19:00 refresh=2026-12-28 01:11 refresh_days=10 · degraded digest + scoreboard + guardrail landed on main by the runner (E264) |
 | 2026-12-18 06:36 | check | morning-check |  | https://mhm-finds-dw5l-2w20xv6wk-ericputnams-projects.vercel.app | PASS | scheduled/ad-hoc check · 5xx/15m=0  |
+| 2026-12-19 07:26 | check | morning-check |  | https://mhm-finds-dw5l-r7rdz3873-ericputnams-projects.vercel.app | PASS | scheduled/ad-hoc check · 5xx/15m=0  |
