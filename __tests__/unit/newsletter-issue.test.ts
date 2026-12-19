@@ -216,7 +216,9 @@ describe('through bulkMailer', () => {
 describe('the shipped scripts use the template', () => {
   it('newsletter-send-test.ts renders issue #1 via renderIssue with the env postal address', () => {
     const src = readSource('scripts/agents/newsletter-send-test.ts');
-    expect(src).toMatch(/renderIssue\(ISSUE_01,/);
+    // Issue #1 unless --special names a hand-built issue (test send to --to only).
+    expect(src).toMatch(/const issue = special \? special\.issue : ISSUE_01;/);
+    expect(src).toMatch(/renderIssue\(issue, \{ unsubscribeUrl, postalAddress: POSTAL_ADDRESS/);
     expect(src).toMatch(/resolvePostalAddress\(\)/);
     expect(src).not.toMatch(/function issueHtml\(/);
   });

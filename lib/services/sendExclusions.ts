@@ -217,6 +217,10 @@ export const SCRIPTED_SIGNUP_HASHES: readonly string[] = [
   // is still posting the form two weeks after the last snapshot row (10-23).
   '6bdab6c653073e3dca1c7c7477d1b671ee80b551f4e24dd3f110a17e1a49cb7c', // E270 scripted-shaped signup-optin (11-02)
   '92d87e73612976be8c2c668771633d99f3db1629dc2feb69b6c94c7868d680d4', // E270 scripted-shaped signup-optin (11-06)
+  // 2026-12-02, before the november-2026 send: two more flagged by the same E260 rule via
+  // `scripted-signup-hashes.ts --hashes` (classified by rule, not hand-picked).
+  '224f08c63037adf81a753c148a77f4302daa67359bd0d5c62ebbb1e5e1d201c2', // E270 scripted-shaped signup-optin (12-02 snapshot)
+  'a1895bf3dfcbb95943e4e2924167e656abc183f5aff87aff35e2d2b3620c9646', // E270 scripted-shaped signup-optin (12-02 snapshot)
 ];
 
 /** One subscriber row joined to its account, as the classifier needs it. No address leaves this module. */

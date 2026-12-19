@@ -39,6 +39,12 @@ export interface IssuePost {
   /** Absolute image URL on an allowed host. Lead uses -768x512, others -300x200. */
   image: string;
   alt: string;
+  /**
+   * List rows only: rendered height of the 150px-wide thumbnail. Default 100
+   * (a WP `-300x200` crop, 3:2). Set 113 for a 4:3 `-300x225` crop or 84 for
+   * a 16:9 `-300x169` one, so the image is not squashed.
+   */
+  thumbHeight?: number;
 }
 
 export interface IssueMod {
@@ -64,6 +70,12 @@ export interface IssueData {
   intro: string;
   /** First entry is the lead story; the rest render as the numbered list. */
   posts: IssuePost[];
+  /**
+   * Heading above the lead story. Defaults to "01 · New since the last issue",
+   * which is only true for the biweekly issue; a seasonal issue built from older
+   * posts must say something else.
+   */
+  leadLabel?: string;
   collection: { label: string; title: string; url: string; blurb: string; ctaLabel: string };
   saved: IssueMod[];
   /** Catalog size for the "Browse and filter all N" line. */
@@ -134,9 +146,12 @@ function label(text: string): string {
   return `<div style="${FONT}font-size:12px;font-weight:700;color:${PINK};letter-spacing:.1em;text-transform:uppercase;">${escapeHtml(text)}</div>`;
 }
 
-function leadStory(p: IssuePost): string {
+const DEFAULT_LEAD_LABEL = '01 &nbsp;&middot;&nbsp; New since the last issue';
+
+function leadStory(p: IssuePost, leadLabel?: string): string {
   assertImage(p.image, 'lead');
-  return `<tr><td style="${FONT}padding:0 0 10px;font-size:12px;font-weight:700;color:${PINK};letter-spacing:.1em;text-transform:uppercase;">01 &nbsp;&middot;&nbsp; New since the last issue</td></tr>
+  const heading = leadLabel ? escapeHtml(leadLabel) : DEFAULT_LEAD_LABEL;
+  return `<tr><td style="${FONT}padding:0 0 10px;font-size:12px;font-weight:700;color:${PINK};letter-spacing:.1em;text-transform:uppercase;">${heading}</td></tr>
 <tr><td><a href="${escapeHtml(p.url)}"><img src="${escapeHtml(p.image)}" width="600" alt="${escapeHtml(p.alt)}" style="display:block;width:100%;height:auto;border:0;"></a></td></tr>
 <tr><td style="padding:16px 0 6px;">
 <a href="${escapeHtml(p.url)}" style="${FONT}font-size:26px;font-weight:800;color:#ffffff;text-decoration:none;line-height:1.2;letter-spacing:-.01em;">${escapeHtml(p.title)}</a>
@@ -148,9 +163,11 @@ function leadStory(p: IssuePost): string {
 function listRow(p: IssuePost, n: number): string {
   assertImage(p.image, `list item ${n}`);
   const num = String(n).padStart(2, '0');
+  const h = p.thumbHeight ?? 100;
+  if (!Number.isInteger(h) || h < 60 || h > 200) throw new Error(`renderIssue: list item ${n} thumbHeight ${h} is not an integer in 60..200`);
   return `<tr>
 <td width="36" valign="top" style="${FONT}padding:18px 0;font-size:13px;font-weight:700;color:${PINK};border-top:1px solid ${RULE};">${num}</td>
-<td width="150" valign="top" style="padding:18px 16px 18px 0;border-top:1px solid ${RULE};"><a href="${escapeHtml(p.url)}"><img src="${escapeHtml(p.image)}" width="150" height="100" alt="${escapeHtml(p.alt)}" style="display:block;width:150px;height:100px;border:0;"></a></td>
+<td width="150" valign="top" style="padding:18px 16px 18px 0;border-top:1px solid ${RULE};"><a href="${escapeHtml(p.url)}"><img src="${escapeHtml(p.image)}" width="150" height="${h}" alt="${escapeHtml(p.alt)}" style="display:block;width:150px;height:${h}px;border:0;"></a></td>
 <td valign="top" style="padding:16px 0 18px;border-top:1px solid ${RULE};">
 <a href="${escapeHtml(p.url)}" style="${FONT}font-size:17px;font-weight:700;color:#ffffff;text-decoration:none;line-height:1.25;">${escapeHtml(p.title)}</a>
 <div style="${FONT}font-size:13px;color:${MUTED};line-height:1.5;margin-top:5px;">${escapeHtml(p.blurb)}</div>
@@ -214,7 +231,7 @@ export function renderIssueHtml(issue: IssueData, ctx: RenderContext): string {
 
 <tr><td style="${FONT}padding:22px 0 26px;font-size:15px;color:#ffffff;line-height:1.6;">${escapeHtml(issue.intro)}</td></tr>
 
-${leadStory(lead)}
+${leadStory(lead, issue.leadLabel)}
 
 <tr><td style="padding:14px 0 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rest.map((p, i) => listRow(p, i + 2)).join('')}</table></td></tr>
 
@@ -385,8 +402,8 @@ export const ISSUE_01: IssueData = {
       ctaUrl: 'https://musthavemods.com/sign-in/',
     },
     {
-      title: 'Skip the download countdown',
-      body: 'Patrons at $3 or more connect Patreon on any download page and the 10-second wait disappears.',
+      title: 'Want to skip the wait when you click download?',
+      body: 'Become a patron for $3 or more a month and connect Patreon on any download page. Your downloads start right away, with no 10-second wait.',
       ctaLabel: 'Become a patron',
       ctaUrl: 'https://www.patreon.com/musthavemods',
     },

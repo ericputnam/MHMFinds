@@ -9,6 +9,15 @@
  *   NEWSLETTER_WEEKLY_ENABLED=true npx tsx scripts/agents/newsletter-send-test.ts --weekly --live
  *   NEWSLETTER_WEEKLY_ENABLED=true npx tsx scripts/agents/newsletter-send-test.ts --weekly --live --resume-after '<resumeCursor>'
  *   npx tsx scripts/agents/newsletter-send-test.ts --weekly --seed --dry|--live [--as-of 2026-10-15T10:48:00Z]
+ *   npx tsx scripts/agents/newsletter-send-test.ts --weekly --special november-2026 --dry [--preview-out <path>]
+ *   NEWSLETTER_WEEKLY_ENABLED=true npx tsx scripts/agents/newsletter-send-test.ts --weekly --special november-2026 --live [--resume-after '<cursor>']
+ *   npx tsx scripts/agents/newsletter-send-test.ts --to you@example.com --special november-2026 [--dry]
+ *
+ * --special <key> (2026-12-02): send a hand-built issue from lib/services/newsletterSpecialIssues.ts
+ * instead of the DB-built one, through the SAME weekly path (recipients, exclusions, unsubscribe
+ * list, cap, resume cursor, flag gate). The key is the campaign: ledger kind and utm_campaign.
+ * With `--to` instead of `--weekly` it is a TEST send of that issue to the explicit addresses
+ * only (issue only, no re-permission email, ledger kind `<key>-test`).
  *
  * --seed (E240, 2026-10-19): ONE copy of the weekly issue (as built at --as-of, default now)
  * to the team's own seed mailboxes, for an inbox-placement check. Recipients come only from
@@ -63,6 +72,7 @@ import { loadSubscriberAccountRows } from './_subscriber-account-rows';
 import { resolveSeedRecipients, SEED_ALLOWLIST_HASHES } from '../../lib/services/seedSend';
 import { suppressionLookupFor, type SuppressionLookup } from '../../lib/services/emailSuppression';
 import { describeSync, syncUnsubscribeMailbox } from './unsubscribe-mailbox-lib';
+import { specialIssue } from '../../lib/services/newsletterSpecialIssues';
 import {
   buildWeeklyIssueData,
   createPrismaDataSource,
@@ -111,6 +121,7 @@ const previewOut = arg('--preview-out');
 const resumeAfter = arg('--resume-after');
 const seed = args.includes('--seed');
 const asOf = arg('--as-of');
+const specialKey = arg('--special');
 const limitArg = Number(arg('--limit') ?? 0);
 const offsetArg = Math.max(0, Number(arg('--offset') ?? 0) || 0);
 /**
@@ -119,8 +130,8 @@ const offsetArg = Math.max(0, Number(arg('--offset') ?? 0) || 0);
  * match — that typo would have been a LIVE send to 100 accounts. On a script whose
  * default is "send", an unrecognised flag must stop the run, never be ignored.
  */
-const KNOWN_FLAGS = new Set(['--to', '--only', '--dry', '--from-db', '--accounts-from-db', '--limit', '--offset', '--weekly', '--live', '--preview-out', '--resume-after', '--seed', '--as-of']);
-const FLAGS_WITH_VALUE = new Set(['--to', '--only', '--limit', '--offset', '--preview-out', '--resume-after', '--as-of']);
+const KNOWN_FLAGS = new Set(['--to', '--only', '--dry', '--from-db', '--accounts-from-db', '--limit', '--offset', '--weekly', '--live', '--preview-out', '--resume-after', '--seed', '--as-of', '--special']);
+const FLAGS_WITH_VALUE = new Set(['--to', '--only', '--limit', '--offset', '--preview-out', '--resume-after', '--as-of', '--special']);
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (!KNOWN_FLAGS.has(a)) {
@@ -134,6 +145,7 @@ if (weekly) {
   if (fromDb || accountsFromDb || arg('--to') || only) { console.error('--weekly takes no --to/--from-db/--accounts-from-db/--only: recipients are every waitlist row'); process.exit(1); }
   if (dry === live) { console.error('--weekly needs exactly one of --dry (render + count) or --live (send)'); process.exit(1); }
   if (seed && resumeAfter) { console.error('--seed takes no --resume-after'); process.exit(1); }
+  if (specialKey !== undefined && (seed || !specialKey || specialKey.startsWith('--'))) { console.error('--special needs a key and does not combine with --seed'); process.exit(1); }
   if (asOf && (!seed || Number.isNaN(Date.parse(asOf)))) { console.error('--as-of belongs to --seed and needs an ISO instant'); process.exit(1); }
   if (live && !seed && process.env.NEWSLETTER_WEEKLY_ENABLED !== 'true') {
     console.error('--weekly --live refused: NEWSLETTER_WEEKLY_ENABLED=true must be set in this process\'s environment (the Tier 1 send authorization). Run the --dry preflight first.');
@@ -141,6 +153,9 @@ if (weekly) {
   }
 } else if (live || previewOut || resumeAfter || seed || asOf) {
   console.error('--live, --preview-out, --resume-after, --seed and --as-of belong to the --weekly path'); process.exit(1);
+} else if (specialKey !== undefined && (!specialKey || specialKey.startsWith('--') || !arg('--to') || fromDb || accountsFromDb || only === 'repermission')) {
+  // Outside --weekly, --special is only the TEST send of a special issue to explicit --to addresses.
+  console.error('--special outside --weekly needs a key and --to (explicit test addresses), and sends the issue only'); process.exit(1);
 }
 if (!weekly && !fromDb && !accountsFromDb && !arg('--to')) { console.error('need --to a@b.com[,c@d.com], --from-db, --accounts-from-db or --weekly'); process.exit(1); }
 if (fromDb && accountsFromDb) { console.error('pick one of --from-db / --accounts-from-db'); process.exit(1); }
@@ -348,6 +363,8 @@ const PREVIEW_RECIPIENT = 'preview@example.com';
  */
 async function runWeekly(): Promise<void> {
   const now = new Date();
+  // Resolve before touching the DB so an unknown key fails fast.
+  const special = specialKey ? specialIssue(specialKey, now) : undefined;
   const prisma = directPrisma();
   try {
     // E270: re-classify the whole waitlist with the E260 rule before every run. The
@@ -366,7 +383,7 @@ async function runWeekly(): Promise<void> {
       process.exit(1);
     }
     if (!dry) await syncMailboxBeforeLiveSend(prisma);
-    const r = await sendWeeklyNewsletter({ dryRun: dry, prisma, source: 'script', now, resumeAfter });
+    const r = await sendWeeklyNewsletter({ dryRun: dry, prisma, source: 'script', now, resumeAfter, special });
     if (r.skipped) { console.error(`weekly: skipped — ${r.reason}`); process.exit(1); }
     console.log(
       `weekly ${r.mode} → issue #${r.issueNumber} (${r.campaign}) "${r.subject}": ` +
@@ -376,7 +393,7 @@ async function runWeekly(): Promise<void> {
     );
     if (r.resumedAfter) console.log(`resumed after cursor ${r.resumedAfter}`);
     if (r.resumeCursor) {
-      console.log(`deferred ${r.deferred} — same issue, ≥1 h later: --weekly --${dry ? 'dry' : 'live'} --resume-after '${r.resumeCursor}'`);
+      console.log(`deferred ${r.deferred} — same issue, ≥1 h later: --weekly${specialKey ? ` --special ${specialKey}` : ''} --${dry ? 'dry' : 'live'} --resume-after '${r.resumeCursor}'`);
     }
     // E205: hashes only, and only their count reaches the terminal — the hashes live in the ledger row.
     if (r.rejects?.length) {
@@ -385,7 +402,7 @@ async function runWeekly(): Promise<void> {
     console.log(`ledger → ${LEDGER_PATH}`);
     if (dry) {
       // Same `now` → same deterministic picks as the counted run above.
-      const issue = await buildWeeklyIssueData(createPrismaDataSource(prisma), { now });
+      const issue = special ? special.issue : await buildWeeklyIssueData(createPrismaDataSource(prisma), { now });
       const homeUrl = withUtm(`${SITE}/`, r.campaign!);
       const preview = await previewBulkSend({
         recipients: [PREVIEW_RECIPIENT],
@@ -518,18 +535,24 @@ async function sendAll(recipients: string[], prisma: PrismaClient | null): Promi
     ...(accountsFromDb && repermissionCounts ? { anchor: REPERMISSION_ANCHOR_AT.toISOString(), ...repermissionCounts } : {}),
     cwd: process.cwd(),
   });
+  // --to … --special <key>: the special issue as subscribers will get it (same utm campaign
+  // and home link), ledger kind `<key>-test` so it never reads as the subscriber send.
+  const special = specialKey ? specialIssue(specialKey, new Date()) : undefined;
   if (only !== 'repermission') {
+    const issue = special ? special.issue : ISSUE_01;
+    const homeUrl = special ? withUtm(`${SITE}/`, special.campaign) : undefined;
+    const kind = special ? `${special.campaign}-test` : 'issue-01';
     const r = await sendBulk({ ...common, build: ({ unsubscribeUrl }) =>
-      renderIssue(ISSUE_01, { unsubscribeUrl, postalAddress: POSTAL_ADDRESS, site: SITE }) });
+      renderIssue(issue, { unsubscribeUrl, postalAddress: POSTAL_ADDRESS, site: SITE, homeUrl }) });
     // With --from-db the per-address status stays out of the terminal and any log; counts only.
     const detail = dbSourced
       ? `errors: ${r.results.filter((x) => x.error).length}`
       : r.results.map((x) => `${x.email}:${x.sent ? 'ok' : x.error ?? 'dry'}`).join(' ');
-    console.log(`issue-01     → attempted ${r.attempted} sent ${r.sent} failed ${r.failed}`, detail);
-    writeLedger(ledgerOf('issue-01', ISSUE_01.subject, r));
-    if (dry) writeFileSync('/tmp/issue-01-preview.html', r.results[0].preview!.html);
+    console.log(`${kind} → attempted ${r.attempted} sent ${r.sent} failed ${r.failed}`, detail);
+    writeLedger(ledgerOf(kind, issue.subject, r));
+    if (dry) writeFileSync(`/tmp/${kind}-preview.html`, r.results[0].preview!.html);
   }
-  if (only !== 'issue') {
+  if (only !== 'issue' && !special) {
     const subject = 'Do you want the weekly Sims 4 finds email?';
     const r = await sendBulk({ ...common, build: ({ email, unsubscribeUrl }) => {
       // Real, per-recipient, HMAC-signed consent link (live since PR #76). The token is
